@@ -41,7 +41,7 @@ const cfg = {
   placeholderNick: '访客',
   moderation: false,
   maxLength: 5000,
-  allowImage: true,
+  allowImage: params.get('allowImage') !== '0',
   pageSize: 50,
   mobileDock: params.get('mobileDock') === '1',
   context: String(params.get('context') || 'post').trim().toLowerCase(),

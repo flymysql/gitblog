@@ -64,6 +64,9 @@ export const CONFIG = {
     envId: "slippery-iguana-d1fhb1xmd469ee8c",
     region: "ap-shanghai",
     functionName: "gitblog-comments",
+    // Enable together only after the separate function and HTTPS host are live.
+    publicCommentFunctionName: "",
+    publicCommentEmbedBaseUrl: "",
     accessMode: "embed",
     httpUrl: "",
     embedBaseUrl: "https://slippery-iguana-d1fhb1xmd469ee8c-1256429518.tcloudbaseapp.com",

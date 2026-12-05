@@ -611,7 +611,7 @@ async function handleCommentCountBatch(event) {
   return jsonOk({ counts });
 }
 
-async function handleGet(event) {
+async function handleGet(event, { textOnly = false } = {}) {
   const path = String(event.path || '').trim();
   if (!path) return jsonErr('缺少 path');
   const limit = Math.min(Math.max(Number(event.limit) || 50, 1), 200);
@@ -624,7 +624,9 @@ async function handleGet(event) {
     const s = r.status || 'visible';
     return s === 'visible';
   });
-  const comments = await Promise.all(rows.map(publicComment));
+  const comments = await Promise.all(rows.map(row => publicComment(textOnly
+    ? { ...row, contentHtml: String(row.contentHtml || '').replace(/<img\b[^>]*>/gi, '') }
+    : row)));
   return jsonOk({ comments: nestComments(comments) });
 }
 
@@ -972,5 +974,21 @@ exports.main = async (event, context) => {
       return httpResponse(500, jsonErr(err.message || '服务器错误', 500), origin);
     }
     return jsonErr(err.message || '服务器错误', 500);
+  }
+};
+
+// The separate browser-callable function uses index.publicMain, never index.main.
+// Do not route it through the legacy dispatcher: that also handles maintenance.
+exports.publicMain = async (event, context) => {
+  const action = String(event?.action || '').toUpperCase();
+  if (action !== 'GET' && action !== 'POST') return jsonErr('不支持此评论操作', 403);
+  try {
+    if (action === 'GET') return await handleGet(event, { textOnly: true });
+    const contentHtml = String(event?.contentHtml || '');
+    if (/<img\b/i.test(contentHtml)) return jsonErr('暂不支持评论图片');
+    return await handlePost({ ...event, contentHtml }, context);
+  } catch (err) {
+    console.error('public comments failed', err);
+    return jsonErr('评论服务暂不可用', 500);
   }
 };

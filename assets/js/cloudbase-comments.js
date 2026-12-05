@@ -1522,14 +1522,16 @@ function bindCommentListInteractions(listEl, ctx) {
 }
 
 function resolveEmbedPageUrl(cfg, path, opts = {}, embedPageOverride = null) {
-  const custom = String(cfg.embedUrl || '').trim();
+  const publicFn = String(cfg.publicCommentFunctionName || '').trim();
+  const publicBase = String(cfg.publicCommentEmbedBaseUrl || '').trim();
+  const custom = String(publicFn ? '' : cfg.embedUrl || '').trim();
   const envId = String(cfg.envId || '').trim();
   const region = String(cfg.region || 'ap-shanghai').trim() || 'ap-shanghai';
   let url;
   if (custom) {
     url = new URL(custom);
   } else {
-    const base = String(cfg.embedBaseUrl || '').trim();
+    const base = publicFn ? publicBase : String(cfg.embedBaseUrl || '').trim();
     if (!base) return null;
     const page = embedPageOverride
       || String(cfg.embedPage || 'comments-embed.html').trim()
@@ -1539,13 +1541,14 @@ function resolveEmbedPageUrl(cfg, path, opts = {}, embedPageOverride = null) {
   url.searchParams.set('path', path);
   url.searchParams.set('env', envId);
   url.searchParams.set('region', region);
-  url.searchParams.set('fn', String(cfg.functionName || 'gitblog-comments').trim() || 'gitblog-comments');
+  url.searchParams.set('fn', publicFn || String(cfg.functionName || 'gitblog-comments').trim() || 'gitblog-comments');
   const mode = document.documentElement.getAttribute('data-mode') || 'light';
   url.searchParams.set('mode', mode);
   if (opts.pageTitle) url.searchParams.set('title', String(opts.pageTitle).slice(0, 120));
   const pageUrl = String(opts.pageUrl || (typeof location !== 'undefined' ? location.href : '')).trim();
   if (pageUrl) url.searchParams.set('pageUrl', pageUrl.slice(0, 500));
-  const httpUrl = String(cfg.httpUrl || '').trim();
+  if (publicFn) url.searchParams.set('allowImage', '0');
+  const httpUrl = publicFn ? '' : String(cfg.httpUrl || '').trim();
   if (httpUrl) url.searchParams.set('httpUrl', httpUrl);
   const assetVer = String(cfg.embedAssetVersion || '').trim();
   if (assetVer) url.searchParams.set('v', assetVer);
