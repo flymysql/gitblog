@@ -488,7 +488,7 @@ function bindFnReplyRouter() {
   if (_fnRouterBound) return;
   _fnRouterBound = true;
   window.addEventListener('message', (e) => {
-    if (!_iframe || e.source !== _iframe.contentWindow) return;
+    if (!_iframe || e.source !== _iframe.contentWindow || e.origin !== new URL(_iframe.src).origin) return;
     const msg = e.data;
     if (!msg || typeof msg !== 'object' || msg.type !== 'gitblog-gh-reply' || !msg.reqId) return;
     const pending = _fnPending.get(msg.reqId);
@@ -520,7 +520,7 @@ export async function callCloudFunction(payload, { timeoutMs = 90000 } = {}) {
       type: 'gitblog-gh',
       reqId,
       payload: payload && typeof payload === 'object' ? payload : {},
-    }, '*');
+    }, new URL(_iframe.src).origin);
     setTimeout(() => {
       if (!_fnPending.has(reqId)) return;
       _fnPending.delete(reqId);

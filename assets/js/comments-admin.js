@@ -2,6 +2,7 @@
 // 后台「评论管理」：通过 CloudBase 托管 iframe 调用云函数（避免 CORS）
 // ============================================================================
 
+import { mountWalineModeration } from './waline-moderation.js?v=20261205';
 import { CONFIG } from './config.js';
 import { mountAdminShell, escapeHtml, showToast } from './admin-shell.js';
 
@@ -55,8 +56,10 @@ function bindIframeControls(iframe) {
 }
 
 async function main() {
-  const ctx = await mountAdminShell({ active: 'comments', title: '评论管理', actions: topActions() });
+  const moderationUrl = String(CONFIG.waline?.moderationUrl || '').trim();
+  const ctx = await mountAdminShell({ active: 'comments', title: '评论管理', actions: moderationUrl ? '' : topActions() });
   if (!ctx) return;
+  if (moderationUrl) return mountWalineModeration(ctx, moderationUrl);
 
   const cfg = cloudbaseCfg();
   if (!cfg.enabled || !cfg.envId) {

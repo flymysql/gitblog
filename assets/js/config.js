@@ -77,6 +77,10 @@ export const CONFIG = {
     pageSize: 50,
     notesTerm: "gitblog-notes-feed"
   },
+  waline: {
+    // Empty keeps the existing CloudBase comment manager active.
+    moderationUrl: ""
+  },
   analytics: {
     enabled: false,
     snippet: ""

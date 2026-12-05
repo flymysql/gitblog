@@ -2,6 +2,7 @@
 
 const cloudbase = require('@cloudbase/node-sdk');
 const crypto = require('crypto');
+const { issueModerationGrant } = require('./moderation-grant');
 const { createPvHandlers } = require('./pv-handlers');
 
 const app = cloudbase.init({ env: cloudbase.SYMBOL_CURRENT_ENV });
@@ -855,6 +856,12 @@ async function dispatch(event, context) {
   if (action === 'PV_ADMIN_EXPORT') return await pvApi.handlePvAdminExport(event);
   if (action === 'PV_IMPORT') return await pvApi.handlePvImport(event);
   if (action === 'EDITOR_AUTH') return await ghApi.handleEditorAuth(event, context);
+  if (action === 'WALINE_MODERATION_GRANT') {
+    return issueModerationGrant(event, {
+      verifyEditorSession: ghApi.verifyEditorSession,
+      key: process.env.WALINE_MODERATION_GRANT_KEY,
+    });
+  }
   if (action === 'GH_USER') return await ghApi.handleGhUser(event);
   if (action === 'GH_GET_CONTENTS') return await ghApi.handleGhGetContents(event);
   if (action === 'GH_PUT_CONTENTS') return await ghApi.handleGhPutContents(event);

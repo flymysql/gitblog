@@ -2608,3 +2608,23 @@ html[data-mode="dark"] .studio-foot-btn-ai {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/* Waline moderation controls in the existing admin shell. */
+.waline-moderation .admin-tabs { display: flex; flex-wrap: wrap; }
+.waline-moderation-list { display: grid; gap: 12px; }
+.waline-moderation-card {
+  border: 1px solid var(--border, #ddd);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+  text-align: left;
+}
+.waline-moderation-meta, .waline-moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.waline-moderation-meta { overflow-wrap: anywhere; color: var(--text-secondary); margin: 0; }
+.waline-moderation-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 9px 0 12px; }
+.waline-moderation-list + .waline-moderation-actions:not(:empty) { margin-top: 16px; }
