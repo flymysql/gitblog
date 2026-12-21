@@ -4,6 +4,7 @@ import { join, basename, extname } from 'node:path';
 import sharp from 'sharp';
 import { load as loadHtml } from 'cheerio';
 import { buildPrerenderedPostHtml } from './prerender-post-html.mjs';
+import { groupByTag, tagCloudHtml, tagDirectory, seriesDirectory } from '../assets/js/article-groups.js';
 import { buildArchiveHtml, buildPostDiscoveryHtml } from './static-discovery-html.mjs';
 import { TOOL_HTML_FILES } from './generate-tool-pages.mjs';
 import {
@@ -425,10 +426,10 @@ const urls = [
   { loc: baseUrl + '/tags.html', lastmod: latestPostDate, changefreq: 'weekly', priority: '0.8' },
   { loc: baseUrl + '/archives.html', lastmod: latestPostDate, changefreq: 'weekly', priority: '0.7' },
   { loc: baseUrl + '/series.html', lastmod: latestPostDate, changefreq: 'weekly', priority: '0.7' },
-  { loc: baseUrl + '/tools/', lastmod: today, changefreq: 'monthly', priority: '0.7' },
+  // Tool pages have no reliable modification date. Do not claim every build changed them.
+  { loc: baseUrl + '/tools/', changefreq: 'monthly', priority: '0.7' },
   ...TOOL_SITEMAP_PAGES.map(p => ({
     loc: baseUrl + '/' + p,
-    lastmod: today,
     changefreq: 'monthly',
     priority: '0.6',
   })),
@@ -449,8 +450,7 @@ const urls = [
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>
-    <loc>${xmlEsc(u.loc)}</loc>
-    <lastmod>${u.lastmod}</lastmod>
+    <loc>${xmlEsc(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join('\n')}
@@ -773,28 +773,39 @@ for (const p of postEntries) {
 }
 console.log(`post/{{urlKey}}/ 已生成（${postShellCount} 篇预渲染 HTML）`);
 
-// The archive is the complete, crawlable fallback for the infinite home list.
-// Replace existing contents so repeated builds never duplicate groups or links.
-{
-  const $ = loadHtml(readFileSync('archives.html', 'utf8'));
-  const archive = buildArchiveHtml(visiblePosts, publicPostHref);
-  $('#archiveList').html(archive.html);
-  $('#archiveDesc').text(archive.description);
-  $('#site-nav').html(readerNav('archives.html'));
-  $('title').text(`归档 · ${SITE_TITLE}`);
+// Replace the previous build in place. Keep these links usable without the JSON API.
+function writeDirectory(file, title, description, contents) {
+  const $ = loadHtml(readFileSync(file, 'utf8'));
+  for (const [selector, html] of Object.entries(contents)) $(selector).html(html);
+  $('#site-nav').html(readerNav(file));
+  $('title').text(`${title} · ${SITE_TITLE}`);
   for (const [selector, tag, attrs] of [
-    ['meta[name="description"]', 'meta', { name: 'description', content: archive.description }],
+    ['meta[name="description"]', 'meta', { name: 'description', content: description }],
     ['meta[name="robots"]', 'meta', { name: 'robots', content: 'index, follow' }],
-    ['link[rel="canonical"]', 'link', { rel: 'canonical', href: baseUrl + '/archives.html' }],
+    ['link[rel="canonical"]', 'link', { rel: 'canonical', href: baseUrl + '/' + file }],
   ]) {
     let node = $(selector).first();
     if (!node.length) node = $(`<${tag}>`).appendTo('head');
     node.attr(attrs);
     $(selector).slice(1).remove();
   }
-  writeFileSync('archives.html', $.html());
-  console.log(`archives.html 已预渲染（${visiblePosts.length} 篇完整文章链接）`);
+  writeFileSync(file, $.html());
+  console.log(`${file} 已预渲染：${description}`);
 }
+
+const archive = buildArchiveHtml(visiblePosts, publicPostHref);
+writeDirectory('archives.html', '归档', archive.description, {
+  '#archiveDesc': archive.description, '#archiveList': archive.html,
+});
+const tagGroups = groupByTag(visiblePosts);
+const tags = tagDirectory(visiblePosts, tagGroups);
+writeDirectory('tags.html', '标签', tags.description, {
+  '#tagDesc': tags.description, '#tagCloud': tagCloudHtml(tagGroups), '#groupList': tags.html,
+});
+const series = seriesDirectory(visiblePosts);
+writeDirectory('series.html', '系列', series.description, {
+  '#seriesDesc': series.description, '#seriesList': series.html,
+});
 
 function stripUndefinedBuild(value) {
   if (Array.isArray(value)) return value.map(stripUndefinedBuild).filter(v => v !== undefined);
@@ -861,7 +872,7 @@ function injectHomeSeo() {
 
   // title / description
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${xmlEsc(homeTitle)}</title>`);
-  html = html.replace(/<meta name="description" content="">/, homeMeta.split('\n')[0]);
+  html = html.replace(/<meta name="description" content="[^"]*">/, () => homeMeta.split('\n')[0]);
 
   // 同步 CSS/JS 版本号 + 首屏关键样式（不再重复 preload，stylesheet 已在 head 顶部）
   const cssCommon = `assets/dist/common.min.css?v=${BUILD_VERSION}`;
@@ -894,14 +905,14 @@ function injectHomeSeo() {
   });
   html = html.replace(/<div id="site-nav">\s*<\/div>/, `<div id="site-nav">\n    ${navShell}\n  </div>`);
 
-  const tagSet = new Set();
-  visiblePosts.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
+  html = html.replace(/(<div class="tag-cloud" id="tagCloud">)[\s\S]*?<\/div>/,
+    (_, opening) => opening + tagCloudHtml(tagGroups.slice(0, 20), '', true) + '</div>');
   const latestHomePost = sortPostsForHomeList(visiblePosts)[0];
   const heroShell = buildHeroShell({
     description: SITE_DESC || SITE_SUBTITLE,
     avatar: SITE_AVATAR,
     postCount: visiblePosts.length,
-    tagCount: tagSet.size,
+    tagCount: tagGroups.length,
     recentDate: latestHomePost?.date || '',
     pathPrefix: SITE_PATH_PREFIX,
     showSiteStats: SHOW_HOME_STATS,
@@ -979,6 +990,7 @@ await bundleAssets();
 console.log(`tool/*.html 已就绪（${TOOL_HTML_FILES.length} 个工具页，含评论区）`);
 
 async function pushSeoOnBuild() {
+  if (process.env.SKIP_SEO_PUSH === '1') return;
   const seo = parseSeoFromConfig(cfgRaw);
   if (!SITE_URL) return;
   let host;

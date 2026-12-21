@@ -8,13 +8,77 @@ import { CONFIG } from '../assets/js/config.js';
 const root = process.cwd();
 const home = new URL(CONFIG.site.url.replace(/\/+$/, '') + '/');
 const posts = JSON.parse(readFileSync('data/posts.json', 'utf8')).posts.filter(post => !post.draft);
-const expected = new Set(posts.map(post => new URL(`post/${encodeURIComponent(post.urlKey)}/`, home).href));
+const articleUrl = post => new URL(`post/${encodeURIComponent(post.urlKey)}/`, home).href;
+const expected = new Set(posts.map(articleUrl));
+assert.equal(expected.size, posts.length, 'Duplicate public article URL');
 function readPage(url) {
   const relative = decodeURIComponent(url.pathname.slice(home.pathname.length));
   const filename = resolve(root, relative + (url.pathname.endsWith('/') ? 'index.html' : ''));
   if (!filename.startsWith(root + sep) || !existsSync(filename) || !filename.endsWith('.html')) return null;
   return load(readFileSync(filename, 'utf8'));
 }
+
+// The build emits one wildcard group with literal legacy redirect exclusions.
+const robots = readFileSync('robots.txt', 'utf8').trim().split(/\r?\n/).filter(Boolean);
+assert.deepEqual(robots.slice(0, 2), ['User-agent: *', 'Allow: /']);
+assert.equal(robots.at(-1), `Sitemap: ${new URL('sitemap.xml', home)}`);
+const blocked = robots.slice(2, -1).map(line => {
+  assert.match(line, /^Disallow: \/[\w.-]+\.html$/);
+  return line.slice('Disallow: '.length);
+});
+const xml = load(readFileSync('sitemap.xml', 'utf8'), { xml: true });
+assert.equal(xml('urlset').attr('xmlns'), 'http://www.sitemaps.org/schemas/sitemap/0.9');
+const sitemap = new Map();
+for (const entry of xml('urlset > url').toArray()) {
+  const loc = xml(entry).children('loc').text();
+  const url = new URL(loc);
+  assert.ok(loc.startsWith(home.href) && !url.search && !url.hash, `Unexpected sitemap URL: ${loc}`);
+  assert.ok(!blocked.some(path => url.pathname.startsWith(path)), `Robots blocks ${loc}`);
+  assert.ok(!sitemap.has(loc), `Duplicate sitemap URL: ${loc}`);
+  sitemap.set(loc, xml(entry).children('lastmod').text());
+}
+for (const post of posts) {
+  assert.equal(sitemap.get(articleUrl(post)), new Date(post.updated || post.date).toISOString(),
+    `Missing or incorrect article lastmod: ${post.slug}`);
+}
+
+function checkMetadata($, href) {
+  assert.equal($('head title').length, 1, href);
+  assert.ok($('head title').text().trim() && !$('head title').text().includes('加载中'), href);
+  assert.equal($('head meta[name="description"]').length, 1, href);
+  assert.ok($('head meta[name="description"]').attr('content')?.trim(), href);
+  assert.equal($('head link[rel="canonical"]').length, 1, href);
+  assert.equal($('head link[rel="canonical"]').attr('href'), href, `Incorrect canonical: ${href}`);
+  assert.equal($('head meta[name="robots"]').length, 1, href);
+  assert.equal($('head meta[name="robots"]').attr('content'), 'index, follow', href);
+  assert.doesNotMatch($('head meta[name="googlebot"]').attr('content') || '', /noindex|none/i, href);
+}
+
+for (const file of ['', 'archives.html', 'series.html', 'tags.html']) {
+  const url = new URL(file, home);
+  assert.ok(sitemap.has(url.href), `Missing sitemap entry: ${url}`);
+  checkMetadata(readPage(url), url.href);
+}
+const homeTags = readPage(home)('#tagCloud a[href]');
+const tagCount = new Set(posts.flatMap(post => post.tags || [])).size;
+assert.equal(homeTags.length, Math.min(20, tagCount), 'Missing homepage tag links');
+for (const link of homeTags.toArray()) {
+  const url = new URL(link.attribs.href, home);
+  assert.ok(url.hash, 'Homepage tag must point to a group');
+  url.hash = '';
+  assert.equal(url.href, new URL('tags.html', home).href);
+}
+
+function checkDirectory(file, selector, entries) {
+  const url = new URL(file, home);
+  const $ = readPage(url);
+  const links = $(selector).toArray().map(el => new URL($(el).attr('href'), url).href);
+  assert.deepEqual(links.sort(), entries.map(articleUrl).sort(), `Incorrect static links: ${file}`);
+}
+checkDirectory('tags.html', '#groupList li a[href]',
+  posts.flatMap(post => Array(Math.max(1, new Set(post.tags).size)).fill(post)));
+checkDirectory('series.html', '#seriesList .series-item a[href]', posts.filter(p => p.series?.trim()));
+console.log(`Verified robots.txt, ${sitemap.size} sitemap URLs, article dates, tag and series links.`);
 
 const visited = new Set();
 const queue = [home.href];
@@ -52,9 +116,9 @@ for (const href of expected) {
   assert.ok($, `Missing generated article: ${href}`);
   assert.equal($('#article > .article-header .article-title').length, 1, `Duplicate article title: ${href}`);
   assert.equal($('#article > .article-body').length, 1, `Duplicate article body: ${href}`);
-  assert.equal($('link[rel="canonical"]').length, 1, `Duplicate canonical: ${href}`);
-  assert.equal($('link[rel="canonical"]').attr('href'), href, `Incorrect canonical: ${href}`);
-  assert.match($('meta[name="robots"]').attr('content') || '', /^index, follow$/, `Article not indexable: ${href}`);
+  checkMetadata($, href);
+  const body = $('#article > .article-body');
+  assert.ok(body.text().trim() || body.find('img, video, audio, iframe').length, `Empty article: ${href}`);
   assert.equal($('#site-nav > nav').length, 1, `Missing or duplicate navigation: ${href}`);
   assert.equal($('#article > .post-neighbors').length, posts.length > 1 ? 1 : 0, `Missing or duplicate neighbors: ${href}`);
   assert.ok($('#article > .post-related').length <= 1, `Duplicate related list: ${href}`);

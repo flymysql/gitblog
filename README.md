@@ -199,6 +199,22 @@ GitHub Pages：重新部署
 
 ---
 
+## 检查文章抓取与 Google 收录
+
+本地使用 Node.js 20 和 `npm ci`。在工作副本中执行以下命令会重生成站点文件，并跳过向 IndexNow 和百度提交网址。
+
+```sh
+SKIP_SEO_PUSH=1 npm run build
+node scripts/verify-static-discovery.mjs
+node scripts/verify-archive-client.mjs
+```
+
+部署后，先确认站点根目录的 `robots.txt`、`sitemap.xml` 和抽查的 `/post/.../` 地址直接返回 200，响应头没有禁止收录的 `X-Robots-Tag`。查看网页源代码，确认文章标题、描述、正文和唯一的 canonical 均已生成。首页、归档、标签和系列页应能在禁用 JavaScript 时提供文章链接。
+
+1. 在 [Google Search Console](https://search.google.com/search-console/) 选择对应资源。首次添加网域资源需按提示完成 DNS 验证。在“站点地图”提交 `https://gitpull.cn/sitemap.xml`（部署到其他域名时替换为实际地址），检查读取状态和上次读取时间。
+2. 用“网址检查”分别查看近期技术文和旧文。对照上次抓取时间、允许抓取、网页提取、允许编入索引、用户声明和 Google 选择的规范网址。实时测试能验证当前可抓取性，实际收录结果以索引报告为准。
+3. 若抓取失败，先按报告排查 HTTP 响应、重定向或访问限制。若已发现但未抓取，检查站点地图和内链。若已抓取但未编入索引，复查重复内容、迁移前的旧网址及文章的独有信息。对更新后的代表文章请求编入索引，记录日期后再复查。单次 `site:` 查询无法确定完整收录量。
+
 ## 安全说明
 
 - `assets/js/config.js` 是公开的，**只放公开信息**（仓库名、站点名、giscus 配置等）。**绝对不要把 token 写进任何源码文件。**

@@ -949,7 +949,10 @@ function bindMobileHomeSticky() {
   preloadPvBeacon();
   // 避免 hero 与 footer 各有一份站点 Saobby 图（会各请求一次、+2）
   initSite({ active: './', skipDuplicateSitePv: true });
-  setMeta({ title: '', description: CONFIG.site.description, type: 'website' });
+  setMeta({
+    title: '', description: CONFIG.site.description, type: 'website',
+    url: document.querySelector('link[rel="canonical"]')?.href || window.location.href.replace(/[?#].*$/, ''),
+  });
   setJsonLd({
     '@context': 'https://schema.org',
     '@type': 'WebSite',

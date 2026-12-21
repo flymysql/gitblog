@@ -3,54 +3,21 @@
 // 选中标签时通过 URL hash (#标签名) 持久化
 // ============================================================================
 
-import { CONFIG } from './config.js';
+import { groupByTag, tagCloudHtml, tagDirectory } from './article-groups.js';
 import { fetchIndexPublic } from './api.js';
-import { initSite, escapeHtml, fmtDate, tagHtml, tagStyle, postPathFromPost } from './site.js';
+import { initSite, escapeHtml, fmtDate, tagHtml, postPathFromPost } from './site.js';
 import { setMeta } from './seo.js';
 
 const $ = sel => document.querySelector(sel);
 
-function getTags(posts) {
-  const counts = new Map();
-  for (const p of posts) {
-    for (const t of (p.tags || [])) counts.set(t, (counts.get(t) || 0) + 1);
-  }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
-}
-
-function renderCloud(tags, active) {
-  const cloud = $('#tagCloud');
-  if (!tags.length) {
-    cloud.innerHTML = '<span style="color:var(--text-tertiary);font-size:13px;">还没有任何标签</span>';
-    return;
-  }
-  cloud.innerHTML = tags.map(([t, n]) =>
-    tagHtml(t, { href: `#${encodeURIComponent(t)}`, active: active === t, count: n })
-  ).join('');
-}
-
-function renderFiltered(posts, tag) {
+function renderFiltered(posts, tag, groups) {
   const list = $('#postList');
   const grouped = $('#groupList');
   if (!tag) {
     list.innerHTML = '';
-    // 按标签分组展示
-    const tags = getTags(posts);
-    grouped.innerHTML = tags.map(([t, n]) => {
-      const tagPosts = posts.filter(p => (p.tags || []).includes(t)).slice(0, 5);
-      return `
-        <div class="group-block">
-          <h3 class="group-title">
-            <a class="group-tag-title" style="${tagStyle(t)}" href="#${encodeURIComponent(t)}">#${escapeHtml(t)}</a>
-            <span class="count">${n} 篇</span>
-          </h3>
-          <ul class="post-list">
-            ${tagPosts.map(p => postCard(p)).join('')}
-          </ul>
-        </div>
-      `;
-    }).join('');
-    $('#tagDesc').textContent = `共 ${tags.length} 个标签，${posts.length} 篇文章。点击标签查看完整列表。`;
+    const { html, description } = tagDirectory(posts, groups);
+    grouped.innerHTML = html;
+    $('#tagDesc').textContent = description;
     return;
   }
   grouped.innerHTML = '';
@@ -84,20 +51,26 @@ let allPosts = [];
 
 function update() {
   const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
-  const tags = getTags(allPosts);
-  renderCloud(tags, hash);
-  renderFiltered(allPosts, hash);
+  const groups = groupByTag(allPosts);
+  const active = groups.some(([tag]) => tag === hash) ? hash : '';
+  $('#tagCloud').innerHTML = tagCloudHtml(groups, active);
+  renderFiltered(allPosts, active, groups);
 }
 
 (async function init() {
   initSite({ active: 'tags.html' });
-  setMeta({ title: '标签', description: '按标签浏览所有文章' });
+  setMeta({
+    title: '标签', description: '按标签浏览所有文章',
+    url: $('link[rel="canonical"]')?.href || window.location.href.replace(/[?#].*$/, ''),
+  });
 
   try {
     const data = await fetchIndexPublic();
     allPosts = (data.posts || []).filter(p => !p.draft && p.type !== 'note');
+    if (!allPosts.length && $('#groupList a')) return;
     allPosts.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   } catch (e) {
+    if ($('#groupList a')) return;
     $('#tagDesc').innerHTML = `<span style="color:#d9534f">加载失败：${escapeHtml(e.message)}</span>`;
     return;
   }
