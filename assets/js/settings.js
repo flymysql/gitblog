@@ -158,7 +158,7 @@ function normalizeConfig(config) {
   config.analytics = config.analytics || { enabled: false, snippet: '' };
   config.seo = config.seo || {};
   config.seo.indexNow = config.seo.indexNow || { enabled: false, key: '', pushOnBuild: true };
-  config.seo.baiduPush = config.seo.baiduPush || { enabled: false, site: '', token: '' };
+  config.seo.baiduPush = config.seo.baiduPush || { enabled: false, site: '' };
   config.seo.baiduSiteVerification = String(config.seo.baiduSiteVerification || '').trim();
   config.seo.googleSiteVerification = String(config.seo.googleSiteVerification || '').trim();
   config.seo.bingSiteVerification = String(config.seo.bingSiteVerification || '').trim();
@@ -167,7 +167,7 @@ function normalizeConfig(config) {
   config.seo.indexNow.pushOnBuild = config.seo.indexNow.pushOnBuild !== false;
   config.seo.baiduPush.enabled = !!config.seo.baiduPush.enabled;
   config.seo.baiduPush.site = String(config.seo.baiduPush.site || '').trim();
-  config.seo.baiduPush.token = String(config.seo.baiduPush.token || '').trim();
+  delete config.seo.baiduPush.token;
   config.pageviews = config.pageviews || { enabled: true, showHomeStats: true, showPostViews: true, showFooterStats: true };
   delete config.pageviews.provider;
   delete config.pageviews.saobby;
@@ -550,9 +550,7 @@ function settingsContentHtml() {
           <label class="settings-check"><input type="checkbox" name="seo.indexNow.pushOnBuild"> build 完成后自动推送（最近 URL）</label>
           <label class="settings-check"><input type="checkbox" name="seo.baiduPush.enabled"> 启用百度普通收录 API</label>
           <label>百度 site 域名 <input name="seo.baiduPush.site" placeholder="gitpull.cn（留空用 site.url 域名）"></label>
-          <label class="span-2">百度推送 token
-            <input name="seo.baiduPush.token" placeholder="在百度搜索资源平台 → 普通收录 → API 提交 获取">
-          </label>
+          <p class="span-2 settings-hint">百度推送令牌仅在 GitHub Actions 的 Secret <code>BAIDU_PUSH_TOKEN</code> 中设置。请勿保存到公开配置。</p>
         </div>
       </section>
 

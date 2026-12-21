@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 // 主动推送 URL 到 IndexNow（Bing/Yandex 等）与百度普通收录 API
-import { readFileSync, existsSync } from 'node:fs';
-import { TOOL_HTML_FILES } from './generate-tool-pages.mjs';
 import {
   parseSeoFromConfig,
   readConfigRaw,
-  collectPublicUrls,
-  loadVisiblePostsFromIndex,
+  submissionUrls,
   ensureIndexNowKeyFile,
   pushIndexNow,
   pushBaiduUrls,
@@ -20,10 +17,6 @@ function getStr(key) {
 const cfgRaw = readConfigRaw();
 const seo = parseSeoFromConfig(cfgRaw);
 const baseUrl = (getStr('url') || '').replace(/\/$/, '');
-const visiblePosts = loadVisiblePostsFromIndex();
-const toolPaths = TOOL_HTML_FILES.map(f => `tools/${f}`);
-const urlList = collectPublicUrls({ baseUrl, visiblePosts, toolPaths });
-
 if (!baseUrl) {
   console.error('config.site.url 未配置，无法推送');
   process.exit(1);
@@ -37,6 +30,7 @@ try {
   process.exit(1);
 }
 
+const { urlList, recent } = submissionUrls(baseUrl);
 console.log(`准备推送 ${urlList.length} 个 URL（${baseUrl}）`);
 
 let hadError = false;
@@ -71,21 +65,21 @@ if (seo.baiduPushEnabled) {
   const site = String(seo.baiduPushSite || host).trim();
   const token = String(seo.baiduPushToken || '').trim();
   if (!token) {
-    console.warn('百度推送：已启用但未填写 token，请在百度搜索资源平台获取');
+    hadError = true;
+    console.warn('百度推送：缺少环境变量 BAIDU_PUSH_TOKEN');
   } else {
-    const recent = urlList.slice(0, 20);
     const result = await pushBaiduUrls({ site, token, urlList: recent });
     if (result.skipped) {
-      console.log('百度推送：跳过');
+      console.log('百度推送：没有可提交的文章');
     } else if (result.ok) {
-      console.log(`百度推送：已提交 ${recent.length} 个 URL`, result.body);
+      console.log(`百度推送：已接收 ${result.count}/${recent.length} 个文章网址`);
     } else {
       hadError = true;
-      console.warn('百度推送失败：', result.body || result.error);
+      console.warn('百度推送失败：', result.error);
     }
   }
 } else {
-  console.log('百度推送：未启用（在 config.js → seo.baiduPush 填写 token 后打开）');
+  console.log('百度推送：未启用（在 config.js → seo.baiduPush.enabled 打开）');
 }
 
 console.log('\n说明：Google / 搜狗 / 360 等需在各自站长平台验证站点并提交 sitemap，无法通过此脚本代登录。');

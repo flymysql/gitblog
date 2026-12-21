@@ -432,3 +432,18 @@ writeRedirect('tool-kit.html', `${TOOLS_DIR}/`);
 writeRedirect('tool-air-conditioner.html', `${TOOLS_DIR}/tool-air-conditioner.html`);
 
 export const TOOL_HTML_FILES = [`${TOOLS_DIR}/index.html`, ...PAGES.map(p => p.file), `${TOOLS_DIR}/tool-air-conditioner.html`];
+
+// Include the hand-maintained air conditioner page as well as generated tools.
+for (const file of TOOL_HTML_FILES) {
+  const path = file.replace(/\/index\.html$/, '/');
+  const html = readFileSync(file, 'utf8')
+    .replace(/\n  <link rel="canonical" href="[^"]*">/g, '')
+    .replace(/\n  <meta name="robots" content="index, follow">/g, '')
+    .replace(/<title>(.*?)<\/title>/, (_, text) => {
+      const title = text.replace(/ · 加载中…$/, '');
+      return `<title>${title}</title>
+  <link rel="canonical" href="${SITE_URL}/${path}">
+  <meta name="robots" content="index, follow">`;
+    });
+  writeFileSync(file, html);
+}

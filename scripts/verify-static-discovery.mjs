@@ -59,6 +59,9 @@ for (const file of ['', 'archives.html', 'series.html', 'tags.html']) {
   assert.ok(sitemap.has(url.href), `Missing sitemap entry: ${url}`);
   checkMetadata(readPage(url), url.href);
 }
+for (const href of sitemap.keys()) {
+  if (href.startsWith(home.href + 'tools/')) checkMetadata(readPage(new URL(href)), href);
+}
 const homeTags = readPage(home)('#tagCloud a[href]');
 const tagCount = new Set(posts.flatMap(post => post.tags || [])).size;
 assert.equal(homeTags.length, Math.min(20, tagCount), 'Missing homepage tag links');

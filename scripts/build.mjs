@@ -27,7 +27,7 @@ import {
   ensureIndexNowKeyFile,
   pushIndexNow,
   pushBaiduUrls,
-  collectPublicUrls,
+  submissionUrls,
 } from './seo-build.mjs';
 import { buildPvBeaconHeadTags } from './pv-beacon-head.mjs';
 import { loadBuildStats } from './cloudbase-build-stats.mjs';
@@ -827,8 +827,17 @@ function injectHomeSeo() {
   const homeUrl = baseUrl + '/';
   const homeTitle = SITE_SUBTITLE ? `${SITE_TITLE} · ${SITE_SUBTITLE}` : SITE_TITLE;
   const ogImage = SITE_AVATAR || SITE_LOGO || '';
+  const verification = [
+    ['baidu-site-verification', 'baiduSiteVerification'],
+    ['google-site-verification', 'googleSiteVerification'],
+    ['msvalidate.01', 'bingSiteVerification'],
+  ].map(([name, key]) => {
+    const value = getNestedStr('seo', key).trim();
+    return value ? `<meta name="${name}" content="${xmlEsc(value)}">` : '';
+  });
   const homeMeta = [
     `<meta name="description" content="${xmlEsc(SITE_DESC || SITE_SUBTITLE || SITE_TITLE)}">`,
+    ...verification,
     `<meta name="author" content="${xmlEsc(SITE_AUTHOR)}">`,
     `<meta name="robots" content="index, follow">`,
     `<meta property="og:title" content="${xmlEsc(SITE_TITLE)}">`,
@@ -1006,8 +1015,7 @@ async function pushSeoOnBuild() {
     if (!seo.baiduPushEnabled) return;
   }
 
-  const toolPaths = TOOL_HTML_FILES.map(f => `tools/${f}`);
-  const urlList = collectPublicUrls({ baseUrl: SITE_URL, visiblePosts, toolPaths });
+  const { urlList, recent } = submissionUrls(SITE_URL, sitemap);
 
   if (seo.indexNowEnabled && seo.indexNowPushOnBuild) {
     const key = String(seo.indexNowKey || '').trim();
@@ -1021,11 +1029,13 @@ async function pushSeoOnBuild() {
     }
   }
 
-  if (seo.baiduPushEnabled && seo.baiduPushToken) {
+  if (seo.baiduPushEnabled && !seo.baiduPushToken) {
+    console.warn('[seo] 未配置 BAIDU_PUSH_TOKEN，跳过百度推送');
+  } else if (seo.baiduPushEnabled && recent.length) {
     const site = String(seo.baiduPushSite || host).trim();
-    const result = await pushBaiduUrls({ site, token: seo.baiduPushToken, urlList: urlList.slice(0, 20) });
-    if (result.ok) console.log('百度普通收录 API：已提交最近 URL');
-    else console.warn('百度普通收录 API 未成功：', result.body || result.error);
+    const result = await pushBaiduUrls({ site, token: seo.baiduPushToken, urlList: recent });
+    if (result.ok) console.log(`百度普通收录 API：已接收 ${result.count}/${recent.length} 个文章网址`);
+    else console.warn('百度普通收录 API 未成功：', result.error);
   }
 }
 

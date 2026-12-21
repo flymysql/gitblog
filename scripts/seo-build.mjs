@@ -1,5 +1,6 @@
 // SEO 构建辅助：站长验证 meta、结构化数据、IndexNow / 百度推送
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { load } from 'cheerio';
 import { randomBytes } from 'node:crypto';
 
 export function parseSeoFromConfig(cfgRaw = '') {
@@ -37,7 +38,7 @@ export function parseSeoFromConfig(cfgRaw = '') {
     indexNowPushOnBuild: nestedBool(['seo', 'indexNow', 'pushOnBuild'], true),
     baiduPushEnabled: nestedBool(['seo', 'baiduPush', 'enabled'], false),
     baiduPushSite: nestedStr('seo', 'baiduPush', 'site'),
-    baiduPushToken: nestedStr('seo', 'baiduPush', 'token'),
+    baiduPushToken: process.env.BAIDU_PUSH_TOKEN?.trim() || '',
   };
 }
 
@@ -126,15 +127,20 @@ export async function pushBaiduUrls({ site, token, urlList }) {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
       body: urls.slice(0, 2000).join('\n'),
     });
-    const text = await res.text();
-    let parsed;
-    try { parsed = JSON.parse(text); } catch { parsed = text; }
-    const ok = res.ok && (!parsed || parsed.success !== 0);
-    return { ok, status: res.status, body: parsed };
-  } catch (e) {
-    return { ok: false, error: e.message };
+    const data = await res.json().catch(() => null);
+    const count = Number.isInteger(data?.success) ? data.success : 0;
+    // Never log the raw response or request URL. Both may contain the token.
+    if (!res.ok || data?.error || count <= 0) {
+      const code = Number.isInteger(data?.error) ? ' / API ' + data.error : '';
+      return { ok: false, error: 'HTTP ' + res.status + code + '，未确认接收网址' };
+    }
+    return { ok: true, count };
+  } catch {
+    return { ok: false, error: '百度推送请求失败，请检查网络或超时情况' };
   }
 }
 
@@ -155,38 +161,25 @@ export function readConfigRaw() {
   return readFileSync('assets/js/config.js', 'utf8');
 }
 
-export function collectPublicUrls({ baseUrl, visiblePosts, toolPaths = [] }) {
-  const origin = baseUrl.replace(/\/$/, '');
-  const urls = [
-    `${origin}/`,
-    `${origin}/archives.html`,
-    `${origin}/tags.html`,
-    `${origin}/series.html`,
-    `${origin}/notes.html`,
-    `${origin}/tools/`,
-  ];
-  for (const p of visiblePosts || []) {
-    if (p && p.slug) urls.push(postAbsUrl(origin, p));
+// Both submission paths use the published sitemap, including its canonical paths.
+export function submissionUrls(baseUrl, sitemap = readFileSync('sitemap.xml', 'utf8')) {
+  const home = new URL(baseUrl.replace(/\/+$/, '') + '/');
+  const xml = load(sitemap, { xml: true });
+  const all = new Set();
+  const articles = [];
+  for (const entry of xml('urlset > url').toArray()) {
+    const loc = xml(entry).children('loc').text().trim();
+    const url = new URL(loc);
+    if (!url.href.startsWith(home.href) || url.search || url.hash) {
+      throw new Error('sitemap 含站外地址或非规范链接，取消推送');
+    }
+    if (all.has(url.href)) continue;
+    all.add(url.href);
+    if (url.href.startsWith(home.href + 'post/')) {
+      articles.push({ href: url.href, modified: Date.parse(xml(entry).children('lastmod').text()) || 0 });
+    }
   }
-  for (const t of toolPaths || []) urls.push(`${origin}/${String(t).replace(/^\//, '')}`);
-  return [...new Set(urls)];
-}
-
-function postAbsUrl(origin, entry) {
-  const slug = String(entry.slug || '').trim();
-  const k = String(entry.urlKey || '').trim();
-  if (/^\d{8}(-\d+)?$/.test(k)) return `${origin}/post/${k}/`;
-  if (k === 'welcome' || k === 'about') return `${origin}/post/${encodeURIComponent(k)}/`;
-  if (slug) return `${origin}/post.html?slug=${encodeURIComponent(slug)}`;
-  return `${origin}/post.html`;
-}
-
-export function loadVisiblePostsFromIndex() {
-  if (!existsSync('data/posts.json')) return [];
-  try {
-    const data = JSON.parse(readFileSync('data/posts.json', 'utf8'));
-    return (data.posts || []).filter(p => !p.draft);
-  } catch {
-    return [];
-  }
+  if (!all.size) throw new Error('sitemap 中没有网址');
+  articles.sort((a, b) => b.modified - a.modified);
+  return { urlList: [...all], recent: articles.slice(0, 20).map(a => a.href) };
 }

@@ -205,6 +205,7 @@ GitHub Pages：重新部署
 
 ```sh
 SKIP_SEO_PUSH=1 npm run build
+node scripts/verify-seo-push.mjs
 node scripts/verify-static-discovery.mjs
 node scripts/verify-archive-client.mjs
 ```
@@ -215,10 +216,16 @@ node scripts/verify-archive-client.mjs
 2. 用“网址检查”分别查看近期技术文和旧文。对照上次抓取时间、允许抓取、网页提取、允许编入索引、用户声明和 Google 选择的规范网址。实时测试能验证当前可抓取性，实际收录结果以索引报告为准。
 3. 若抓取失败，先按报告排查 HTTP 响应、重定向或访问限制。若已发现但未抓取，检查站点地图和内链。若已抓取但未编入索引，复查重复内容、迁移前的旧网址及文章的独有信息。对更新后的代表文章请求编入索引，记录日期后再复查。单次 `site:` 查询无法确定完整收录量。
 
+## 百度和其他站长平台
+
+- 在百度搜索资源平台选择对应的 HTTPS 站点。如果使用 HTML 标签验证，把公开的验证码填入后台「百度站长验证码」，等构建部署后再验证。验证通过后在「普通收录」查看可用提交方式。有 sitemap 权限时提交站点根目录的 `sitemap.xml`，也可以按配额手动提交文章网址。在「索引量」「抓取诊断」和「抓取异常」核对结果。搜狗、360 和神马需分别在各自平台验证。
+- 百度普通收录的 API 令牌只存入 GitHub Actions Secret `BAIDU_PUSH_TOKEN`。曾经写入公开配置、仓库或前端打包文件的旧令牌应在百度平台重置。删除公开文件无法撤销历史泄露。
+- 启用百度推送且配置令牌后，构建会从 sitemap 选取最近更新的最多 20 个文章网址。未配置令牌时会跳过百度推送。本地 `npm run seo:push` 会向已启用的服务实际提交，请先核对 sitemap 和站点域名。提交回执只说明服务收到网址，收录状态仍需查看站长平台。
+
 ## 安全说明
 
 - `assets/js/config.js` 是公开的，**只放公开信息**（仓库名、站点名、giscus 配置等）。**绝对不要把 token 写进任何源码文件。**
-- token 只放在浏览器 `localStorage` / `sessionStorage`，可以选"记住登录"。
+- 后台登录用的 GitHub token 只放在浏览器 `localStorage` / `sessionStorage`，可以选"记住登录"。
 - 用 fine-grained PAT、最小权限（`Contents: Read and write`）、设置过期时间。
 - `config.authorizedUsers` 限制后台只允许哪些 GitHub 用户登录（即使别人有 PAT 也进不来）。
 - 一旦怀疑泄露，去 [Token 设置页](https://github.com/settings/tokens?type=beta) 一键 revoke，立即失效。

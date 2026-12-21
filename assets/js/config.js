@@ -89,8 +89,7 @@ export const CONFIG = {
     },
     baiduPush: {
       enabled: true,
-      site: "gitpull.cn",
-      token: "4IZFcuY6POlfl96M"
+      site: "gitpull.cn"
     }
   },
   pageviews: {

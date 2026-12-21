@@ -23,6 +23,9 @@ on:
       - 'tags.html'
       - 'series.html'
       - 'scripts/build.mjs'
+      - 'scripts/seo-build.mjs'
+      - 'scripts/push-search-engines.mjs'
+      - 'scripts/verify-seo-push.mjs'
       - 'scripts/markdown-render.mjs'
       - 'scripts/prerender-post-html.mjs'
       - 'scripts/static-discovery-html.mjs'
@@ -82,6 +85,7 @@ jobs:
 
       - name: Generate sitemap / rss / prerender posts
         env:
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
           COMMENT_ADMIN_SECRET: ${{ secrets.COMMENT_ADMIN_SECRET }}
           COMMENT_ADMIN_SECRET_VAR: ${{ vars.COMMENT_ADMIN_SECRET }}
           CLOUDBASE_HTTP_URL: ${{ secrets.CLOUDBASE_HTTP_URL }}
@@ -92,6 +96,7 @@ jobs:
 
       - name: Verify static article discovery
         run: |
+          node scripts/verify-seo-push.mjs
           node scripts/verify-static-discovery.mjs
           node scripts/verify-archive-client.mjs
 
@@ -99,7 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json data/cloudbase-backup assets/og post post.html sw.js assets/dist index.html archives.html tags.html series.html
+          git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json data/cloudbase-backup assets/og post post.html tools sw.js assets/dist index.html archives.html tags.html series.html
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
