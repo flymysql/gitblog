@@ -1,6 +1,23 @@
 {
   "posts": [
     {
+      "slug": "ultracache-kv-cache-architecture",
+      "title": "UltraCache：高性能 KV Cache 架构实践",
+      "date": "2026-12-29T17:57:00+08:00",
+      "updated": "2026-12-29T17:57:00+08:00",
+      "author": "刘金明",
+      "summary": "UltraCache 是一套与推理服务伴生的高性能分布式 KV Cache，按网络域自动组池，利用推理机富余的内存、SSD 和 RDMA 带宽实现前缀复用。",
+      "tags": [
+        "分布式存储",
+        "AI 基础设施",
+        "项目介绍"
+      ],
+      "cover": "../assets/uploads/2026/12/ultracache-architecture/figure-01.webp",
+      "path": "posts/ultracache-kv-cache-architecture.md",
+      "urlKey": "20261229",
+      "thumbnail": "../assets/uploads/2026/12/ultracache-architecture/figure-01.thumb.webp"
+    },
+    {
       "slug": "vpn-skill-one-command-self-hosted-vpn",
       "title": "vpn-skill：对 AI 说一句话，帮你把自建 VPN 装好并连上",
       "date": "2026-09-29T15:30:00+08:00",
