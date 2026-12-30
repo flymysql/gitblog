@@ -3,7 +3,7 @@
 // 这里都是公开信息，不要把 token 等密钥放进来
 // ============================================================================
 
-export const VERSION = '20261230170100';
+export const VERSION = '20261230171700';
 
 export const CONFIG = {
   repo: {
@@ -46,10 +46,6 @@ export const CONFIG = {
       {
         name: "关于",
         href: "post/about/"
-      },
-      {
-        name: "小助手",
-        href: "https://yuanqi.tencent.com/webim/#/chat/RhQLBj?appid=2068988279428657408"
       }
     ],
     social: {
