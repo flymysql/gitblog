@@ -3,7 +3,7 @@
 // 这里都是公开信息，不要把 token 等密钥放进来
 // ============================================================================
 
-export const VERSION = '20261230172700';
+export const VERSION = '20261230175200';
 
 export const CONFIG = {
   repo: {
@@ -55,28 +55,10 @@ export const CONFIG = {
       rss: "rss.xml"
     }
   },
-  // Twikoo is the reader-side comments provider. Legacy editor proxy is separate.
+  // Twikoo is the reader-side comments provider. Editor uses direct GitHub authentication.
   twikoo: {
     enabled: true,
     envId: "https://comments.gitpull.cn",
-    notesTerm: "gitblog-notes-feed"
-  },
-  cloudbase: {
-    enabled: true,
-    envId: "slippery-iguana-d1fhb1xmd469ee8c",
-    region: "ap-shanghai",
-    functionName: "gitblog-comments",
-    accessMode: "embed",
-    httpUrl: "",
-    embedBaseUrl: "https://slippery-iguana-d1fhb1xmd469ee8c-1256429518.tcloudbaseapp.com",
-    embedPage: "comments-embed.html",
-    /** 嵌入页静态资源版本；更新 cloudbase/static 后递增，并重新 hosting deploy */
-    embedAssetVersion: "20260627010000",
-    placeholderNick: "访客",
-    moderation: false,
-    maxLength: 5000,
-    allowImage: true,
-    pageSize: 50,
     notesTerm: "gitblog-notes-feed"
   },
   analytics: {
@@ -102,14 +84,6 @@ export const CONFIG = {
     showFooterStats: true,
     label: "阅读",
     siteLabel: "次访问"
-  },
-  auth: {
-    /** cloudbase = 短密码经云函数代理 GitHub；pat = 浏览器直连 GitHub PAT */
-    editorMode: "cloudbase",
-    githubDeviceFlow: {
-      clientId: "3410e5b91d4202af507e",
-      scope: "repo read:user"
-    }
   },
   paths: {
     posts: "posts",

@@ -6,13 +6,9 @@ import { CONFIG } from './config.js';
 import { getToken } from './auth.js';
 import {
   getCurrentUser,
-  useCloudEditorProxy,
-  isCloudbaseEditorConfigured,
-  writeFile,
-  deleteFile,
+  verifyRepositoryWrite,
   readFile,
 } from './api.js';
-import { ghGetRepo, ghGetBranch } from './cloudbase-github.js';
 import { mountAdminShell, escapeHtml, showToast } from './admin-shell.js';
 import { postPathFromAdminPost } from './site.js';
 import { analyzeBrokenLinks, findOrphanImages, bulkDelete } from './admin-tools.js';
@@ -42,21 +38,17 @@ function setRow(id, status, detail) {
 }
 
 const checks = [
-  { id: 'token', title: isCloudbaseEditorConfigured() ? '是否已登录（管理 session）' : '是否已登录（PAT 存在）' },
+  { id: 'token', title: '是否已登录（细粒度 PAT）' },
   { id: 'user', title: 'GitHub 用户身份' },
   { id: 'whitelist', title: '账号是否在 authorizedUsers 白名单' },
   { id: 'repo', title: `仓库 ${CONFIG.repo.owner}/${CONFIG.repo.name} 是否可访问` },
   { id: 'branch', title: `分支 ${CONFIG.repo.branch} 是否存在` },
-  { id: 'contents', title: 'Contents 写权限（是否能写文件）' },
+  { id: 'contents', title: 'Contents 写权限（需发布时验证）' },
   { id: 'index', title: '索引文件 data/posts.json' },
   { id: 'pages', title: 'GitHub Pages 是否启用' },
 ];
 
 async function ghAuth(path) {
-  if (useCloudEditorProxy()) {
-    if (path === '/user') return { ok: true, json: async () => getCurrentUser() };
-    throw new Error('CloudBase 模式下请使用代理接口');
-  }
   const token = getToken();
   return fetch('https://api.github.com' + path, {
     headers: {
@@ -75,9 +67,7 @@ async function run() {
     setRow('token', 'fail', '未登录。<a href="./" style="color:var(--primary)">前往登录</a>');
     return;
   }
-  setRow('token', 'ok', useCloudEditorProxy()
-    ? '已通过 CloudBase 短密码登录（session 已建立）'
-    : `已登录，token 后 6 位：<code>${escapeHtml(token.slice(-6))}</code>`);
+  setRow('token', 'ok', '已通过 GitHub 直连登录（不显示凭证）');
 
   let userLogin = '';
   try {
@@ -96,9 +86,6 @@ async function run() {
 
   let repoData = null;
   try {
-    if (useCloudEditorProxy()) {
-      repoData = await ghGetRepo(token);
-    } else {
       const r = await ghAuth(`/repos/${CONFIG.repo.owner}/${CONFIG.repo.name}`);
       const j = await r.json();
       if (r.status === 404) {
@@ -107,7 +94,6 @@ async function run() {
       }
       if (!r.ok) throw new Error(j.message || `${r.status}`);
       repoData = j;
-    }
     const perm = repoData.permissions || {};
     setRow('repo', 'ok', `<code>${escapeHtml(repoData.full_name)}</code> · ${repoData.private ? '私有' : '公开'} · 默认分支 <code>${escapeHtml(repoData.default_branch)}</code> · push:${perm.push ? '✓' : '✗'}`);
   } catch (e) {
@@ -116,10 +102,6 @@ async function run() {
   }
 
   try {
-    if (useCloudEditorProxy()) {
-      await ghGetBranch(token, CONFIG.repo.branch);
-      setRow('branch', 'ok', `分支 <code>${escapeHtml(CONFIG.repo.branch)}</code> 存在`);
-    } else {
       const r = await ghAuth(`/repos/${CONFIG.repo.owner}/${CONFIG.repo.name}/branches/${encodeURIComponent(CONFIG.repo.branch)}`);
       if (r.status === 404) {
         setRow('branch', 'fail', `分支 <code>${escapeHtml(CONFIG.repo.branch)}</code> 不存在。仓库默认分支是 <code>${escapeHtml(repoData.default_branch)}</code>，请改 config.js`);
@@ -129,32 +111,19 @@ async function run() {
         const j = await r.json();
         setRow('branch', 'warn', '检查异常：' + escapeHtml(j.message || r.status));
       }
-    }
   } catch (e) {
-    if (useCloudEditorProxy() && /404|Not Found/i.test(e.message || '')) {
+    if (/404|Not Found/i.test(e.message || '')) {
       setRow('branch', 'fail', `分支 <code>${escapeHtml(CONFIG.repo.branch)}</code> 不存在。仓库默认分支是 <code>${escapeHtml(repoData.default_branch)}</code>，请改 config.js`);
     } else {
       setRow('branch', 'warn', '检查失败：' + escapeHtml(e.message));
     }
   }
 
-  try {
-    const probe = `assets/uploads/.diagnose/probe-${Date.now()}.txt`;
-    const content = `probe ${new Date().toISOString()}`;
-    await writeFile(probe, content, 'diagnose: probe write');
-    const got = await readFile(probe);
-    if (got?.sha) {
-      try { await deleteFile(probe, got.sha, 'diagnose: cleanup probe'); } catch { /* ignore */ }
-    }
-    setRow('contents', 'ok', useCloudEditorProxy()
-      ? 'CloudBase 代理写入成功（GITHUB_PAT 有效）'
-      : '可以写入仓库内容（已自动清理诊断文件）');
-  } catch (e) {
-    const hint = useCloudEditorProxy()
-      ? '<br>请检查云函数环境变量 GITHUB_PAT 是否有 Contents 写权限。'
-      : '<br>多半是 token 的 Contents 权限不是 Read and write。<a target="_blank" href="https://github.com/settings/tokens?type=beta" style="color:var(--primary)">前往修复</a>';
-    setRow('contents', 'fail', '写入失败：' + escapeHtml(e.message) + hint);
-  }
+  setRow('contents', 'warn', '写权限需独立测试；不会写入主分支。<button type="button" class="btn btn-secondary" id="verifyWrite">测试写权限（临时分支）</button>');
+  document.getElementById('verifyWrite').addEventListener('click', async () => {
+    setRow('contents','pending','正在创建临时分支并验证写入、回读及清理…');
+    try { const result=await verifyRepositoryWrite(); if (!result.verified || !result.cleaned) throw new Error('验证未完成'); setRow('contents','ok','写入、回读、临时分支清理成功；主分支未修改。'); } catch(e) { setRow('contents','fail',escapeHtml(e.message)); }
+  });
 
   try {
     const idxFile = await readFile(CONFIG.paths.index);
@@ -173,9 +142,6 @@ async function run() {
   }
 
   try {
-    if (useCloudEditorProxy()) {
-      setRow('pages', 'warn', 'CloudBase 代理模式：请在 GitHub 仓库 Settings → Pages 确认站点已启用');
-    } else {
       const r = await ghAuth(`/repos/${CONFIG.repo.owner}/${CONFIG.repo.name}/pages`);
       if (r.status === 404) setRow('pages', 'warn', 'GitHub Pages 尚未启用。仓库 Settings → Pages 中开启');
       else if (r.ok) {
@@ -185,7 +151,6 @@ async function run() {
         const j = await r.json();
         setRow('pages', 'warn', `${r.status}: ${escapeHtml(j.message || '')}`);
       }
-    }
   } catch (e) {
     setRow('pages', 'warn', '检查失败：' + escapeHtml(e.message));
   }

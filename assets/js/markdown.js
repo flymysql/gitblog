@@ -6,7 +6,7 @@
 //   - mermaid 代码块（``` mermaid ）保留为 .mermaid 容器，由 post.js 渲染
 // ============================================================================
 
-const MARKED_CDN = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.umd.min.js';
+const MARKED_CDN = '/assets/vendor/marked/12.0.2/lib/marked.umd.js';
 
 let markedReady = null;
 

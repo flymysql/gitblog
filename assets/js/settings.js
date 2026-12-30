@@ -149,7 +149,7 @@ function normalizeConfig(config) {
   config.site.url = String(config.site.url || '').replace(/\/+$/, '');
   config.site.social = config.site.social || {};
   config.paths = config.paths || {};
-  config.cloudbase = config.cloudbase || {};
+  delete config.cloudbase;
   config.twikoo = config.twikoo || { enabled: false, envId: "", notesTerm: "gitblog-notes-feed" };
   config.theme = config.theme || { default: 'auto' };
   config.theme.preset = config.theme.preset || 'jianshu';
@@ -194,29 +194,12 @@ function normalizeConfig(config) {
   config.upload.preferWebp = config.upload.preferWebp !== false;
   config.upload.webpQuality = Number(config.upload.webpQuality) || 0.85;
   config.upload.maxWidth = Number(config.upload.maxWidth) || 1920;
-  config.auth = config.auth || {};
-  config.auth.githubDeviceFlow = config.auth.githubDeviceFlow || { clientId: '', scope: 'repo read:user' };
+  delete config.auth;
   if (!['auto', 'light', 'dark'].includes(config.theme.default)) config.theme.default = 'auto';
 
   delete config.giscus;
   delete config.comments;
 
-  config.cloudbase.enabled = !!config.cloudbase.enabled;
-  config.cloudbase.envId = String(config.cloudbase.envId || '').trim();
-  config.cloudbase.region = String(config.cloudbase.region || 'ap-shanghai').trim() || 'ap-shanghai';
-  config.cloudbase.functionName = String(config.cloudbase.functionName || 'gitblog-comments').trim() || 'gitblog-comments';
-  const accessMode = String(config.cloudbase.accessMode || 'embed').trim().toLowerCase();
-  config.cloudbase.accessMode = ['embed', 'http', 'sdk'].includes(accessMode) ? accessMode : 'embed';
-  config.cloudbase.httpUrl = String(config.cloudbase.httpUrl || '').trim();
-  config.cloudbase.embedUrl = String(config.cloudbase.embedUrl || '').trim();
-  config.cloudbase.embedBaseUrl = String(config.cloudbase.embedBaseUrl || '').trim();
-  config.cloudbase.embedPage = String(config.cloudbase.embedPage || 'comments-embed.html').trim() || 'comments-embed.html';
-  config.cloudbase.placeholderNick = String(config.cloudbase.placeholderNick || '访客').trim() || '访客';
-  config.cloudbase.moderation = !!config.cloudbase.moderation;
-  config.cloudbase.maxLength = Math.min(Math.max(Number(config.cloudbase.maxLength) || 5000, 500), 12000);
-  config.cloudbase.allowImage = config.cloudbase.allowImage !== false;
-  config.cloudbase.pageSize = Math.min(Math.max(Number(config.cloudbase.pageSize) || 50, 10), 200);
-  config.cloudbase.notesTerm = String(config.cloudbase.notesTerm || 'gitblog-notes-feed').trim() || 'gitblog-notes-feed';
 
   config.analytics.enabled = !!config.analytics.enabled;
   config.analytics.snippet = String(config.analytics.snippet || '').trim();
@@ -226,8 +209,6 @@ function normalizeConfig(config) {
   config.pageviews.showFooterStats = config.pageviews.showFooterStats !== false;
   config.pageviews.label = String(config.pageviews.label || '阅读').trim() || '阅读';
   config.pageviews.siteLabel = String(config.pageviews.siteLabel || '人来过').trim() || '人来过';
-  config.auth.githubDeviceFlow.clientId = String(config.auth.githubDeviceFlow.clientId || '').trim();
-  config.auth.githubDeviceFlow.scope = String(config.auth.githubDeviceFlow.scope || 'repo read:user').trim();
 }
 
 function validateConfig(config) {
@@ -456,11 +437,7 @@ function settingsContentHtml() {
 
       <section class="settings-card">
         <h3>登录方式</h3>
-        <p class="settings-help">默认仍保留 PAT 登录。若要启用 Device Flow，需要在 GitHub 创建 OAuth App，并把 Client ID 填到这里；scope 建议保留 <code>repo read:user</code>。</p>
-        <div class="settings-grid">
-          <label>Device Flow Client ID <input name="auth.githubDeviceFlow.clientId" placeholder="GitHub OAuth App Client ID"></label>
-          <label>Device Flow Scope <input name="auth.githubDeviceFlow.scope" placeholder="repo read:user"></label>
-        </div>
+        <p class="settings-help">GitHub 直连；仅使用目标仓库的细粒度 PAT，Contents: Read and write。登录凭证仅存本标签页会话，绝不保存到公开配置。</p>
       </section>
 
       <section class="settings-card">
@@ -568,7 +545,7 @@ function settingsContentHtml() {
           <label class="span-2">Twikoo API 地址 <input type="url" name="twikoo.envId" placeholder="https://comments.gitpull.cn"></label>
           <label class="span-2">留言板讨论标识 <input name="twikoo.notesTerm" placeholder="gitblog-notes-feed"></label>
         </div>
-        <p class="settings-help">旧版 CloudBase 编辑器代理仍单独保留配置，待后台登录切换验收后移除。</p>
+
       </section>
 
       <section class="settings-card">

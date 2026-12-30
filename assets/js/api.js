@@ -1,95 +1,65 @@
 // ============================================================================
 // GitHub API 封装
-// 默认经 CloudBase 云函数代理（短密码 session）；auth.editorMode=pat 时直连 GitHub PAT
+// GitHub API 直连：仅使用细粒度 PAT，不经过第三方代理
 // ============================================================================
 
 import { CONFIG } from './config.js';
-import {
-  isCloudbaseEditorConfigured,
-  ghUser,
-  ghGetContents,
-  ghPutContents,
-  ghDeleteContents,
-  ghListDir,
-} from './cloudbase-github.js';
-
 const API_BASE = 'https://api.github.com';
 
-// ---------- token 管理 ----------
-// 同时支持 localStorage（持久）和 sessionStorage（仅本次）
-const TOKEN_KEY = 'gh_oauth_token';
-const SESSION_TOKEN_KEY = 'gh_oauth_token_session';
-const USER_KEY = 'gh_oauth_user';
-const AUTH_MODE_KEY = 'gitblog-auth-mode';
-
-export function getAuthMode() {
-  try {
-    return localStorage.getItem(AUTH_MODE_KEY) || '';
-  } catch {
-    return '';
-  }
+// 新登录状态只存当前标签页的 sessionStorage；旧代理凭证不能被当作 GitHub PAT。
+const TOKEN_KEY = 'gitblog_github_pat_v2';
+const USER_KEY = 'gitblog_github_user_v2';
+export function isFineGrainedToken(token) {
+  return /^github_pat_[A-Za-z0-9_]{30,}$/.test(String(token || ''));
 }
-
-export function setAuthMode(mode) {
-  try {
-    if (mode) localStorage.setItem(AUTH_MODE_KEY, mode);
-    else localStorage.removeItem(AUTH_MODE_KEY);
-  } catch { /* ignore */ }
-}
-
-export function useCloudEditorProxy() {
-  return getAuthMode() === 'cloudbase'
-    && isCloudbaseEditorConfigured()
-    && !!getToken();
-}
-
 export function setToken(token) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  if (token) {
+    if (!isFineGrainedToken(token)) throw new Error('请使用细粒度 GitHub PAT');
+    sessionStorage.setItem(TOKEN_KEY, token);
+  } else sessionStorage.removeItem(TOKEN_KEY);
 }
-
 export function getToken() {
-  return sessionStorage.getItem(SESSION_TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  return isFineGrainedToken(token) ? token : null;
 }
-
 export function setUser(user) {
-  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-  else localStorage.removeItem(USER_KEY);
+  if (user) sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+  else sessionStorage.removeItem(USER_KEY);
 }
-
 export function getUser() {
-  const raw = localStorage.getItem(USER_KEY);
-  if (!raw) return null;
-  try { return JSON.parse(raw); } catch { return null; }
+  try { return JSON.parse(sessionStorage.getItem(USER_KEY) || 'null'); }
+  catch { return null; }
 }
-
 export function clearAuth() {
   setToken(null);
   setUser(null);
-  setAuthMode('');
-  sessionStorage.removeItem(SESSION_TOKEN_KEY);
-}
-
-export { isCloudbaseEditorConfigured, isCloudbaseEditorConfigured as isCloudbaseEditorEnabled };
-
-function editorSession() {
-  return getToken();
+  sessionStorage.removeItem('gitblog-cf-stats-admin-v1');
+  sessionStorage.removeItem('gitblog_pat_last_check_v2');
+  sessionStorage.removeItem('gitblog_pat_expires_v2');
+  for (const key of ['gh_oauth_token','gh_oauth_token_session','gh_oauth_user','gitblog-auth-mode','gh_token_persistent','gh_token_last_check','gh_token_expires_at']) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
 }
 
 // ---------- 底层 fetch ----------
-async function ghFetchDirect(path, options = {}) {
-  const url = path.startsWith('http') ? path : API_BASE + path;
+export async function ghFetchDirect(path, options = {}, suppliedToken = getToken()) {
+  if (!String(path).startsWith('/') || String(path).startsWith('//')) throw new Error('GitHub API 路径无效');
+  const url = new URL(API_BASE + path);
+  if (url.origin !== API_BASE) throw new Error('GitHub API 域名无效');
   const headers = Object.assign({
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
   }, options.headers || {});
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (suppliedToken) {
+    if (!isFineGrainedToken(suppliedToken)) throw new Error('请使用细粒度 GitHub PAT');
+    headers.Authorization = `Bearer ${suppliedToken}`;
+  }
   if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(options.body);
   }
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(url, { ...options, headers, redirect: 'error', credentials: 'omit' });
   if (res.status === 204) return null;
   let data = null;
   const ct = res.headers.get('content-type') || '';
@@ -106,89 +76,22 @@ async function ghFetchDirect(path, options = {}) {
   return data;
 }
 
-async function ghFetch(path, options = {}) {
-  if (useCloudEditorProxy()) {
-    return ghFetchProxy(path, options);
-  }
-  return ghFetchDirect(path, options);
-}
-
-async function ghFetchProxy(path, options = {}) {
-  const session = editorSession();
-  const method = String(options.method || 'GET').toUpperCase();
-  const repoPrefix = `/repos/${CONFIG.repo.owner}/${CONFIG.repo.name}`;
-
-  if (path === '/user' && method === 'GET') {
-    return ghUser(session);
-  }
-
-  const contentsMatch = path.match(new RegExp(`^${repoPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/contents/(.+?)(?:\\?.*)?$`));
-  if (contentsMatch) {
-    const filePath = decodeURIComponent(contentsMatch[1].split('?')[0]);
-    if (method === 'GET') {
-      const file = await ghGetContents(filePath, session);
-      if (!file) {
-        const err = new Error('Not Found');
-        err.status = 404;
-        throw err;
-      }
-      if (file.isDir) return file.entries;
-      return {
-        sha: file.sha,
-        path: file.path,
-        content: b64EncodeUtf8(file.content),
-      };
-    }
-    if (method === 'PUT') {
-      const body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
-      await ghPutContents(filePath, body.content, body.message, session, body.sha);
-      return { committed: true };
-    }
-    if (method === 'DELETE') {
-      const body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
-      await ghDeleteContents(filePath, body.sha, body.message, session);
-      return null;
-    }
-  }
-
-  const err = new Error(`CloudBase 代理暂不支持: ${method} ${path}`);
-  err.status = 400;
-  throw err;
-}
-
-// ---------- 当前用户信息 ----------
-export function getCurrentUser() {
-  if (useCloudEditorProxy()) {
-    return ghUser(editorSession());
-  }
-  return ghFetchDirect('/user');
+const ghFetch = ghFetchDirect;
+export function getCurrentUser(token = getToken()) {
+  return ghFetchDirect('/user', {}, token);
 }
 
 // ---------- Contents API ----------
 function repoPath(p) {
   const { owner, name } = CONFIG.repo;
-  return `/repos/${owner}/${name}/contents/${encodeURI(p)}`;
+  return `/repos/${owner}/${name}/contents/${String(p).split('/').map(encodeURIComponent).join('/')}`;
 }
 
 // 读取文件（返回 { content, sha, path } 或 null）
 export async function readFile(path) {
-  if (useCloudEditorProxy()) {
-    try {
-      const file = await ghGetContents(path, editorSession());
-      if (!file || file.isDir) return null;
-      return {
-        sha: file.sha,
-        path: file.path,
-        content: file.content,
-      };
-    } catch (e) {
-      if (e.status === 404) return null;
-      throw e;
-    }
-  }
   try {
     const data = await ghFetch(
-      `${repoPath(path)}?ref=${CONFIG.repo.branch}&t=${Date.now()}`
+      `${repoPath(path)}?ref=${encodeURIComponent(CONFIG.repo.branch)}&t=${Date.now()}`
     );
     if (Array.isArray(data)) return null;
     return {
@@ -204,17 +107,6 @@ export async function readFile(path) {
 
 // 写入或更新文件（commit 一次）
 export async function writeFile(path, content, message, sha) {
-  if (useCloudEditorProxy()) {
-    try {
-      return await ghPutContents(path, b64EncodeUtf8(content), message, editorSession(), sha);
-    } catch (e) {
-      if (e.status === 404) {
-        const hint = `\n可能原因：\n  1) 云函数 GITHUB_PAT 没有 Contents 写权限\n  2) PAT 未授权仓库 ${CONFIG.repo.owner}/${CONFIG.repo.name}\n  3) config.js 分支 (${CONFIG.repo.branch}) 配置错误`;
-        e.message = (e.message || 'Not Found') + hint;
-      }
-      throw e;
-    }
-  }
   const body = {
     message,
     content: b64EncodeUtf8(content),
@@ -236,9 +128,6 @@ export async function writeFile(path, content, message, sha) {
 
 // 删除文件
 export async function deleteFile(path, sha, message) {
-  if (useCloudEditorProxy()) {
-    return ghDeleteContents(path, sha, message, editorSession());
-  }
   return ghFetchDirect(repoPath(path), {
     method: 'DELETE',
     body: { message, sha, branch: CONFIG.repo.branch },
@@ -247,23 +136,48 @@ export async function deleteFile(path, sha, message) {
 
 // 列举文件夹下文件
 export async function listDir(path) {
-  if (useCloudEditorProxy()) {
-    try {
-      return await ghListDir(path, editorSession());
-    } catch (e) {
-      if (e.status === 404) return [];
-      throw e;
-    }
-  }
   try {
     const data = await ghFetch(
-      `${repoPath(path)}?ref=${CONFIG.repo.branch}&t=${Date.now()}`
+      `${repoPath(path)}?ref=${encodeURIComponent(CONFIG.repo.branch)}&t=${Date.now()}`
     );
     return Array.isArray(data) ? data : [];
   } catch (e) {
     if (e.status === 404) return [];
     throw e;
   }
+}
+
+// Explicit owner action only: test Contents permissions in an isolated temporary ref.
+export async function verifyRepositoryWrite() {
+  if (!getToken()) throw new Error('请先登录');
+  const {owner,name,branch} = CONFIG.repo;
+  const base = '/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(name);
+  const source = await ghFetchDirect(base+'/branches/'+encodeURIComponent(branch));
+  const head = source?.commit?.sha;
+  if (!/^[a-f0-9]{40}$/i.test(head || '')) throw new Error('无法取得当前分支 SHA');
+  const suffix = crypto.randomUUID();
+  const temp = 'gitblog-auth-check-'+suffix;
+  const path = 'gitblog-auth-check-'+suffix+'.txt';
+  const contents = base+'/contents/'+encodeURIComponent(path);
+  let created = false, verified = false, failure;
+  try {
+    await ghFetchDirect(base+'/git/refs',{method:'POST',body:{ref:'refs/heads/'+temp,sha:head}});
+    created = true;
+    const text = 'Temporary GitBlog authentication test '+suffix;
+    const result = await ghFetchDirect(contents,{method:'PUT',body:{branch:temp,message:'test: GitBlog authentication probe [skip ci]',content:b64EncodeUtf8(text)}});
+    const readback = await ghFetchDirect(contents+'?ref='+encodeURIComponent(temp));
+    if (readback.sha !== result?.content?.sha || b64DecodeUtf8(readback.content) !== text)
+      throw new Error('测试文件回读不一致');
+    verified = true;
+  } catch (err) { failure = err; }
+  finally {
+    if (created) {
+      try { await ghFetchDirect(base+'/git/refs/heads/'+encodeURIComponent(temp),{method:'DELETE'}); }
+      catch { throw new Error('临时测试分支未能清理，请在 GitHub 删除 '+temp); }
+    }
+  }
+  if (failure) throw failure;
+  return {verified, cleaned:created};
 }
 
 // ---------- 站点根路径（与 site.js 中 siteBasePath 一致，避免 api ↔ site 循环依赖）----------
@@ -431,29 +345,6 @@ export async function uploadImage(blob, suggestedName) {
   const stem = (suggestedName || 'image').replace(/\.[^.]+$/, '').replace(/[^\w\u4e00-\u9fa5\-]/g, '-').slice(0, 24) || 'image';
   const path = `${CONFIG.paths.uploads}/${yyyy}/${mm}/${now.getTime()}-${random}-${stem}.${safeExt}`;
   const b64 = await blobToBase64(working);
-  if (useCloudEditorProxy()) {
-    await ghPutContents(path, b64, `upload: ${path.split('/').pop()}`, editorSession());
-    try {
-      const thumbBlob = await generateThumbBlob(working);
-      if (thumbBlob) {
-        const thumbPath = path.replace(/\.[^.]+$/, '.thumb.webp');
-        await ghPutContents(
-          thumbPath,
-          await blobToBase64(thumbBlob),
-          `upload thumb: ${thumbPath.split('/').pop()}`,
-          editorSession(),
-        );
-      }
-    } catch (e) {
-      console.warn('[uploadImage] thumb upload failed', e);
-    }
-    return {
-      path,
-      optimized: working !== original,
-      originalSize: original.size,
-      finalSize: working.size,
-    };
-  }
   const body = {
     message: `upload: ${path.split('/').pop()}`,
     content: b64,

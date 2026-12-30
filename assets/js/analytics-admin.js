@@ -1,5 +1,5 @@
 // ============================================================================
-// 后台「访问数据」：CloudBase 自建访问统计
+// 后台「访问数据」：Cloudflare 自建访问统计
 // ============================================================================
 
 import { CONFIG } from './config.js';
@@ -46,7 +46,7 @@ function secretGateHtml() {
   return `
     <section class="admin-empty-card" id="pvSecretGate">
       <h2>输入管理密钥</h2>
-      <p class="settings-hint">查看阅读排行需验证云函数环境变量 <code>STATS_ADMIN_KEY</code>（独立统计管理密钥）。密钥仅保存在本浏览器当前会话。</p>
+      <p class="settings-hint">查看阅读排行需验证Worker 环境变量 <code>STATS_ADMIN_KEY</code>（独立统计管理密钥）。密钥仅保存在本浏览器当前会话。</p>
       <form id="pvSecretForm" style="max-width:420px;margin-top:16px">
         <label class="settings-hint" style="display:block;margin-bottom:6px">管理密钥</label>
         <input type="password" id="pvSecretInput" placeholder="STATS_ADMIN_KEY" required autocomplete="off">
@@ -65,7 +65,7 @@ function dailyOverviewHtml({ daily, focusDate, dailyError = '' }) {
       <div class="analytics-frame-empty analytics-daily-empty">
         <p>${dailyError
           ? `每日统计暂不可用：${escapeHtml(dailyError)}。累计数据仍可正常查看。`
-          : '暂无每日统计数据。云函数部署后产生的新访问会按天汇总。'
+          : '暂无每日统计数据。Worker 部署后产生的新访问会按天汇总。'
         }</p>
       </div>
     `;
@@ -110,7 +110,7 @@ function dailyPagesHtml({ pages, focusDate }) {
   `;
 }
 
-function cloudbaseStatsHtml({ site, top, daily, pages, focusDate, dailyError = '' }) {
+function cloudflareStatsHtml({ site, top, daily, pages, focusDate, dailyError = '' }) {
   const siteLabel = String(pvCfg().siteLabel || '人来过').trim() || '人来过';
   const pageLabel = String(pvCfg().label || '阅读').trim() || '阅读';
   return `
@@ -177,14 +177,14 @@ function bindDailyDatePickers(ctx, secret, focusDate) {
     btn.addEventListener('click', () => {
       const date = btn.dataset.date;
       if (!date || date === focusDate) return;
-      loadCloudBaseAnalytics(ctx, secret, date).catch(err => {
+      loadCloudflareAnalytics(ctx, secret, date).catch(err => {
         ctx.content.innerHTML = `<div class="admin-empty-card"><p>加载失败：${escapeHtml(err.message)}</p></div>`;
       });
     });
   });
 }
 
-async function loadCloudBaseAnalytics(ctx, secret, focusDate = '') {
+async function loadCloudflareAnalytics(ctx, secret, focusDate = '') {
   await waitForPvBeacon();
 
   const [siteResult, adminResult, dailyResult] = await Promise.allSettled([
@@ -210,7 +210,7 @@ async function loadCloudBaseAnalytics(ctx, secret, focusDate = '') {
   const pages = dailyData.pages || [];
   const selectedDate = dailyData.focusDate || focusDate || daily[0]?.date || '';
 
-  ctx.content.innerHTML = cloudbaseStatsHtml({
+  ctx.content.innerHTML = cloudflareStatsHtml({
     site,
     top,
     daily,
@@ -222,13 +222,13 @@ async function loadCloudBaseAnalytics(ctx, secret, focusDate = '') {
   bindDailyDatePickers(ctx, secret, selectedDate);
 
   $('#pvReloadBtn')?.addEventListener('click', () => {
-    loadCloudBaseAnalytics(ctx, secret, selectedDate).catch(err => {
+    loadCloudflareAnalytics(ctx, secret, selectedDate).catch(err => {
       ctx.content.innerHTML = `<div class="admin-empty-card"><p>加载失败：${escapeHtml(err.message)}</p></div>`;
     });
   });
   $('#pvClearSecretBtn')?.addEventListener('click', () => {
     clearAdminSecret();
-    renderCloudBase(ctx);
+    renderCloudflare(ctx);
   });
 }
 
@@ -244,7 +244,7 @@ function bindSecretGate(ctx) {
     try {
       await waitForPvBeacon();
       await verifyAdminSecret(secret);
-      await loadCloudBaseAnalytics(ctx, secret);
+      await loadCloudflareAnalytics(ctx, secret);
     } catch (err) {
       errEl.textContent = err.message || '验证失败';
       errEl.hidden = false;
@@ -254,7 +254,7 @@ function bindSecretGate(ctx) {
   });
 }
 
-async function renderCloudBase(ctx) {
+async function renderCloudflare(ctx) {
   if (!isCloudflarePvEnabled()) {
     ctx.content.innerHTML = `
       <section class="admin-empty-card">
@@ -274,7 +274,7 @@ async function renderCloudBase(ctx) {
   }
 
   try {
-    await loadCloudBaseAnalytics(ctx, secret);
+    await loadCloudflareAnalytics(ctx, secret);
   } catch (err) {
     if (/无权限|403|密钥/i.test(String(err.message))) {
       clearAdminSecret();
@@ -295,5 +295,5 @@ async function renderCloudBase(ctx) {
     actions: '<a class="btn btn-primary" href="settings.html">站点设置</a>',
   });
   if (!ctx) return;
-  await renderCloudBase(ctx);
+  await renderCloudflare(ctx);
 })();

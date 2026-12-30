@@ -912,7 +912,7 @@ function setupDragAndPaste() {
 
 // ---------- 富文本（WYSIWYG）模式：Vditor 懒加载 + 初始化 + 模式切换 ----------
 const VDITOR_VERSION = '3.10.6';
-const VDITOR_CDN_BASE = `https://cdn.jsdelivr.net/npm/vditor@${VDITOR_VERSION}`;
+const VDITOR_CDN_BASE = `/assets/vendor/vditor/${VDITOR_VERSION}`;
 
 let vditorAssetPromise = null;
 function loadVditorAssets() {

@@ -2,14 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jsVanI4kaHstqMZUvwlxCDoz91WgNsIXbAT7Un/WWUo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="robots" content="noindex, follow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer-when-downgrade">
   <title>编辑文章</title>
-  <link rel="stylesheet" href="../assets/css/common.css?v=20260627010000">
-  <link rel="stylesheet" href="../assets/css/admin.css?v=20260627010000">
-  <link rel="stylesheet" href="../assets/css/post.css?v=20260627010000">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/css/common.css?v=20261230175200">
+  <link rel="stylesheet" href="../assets/css/admin.css?v=20261230175200">
+  <link rel="stylesheet" href="../assets/css/post.css?v=20261230175200">
+  <link rel="stylesheet" href="../assets/vendor/easymde/2.18.0/dist/easymde.min.css" crossorigin="anonymous">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -182,7 +183,7 @@
     <button type="button" class="studio-mobile-btn studio-mobile-btn-primary" id="btnPublishMobile">发布</button>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.js"></script>
-  <script type="module" src="../assets/js/editor.js?v=20260618180000"></script>
+  <script src="../assets/vendor/easymde/2.18.0/dist/easymde.min.js"></script>
+  <script type="module" src="../assets/js/editor.js?v=20261230175200"></script>
 </body>
 </html>
