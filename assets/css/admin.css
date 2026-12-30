@@ -2608,3 +2608,29 @@ html[data-mode="dark"] .studio-foot-btn-ai {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/* Unified comments administration, no public comment composer in default view. */
+.comment-admin-card{text-align:left;max-width:100%}
+.comment-admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.comment-admin-head h2{margin:0 0 5px}
+.comment-admin-head p{margin:0;color:var(--text-secondary)}
+.comment-admin-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:20px 0 12px}
+.comment-admin-filter label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-secondary)}
+.comment-admin-filter label:has(input){flex:1 1 220px;min-width:0}
+.comment-admin-filter :is(input,select),.comment-admin-reply textarea{border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);font:inherit;padding:10px;min-width:0;max-width:100%}
+.comment-admin-status{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.comment-admin-status.error,.comment-admin-danger{color:#c84c43}
+.comment-admin-row{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
+.comment-admin-row-meta,.comment-admin-actions,.comment-admin-pager{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.comment-admin-row-meta time{font-size:12px;color:var(--text-tertiary)}
+.comment-admin-link{display:inline-block;margin:6px 0;color:var(--primary);font-size:12px}
+.comment-admin-text{white-space:pre-wrap;line-height:1.65;margin:8px 0 16px;color:var(--text-main)}
+.comment-state{padding:3px 8px;font-size:11px;border-radius:99px}
+.comment-state.visible{background:#e8f8ee;color:#1e7a43}.comment-state.pending{background:#fff4d8;color:#936018}
+[data-mode="dark"] .comment-state.visible{background:#153321;color:#91e4ae}[data-mode="dark"] .comment-state.pending{background:#382a12;color:#f4c76f}
+.comment-admin-pager{justify-content:center;margin-top:18px;font-size:13px;color:var(--text-secondary)}
+.comment-admin-empty{text-align:center;padding:35px;color:var(--text-tertiary)}
+.comment-admin-reply{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.comment-admin-reply textarea{width:100%;resize:vertical}
+.comment-admin-advanced{margin-top:28px;padding-top:14px;border-top:1px solid var(--border)}
+.comment-admin-advanced summary{cursor:pointer;color:var(--text-secondary);font-size:13px}

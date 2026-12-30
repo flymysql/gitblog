@@ -90,7 +90,7 @@ function renderLogin(host) {
         <button type="submit" class="btn-github" id="btnLogin">验证并登录</button>
         <div id="loginError" style="display:none;margin-top:12px;color:#d9534f;font-size:13px;text-align:center"></div>
       </form>
-      <div class="login-warn">只接受细粒度 Token，账号白名单：${escapeHtml((CONFIG.authorizedUsers||[]).join('、'))}。<br>Token 仅保存在当前浏览器标签页会话，仅发往 api.github.com，不上传至 Cloudflare。关闭标签页后需重新登录。请勿在公开场合分享 Token。</div>
+      <div class="login-warn">只接受细粒度 Token，账号白名单：${escapeHtml((CONFIG.authorizedUsers||[]).join('、'))}。<br>Token 仅保存在当前浏览器标签页会话。文章管理直接访问 GitHub；评论管理访问自有 Cloudflare 服务，临时核验 GitHub 身份，不保存 PAT。关闭标签页后需重新登录。请勿在公开场合分享 Token。</div>
       <p style="margin-top:18px"><a href="../" style="font-size:12px">← 返回首页</a></p>
     </div></div></div>`;
   $('#loginForm').addEventListener('submit', async e => {
