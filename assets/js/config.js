@@ -3,7 +3,7 @@
 // 这里都是公开信息，不要把 token 等密钥放进来
 // ============================================================================
 
-export const VERSION = '20261115000200';
+export const VERSION = '20261230170100';
 
 export const CONFIG = {
   repo: {
@@ -58,6 +58,12 @@ export const CONFIG = {
       email: "flyphp@outlook.com",
       rss: "rss.xml"
     }
+  },
+  // Twikoo is opt-in for named article terms; CloudBase remains the default.
+  twikoo: {
+    enabled: true,
+    envId: "https://comments.gitpull.cn",
+    pilotTerms: ["20261229"]
   },
   cloudbase: {
     enabled: true,

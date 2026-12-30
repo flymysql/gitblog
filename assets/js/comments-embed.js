@@ -8,6 +8,7 @@ import {
   commentPathForPost,
 } from './comment-term.js';
 import { isCloudBaseReady, mountCloudBaseComments } from './cloudbase-comments.js';
+import { isTwikooPilot, mountTwikoo } from './twikoo-comments.js';
 
 export { notesFeedTerm, commentPathForPost };
 /** @deprecated 兼容旧 import */
@@ -28,6 +29,7 @@ function hintHtml(message) {
 
 export function mountComments(targetEl, term, opts = {}) {
   if (!targetEl || !term) return false;
+  if (isTwikooPilot(term, opts)) return mountTwikoo(targetEl, term, opts);
 
   if (!isCloudBaseReady()) {
     targetEl.innerHTML = hintHtml(
