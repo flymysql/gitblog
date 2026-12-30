@@ -14,7 +14,7 @@ const KEY_MODE = 'blog_theme';     // 兼容旧 key：'auto' | 'light' | 'dark'
 const KEY_PRESET = 'blog_preset';
 
 export const PRESETS = [
-  { id: 'jianshu',   name: '简书暖橘',  primary: '#EA6F5A', bg: '#FFFFFF', darkBg: '#131316', tag: '默认 / 适合写作' },
+  { id: 'jianshu',   name: '现代清蓝',  primary: '#355EF5', bg: '#F6F8FC', darkBg: '#141B2A', tag: '默认 / 清爽阅读' },
   { id: 'github',    name: 'GitHub',    primary: '#0969DA', bg: '#FFFFFF', darkBg: '#0D1117', tag: '冷静 / 文档风' },
   { id: 'solarized', name: 'Solarized', primary: '#CB4B16', bg: '#FDF6E3', darkBg: '#002B36', tag: '低对比 / 护眼' },
   { id: 'monokai',   name: 'Monokai',   primary: '#F92672', bg: '#F9F8F5', darkBg: '#1E1F1C', tag: '高对比 / 代码党' },

@@ -9,8 +9,8 @@
 
 <title>nebula graph 图计算数据库 · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -37,7 +37,7 @@
   <meta property="article:published_time" content="2022-03-11T15:03:00+08:00">
   <meta property="article:modified_time" content="2022-03-11T15:03:00+08:00">
   <meta property="article:author" content="兰州小红鸡">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"nebula graph 图计算数据库","description":"更新历史 在学习过程中，本文持续更新 2021 12 13：更新nebula官方介绍 2021 12 14：更新编译与部署方式，总结importer导入方式 2021 12 15：…","image":"https://gitpull.cn/assets/uploads/2026/05/置顶-nebula-graph-图计算数据库-15993772-02.webp","datePublished":"2022-03-11T15:03:00+08:00","dateModified":"2022-03-11T15:03:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20220311/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"nebula graph 图计算数据库","description":"更新历史 在学习过程中，本文持续更新 2021 12 13：更新nebula官方介绍 2021 12 14：更新编译与部署方式，总结importer导入方式 2021 12 15：…","image":"https://gitpull.cn/assets/uploads/2026/05/置顶-nebula-graph-图计算数据库-15993772-02.webp","datePublished":"2022-03-11T15:03:00+08:00","dateModified":"2022-03-11T15:03:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20220311/"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"nebula graph 图计算数据库","item":"https://gitpull.cn/post/20220311/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -49,7 +49,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -105,11 +105,11 @@
       
       <h1 class="article-title">nebula graph 图计算数据库</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">兰州小红鸡</div>
           <div class="meta">
-            <span>2022-03-11</span>
+            <time datetime="2022-03-11T15:03:00+08:00">2022-03-11</time>
             
             <span class="dot"></span>
             <span>25898 字</span>
@@ -205,10 +205,10 @@
 <pre><code># 匹配从uuid为1的user点出发经过click连接doc点再经过swing边连接的doc点的所有路径
 match p=(v:user{uuid:"123"})-[e:click]-&gt;(v2)-[e2:swing]-&gt;(v3) return p
 </code></pre>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-01.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-01.webp" class="progressive-img"></p>
-<p>甚至更直观的我们还可以看到返回的simItem里面高度重合的部分<br><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-02.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-02.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-01.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-01.webp" data-native-image="" data-upgraded="1"></p>
+<p>甚至更直观的我们还可以看到返回的simItem里面高度重合的部分<br><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-02.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-02.webp" data-native-image="" data-upgraded="1"></p>
 <h2>服务架构</h2>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-03.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-03.png" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-03.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-03.png" data-native-image="" data-upgraded="1"></p>
 <p>Nebula Graph 由三种服务构成：Graph 服务、Meta 服务和 Storage 服务，是一种存储与计算分离的架构。</p>
 <h3>graph 服务</h3>
 <p>Graph 服务主要负责处理查询请求，包括解析查询语句、校验语句、生成执行计划以及按照执行计划执行四个大步骤。</p>
@@ -221,7 +221,7 @@ match p=(v:user{uuid:"123"})-[e:click]-&gt;(v2)-[e2:swing]-&gt;(v3) return p
 <p>关于四个步骤的具体事务可以看官方介绍：<a href="https://docs.nebula-graph.com.cn/2.6.1/1.introduction/3.nebula-graph-architecture/3.graph-service/">https://docs.nebula-graph.com.cn/2.6.1/1.introduction/3.nebula-graph-architecture/3.graph-service/</a></p>
 <h3>Meta服务</h3>
 <h4>META 服务架构</h4>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-04.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-04.png" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-04.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-04.png" data-native-image="" data-upgraded="1"></p>
 <p>在集群模式下，所有 nebula-metad 进程构成了基于 Raft 协议的集群，其中一个进程是 leader，其他进程都是 follower。leader 是由多数派选举出来，只有 leader 能够对客户端或其他组件提供服务，其他 follower 作为候补，如果 leader 出现故障，会在所有 follower 中选举出新的 leader。</p>
 <ol>
 <li><p>提供账号管理功能<br>Meta 服务中存储了用户的账号和权限信息，当客户端通过账号发送请求给 Meta 服务，Meta 服务会检查账号信息，以及该账号是否有对应的请求权限。</p>
@@ -238,7 +238,7 @@ match p=(v:user{uuid:"123"})-[e:click]-&gt;(v2)-[e2:swing]-&gt;(v3) return p
 </li>
 </ol>
 <h3>Storage 服务</h3>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-05.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-05.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-05.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-05.webp" data-native-image="" data-upgraded="1"></p>
 <p>和Meta一样，Storage也是用Raft协议作集群。<br><strong>storage的三个服务层次</strong></p>
 <ol>
 <li>Storage interface 层<br>Storage 服务的最上层，定义了一系列和图相关的 API。API 请求会在这一层被翻译成一组针对分片的 KV 操作。正是这一层的存在，使得 Storage 服务变成了真正的图存储，否则 Storage 服务只是一个 KV 存储服务。</li>
@@ -464,7 +464,7 @@ $ make install
 </ol>
 <pre><code>./scripts/nebula.service status all
 </code></pre>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-06.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-06.png" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-06.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-06.png" data-native-image="" data-upgraded="1"></p>
 <p>三个端口都正常说明启动成功，有某一个端口不正常，应该排查端口是否被占用，可以logs目录下的日志查看报错。</p>
 <ol start="5">
 <li>停止服务</li>
@@ -488,7 +488,7 @@ $ make install
 <p>使用一键部署的，在部署的时候已经装好nebula studio，直接访问对应的ip端口即可。</p>
 </blockquote>
 <p>启动成功后，在浏览器地址栏输入 <a href="http://ip">http://ip</a> address:7001。</p>
-<p>如果在浏览器窗口中能看到以下登录界面，表示已经成功部署并启动 Studio。<br><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-07.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-07.webp" class="progressive-img"></p>
+<p>如果在浏览器窗口中能看到以下登录界面，表示已经成功部署并启动 Studio。<br><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-07.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-07.webp" data-native-image="" data-upgraded="1"></p>
 <h4>客户端sdk</h4>
 <ol>
 <li>Nebula CPP ： <a href="https://github.com/vesoft-inc/nebula-cpp">https://github.com/vesoft-inc/nebula-cpp</a></li>
@@ -856,7 +856,7 @@ files:
                 index: 3
 </code></pre>
 <h4>点配置</h4>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-08.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-08.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-08.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-08.webp" data-native-image="" data-upgraded="1"></p>
 <h4>边配置</h4>
 <pre><code>schema:
   type: edge
@@ -876,12 +876,12 @@ files:
         type: double
         index: 3
 </code></pre>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-09.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-09.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-09.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-09.webp" data-native-image="" data-upgraded="1"></p>
 <h3>使用Exchange导入</h3>
-<p>Exchange可以将不同数据源的数据导入到nebula数据库，便于迁移数据。<br>支持的数据列表：<br><img src="http://image.huawei.com/tiny-lts/v1/images/3a5d9573a940364935c1abd68db6685b_242x439.png@900-0-90-f.png" alt="image.png" loading="lazy" decoding="async" data-full-src="http://image.huawei.com/tiny-lts/v1/images/3a5d9573a940364935c1abd68db6685b_242x439.png@900-0-90-f.png" class="progressive-img"></p>
+<p>Exchange可以将不同数据源的数据导入到nebula数据库，便于迁移数据。<br>支持的数据列表：<br><img src="http://image.huawei.com/tiny-lts/v1/images/3a5d9573a940364935c1abd68db6685b_242x439.png@900-0-90-f.png" alt="image.png" loading="lazy" decoding="async" data-full-src="http://image.huawei.com/tiny-lts/v1/images/3a5d9573a940364935c1abd68db6685b_242x439.png@900-0-90-f.png" data-native-image="" data-upgraded="1"></p>
 <p>详情：<a href="https://docs.nebula-graph.com.cn/2.6.1/nebula-exchange/use-exchange/ex-ug-import-from-csv/">https://docs.nebula-graph.com.cn/2.6.1/nebula-exchange/use-exchange/ex-ug-import-from-csv/</a></p>
 <h2>nebula集群</h2>
-<p>现在我们用2台机器举例做部署方案（这里只是举例，在实际的生产环境中建议5个节点以上的集群，才能发挥集群的可靠性优势）<br><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-11.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-11.png" class="progressive-img"></p>
+<p>现在我们用2台机器举例做部署方案（这里只是举例，在实际的生产环境中建议5个节点以上的集群，才能发挥集群的可靠性优势）<br><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-11.png" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-11.png" data-native-image="" data-upgraded="1"></p>
 <p>步骤1：将nebula的安装解压到两台机器上<br>步骤2：修改每个服务器上的Nebula Graph配置文件。<br>Nebula Graph的所有配置文件均位于安装目录的etc目录内，包括nebula-graphd.conf、nebula-metad.conf和nebula-storaged.conf，用户可以只修改所需服务的配置文件。</p>
 <p>机器A配置<br>nebula-graphd.conf</p>
 <pre><code>########## networking ##########
@@ -960,7 +960,7 @@ nebula-metad.conf
 <li>先启动两台机器的meta服务。</li>
 <li>保证meta服务正常起来后，在分别启动两台机器的graph和storage服务</li>
 </ol>
-<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-12.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-12.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-12.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%BD%AE%E9%A1%B6-nebula-graph-%E5%9B%BE%E8%AE%A1%E7%AE%97%E6%95%B0%E6%8D%AE%E5%BA%93-15993772-12.webp" data-native-image="" data-upgraded="1"></p>
 <h2>nebula 进阶学习</h2>
 <ol>
 <li>nebula graphd服务代码走读：<br><a href="https://www.cnblogs.com/gitpull/p/15988828.html">https://www.cnblogs.com/gitpull/p/15988828.html</a></li>
@@ -980,6 +980,6 @@ nebula-metad.conf
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

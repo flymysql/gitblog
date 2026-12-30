@@ -1,4 +1,5 @@
 // Crawlable discovery links using the same markup and ordering as the reader UI.
+import {tagStyle} from '../assets/js/tag-palette.js';
 import { escapeHtml } from './markdown-render.mjs';
 
 function dateParts(iso) {
@@ -21,7 +22,7 @@ export function buildArchiveHtml(posts, postHref) {
         ${items.map(({ post, date }) => `<li class="archive-item">
           <span class="date">${date.day}</span>
           <a class="title" href="${escapeHtml(postHref(post))}">${escapeHtml(post.title || '无标题')}</a>
-          <span class="tags">${(post.tags || []).slice(0, 3).map(tag => '#' + escapeHtml(tag)).join(' ')}</span>
+          <span class="tags">${(post.tags || []).slice(0, 3).map(tag => `<span class="tag tag-colored" style="${tagStyle(tag)}">#${escapeHtml(tag)}</span>`).join(' ')}</span>
         </li>`).join('\n')}
       </ul>
     </section>`).join('\n');

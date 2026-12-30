@@ -9,8 +9,8 @@
 
 <title>UltraCache：高性能 KV Cache 架构实践 · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -40,7 +40,7 @@
   <meta property="article:tag" content="分布式存储">
   <meta property="article:tag" content="AI 基础设施">
   <meta property="article:tag" content="项目介绍">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"UltraCache：高性能 KV Cache 架构实践","description":"UltraCache 是一套与推理服务伴生的高性能分布式 KV Cache，按网络域自动组池，利用推理机富余的内存、SSD 和 RDMA 带宽实现前缀复用。","image":"https://gitpull.cn/assets/uploads/2026/12/ultracache-architecture/figure-01.webp","datePublished":"2026-12-29T17:57:00+08:00","dateModified":"2026-12-29T17:57:00+08:00","author":{"@type":"Person","name":"刘金明"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20261229/","keywords":"分布式存储,AI 基础设施,项目介绍"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"UltraCache：高性能 KV Cache 架构实践","description":"UltraCache 是一套与推理服务伴生的高性能分布式 KV Cache，按网络域自动组池，利用推理机富余的内存、SSD 和 RDMA 带宽实现前缀复用。","image":"https://gitpull.cn/assets/uploads/2026/12/ultracache-architecture/figure-01.webp","datePublished":"2026-12-29T17:57:00+08:00","dateModified":"2026-12-29T17:57:00+08:00","author":{"@type":"Person","name":"刘金明"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20261229/","keywords":"分布式存储,AI 基础设施,项目介绍"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"分布式存储","item":"https://gitpull.cn/tags.html#%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8"},{"@type":"ListItem","position":3,"name":"UltraCache：高性能 KV Cache 架构实践","item":"https://gitpull.cn/post/20261229/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -52,7 +52,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -105,20 +105,20 @@
   <main class="article-layout">
     <article class="article is-prerendered" id="article" data-prerendered="1" data-slug="ultracache-kv-cache-architecture" data-url-key="20261229">
       <header class="article-header">
-      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8">分布式存储</a><a class="tag tag-colored" style="--tag-bg:#E6FAFA;--tag-text:#167A7F;--tag-border:#B8E7E8;--tag-dark-bg:#123638;--tag-dark-text:#8EE2E5;--tag-dark-border:#2B6E72;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a><a class="tag tag-colored" style="--tag-bg:#EEF0F3;--tag-text:#4B5563;--tag-border:#D5DAE1;--tag-dark-bg:#252A33;--tag-dark-text:#CBD5E1;--tag-dark-border:#47515F;" href="/tags.html#%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D">项目介绍</a></div>
+      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#E8F1FF;--tag-text:#1E5AA8;--tag-border:#BFD6FA;--tag-dark-bg:#152842;--tag-dark-text:#9EC8FF;--tag-dark-border:#31537A;" href="/tags.html#%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8">分布式存储</a><a class="tag tag-colored" style="--tag-bg:#F0E9FF;--tag-text:#6843B5;--tag-border:#D7C6F6;--tag-dark-bg:#271E3F;--tag-dark-text:#C5B2FF;--tag-dark-border:#55427F;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a><a class="tag tag-colored" style="--tag-bg:#E6FAFA;--tag-text:#167A7F;--tag-border:#B8E7E8;--tag-dark-bg:#123638;--tag-dark-text:#8EE2E5;--tag-dark-border:#2B6E72;" href="/tags.html#%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D">项目介绍</a></div>
       <h1 class="article-title">UltraCache：高性能 KV Cache 架构实践</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">刘金明</div>
           <div class="meta">
-            <span>2026-12-29</span>
+            <time datetime="2026-12-29T17:57:00+08:00">2026-12-29</time>
             
             <span class="dot"></span>
             <span>12824 字</span>
             <span class="dot"></span>
             <span class="meta-read-mins">约 21 分钟</span>
-            <span class="dot"></span><span class="gitblog-pv-inline"><span class="gitblog-pv-prefix">阅读 </span><span id="gitblog_page_pv">…</span><span class="gitblog-pv-suffix"> 次</span></span>
+            <span class="dot"></span><span class="gitblog-pv-inline"><span class="gitblog-pv-prefix">阅读 </span><span id="gitblog_page_pv" data-build-pv="1">1</span><span class="gitblog-pv-suffix"> 次</span></span>
           </div>
         </div>
         <a class="article-edit" href="/admin/editor.html?slug=ultracache-kv-cache-architecture" title="编辑此文">编辑</a>
@@ -137,7 +137,7 @@
 <li><strong>推理节点下线时，本机缓存也随之失效。</strong>&nbsp;一段长前缀的 KV 如果只留在原机上，接手请求的实例就要重新计算整段前缀。</li>
 </ul>
 <p>我们的选型目标是让缓存随推理服务一起部署和扩缩容。每台新加入的推理机都能提供缓存容量和带宽，并分担索引查询与更新。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-01.thumb.webp" alt="图 1" width="1080" height="853" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-01.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-01.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-01.webp" alt="图 1" width="1080" height="853" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-01.webp" data-native-image="" data-upgraded="1"></p>
 <p>灰色内存和 SSD 图标表示示例中尚未利用的容量。三种方案都能通过 RDMA 传输数据</p>
 <p><strong>在我们早期的部署中，单机索引服务成为性能瓶颈。</strong>&nbsp;随着缓存规模扩大，新增存储节点分担了数据读写，但单台 Master 仍要维护所有对象的副本位置，处理各实例的位置查询和写入、淘汰触发的索引更新。</p>
 <p><strong>独立部署的共享存储通常依赖相对固定的存储节点。</strong>&nbsp;新推理机通过客户端即可读写共享数据，但本机空闲的内存和 SSD 不会自动加入共享缓存。要把这台机器的 SSD 纳入共享存储，还需部署存储服务、配置磁盘和副本链。推理机频繁上下线时，存储集群很难同步扩缩容。</p>
@@ -146,11 +146,11 @@
 <h2>2 开箱即用的接入与自动组池</h2>
 <h3>2.1 快速接入</h3>
 <p>已有&nbsp;<a href="https://docs.sglang.io/docs/advanced_features/hicache_design">SGLang HiCache</a>&nbsp;或 vLLM 服务接入 UltraCache，只需<strong>安装插件，在原有启动配置中指定 UltraCache 后端和缓存池 App ID。</strong>同一业务中需要共享缓存的实例使用相同的 App ID。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-02.thumb.webp" alt="图 2" width="1080" height="620" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-02.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-02.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-02.webp" alt="图 2" width="1080" height="620" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-02.webp" data-native-image="" data-upgraded="1"></p>
 <p>配置一次后，业务照常增减推理实例。UltraCache 随推理服务启动，自动发现节点、更新路由。<strong>业务无需另建缓存集群，也无需维护节点地址。</strong></p>
 <h3>2.2 同机部署与多机房自动组池</h3>
 <p>UltraCache 的客户端（Client）嵌入推理进程，服务端（Server）作为独立进程在同机启动。Client 直接访问本机 Server，或通过 RDMA 访问远端 Server，KV 数据不经过 Master。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-03.thumb.webp" alt="图 3" width="1080" height="815" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-03.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-03.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-03.webp" alt="图 3" width="1080" height="815" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-03.webp" data-native-image="" data-upgraded="1"></p>
 <p>1　虚线表示心跳和成员快照，实线表示数据访问</p>
 <p><strong>跨机房部署沿用同一份配置和 App ID，UltraCache 按网络域自动分池。</strong>&nbsp;平台注入集群名和资源标签，UltraCache 将它们与 App ID 组合成服务发现路径。如下表所示，同一个 App ID 在三组资源上自动形成三个独立的缓存池。</p>
 <table>
@@ -185,16 +185,16 @@
 <p>Server 向 Master 上报心跳，Client 定期获取成员列表。Master 暂时不可达时，Client 沿用上次确认的成员列表，默认最长 5 分钟。列表过期后，Client 停止使用旧路由，避免把请求发给已退出的节点。</p>
 <h3>2.3 缓存层次与对象路由</h3>
 <p>SGLang HiCache 管理 L1 显存和 L2 主机内存。UltraCache 提供 L3 共享缓存，常用的 KV 由 Server 内存提供，业务可按需启用本地 SSD 和 WFS 分布式文件系统。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-04.thumb.webp" alt="图 4" width="1080" height="581" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-04.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-04.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-04.webp" alt="图 4" width="1080" height="581" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-04.webp" data-native-image="" data-upgraded="1"></p>
 <p>2　L2 和 L3 都使用主机内存。L2 由单个推理实例管理，L3 供池内多个实例共享</p>
 <p><strong>跨实例复用 KV 的前提是内容一致、布局兼容。</strong>&nbsp;即使输入文本相同，模型也会影响 KV 的内容，并行方式则决定每个进程保存哪部分数据。UltraCache 通过命名空间区分应用、模型、兼容标签和流水线并行（PP）阶段，隔离不兼容的数据。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-05.thumb.webp" alt="图 5" width="1080" height="523" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-05.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-05.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-05.webp" alt="图 5" width="1080" height="523" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-05.webp" data-native-image="" data-upgraded="1"></p>
 <p>3　同一 PP 阶段内，两个张量并行（TP）Rank 可以共享内容相同的 MLA 主 KV。按 Rank 切分的 MHA 则分别保存各自的 K 和 V</p>
 <p>Client 根据成员列表构建一致性哈希环。成员列表和映射规则相同时，实例甲写入对象 X、实例乙读取对象 X，都会定位到同一个节点 A。对象写入或淘汰时，只需更新 A 的本地索引。</p>
 <h3>2.4 批量探测与读写流程</h3>
 <p><strong>哈希环定位节点，批量探测确定可复用的连续前缀。</strong>&nbsp;Client 在传输 KV 前先查询各页是否存在，跳过本次推理用不到的数据。</p>
 <p>以实例乙读取连续四页 KV 为例，每页对应一个对象。Client 按目标节点分组，并行查询各组，再按原页序合并结果。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-06.thumb.webp" alt="图 6" width="1080" height="529" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-06.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-06.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-06.webp" alt="图 6" width="1080" height="529" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-06.webp" data-native-image="" data-upgraded="1"></p>
 <p>4　P1、P2、P4 均命中。P3 缺失，前两页构成可连续复用的前缀</p>
 <p>Client 并发读取 P1、P2，将数据放入引擎分配的主机内存，再由引擎加载到显存。引擎从 P3 开始计算剩余内容，Client 无需单独读回 P4。</p>
 <p>写入沿用同一套映射规则。<strong>每个对象只写入一台 Server，省去前台同步写副本的开销。</strong></p>
@@ -204,7 +204,7 @@
 <p>我们通过 SGLang HiCache 存储接口测试了七组配置。在&nbsp;<strong>8 个进程、每进程 8 个线程、每批 256 页</strong>的配置下，UltraCache 的聚合读吞吐达到&nbsp;<strong>122.89 GiB/s</strong>，写吞吐达到&nbsp;<strong>157.78 GiB/s</strong>。</p>
 <p>测试机配备双路 AMD EPYC 9K84、2.2 TiB DDR5 和 8 张 200 Gbps ConnectX-7 网卡，使用 RoCE 网络。每页 1 MiB，读测试前先写入测试 Key。每组配置读、写各测一次，单进程各组稳态采样 10 秒。</p>
 <p><strong>本节统计 HiCache 存储接口的聚合吞吐。</strong>&nbsp;将各进程每秒成功处理的页数相加，再乘以页大小，得到接口每秒处理的数据量。单机跨网带宽和新增落盘量需分别计量。端到端推理收益见本章的长文档问答测试。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-07.thumb.webp" alt="图 7" width="1080" height="836" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-07.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-07.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-07.webp" alt="图 7" width="1080" height="836" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-07.webp" data-native-image="" data-upgraded="1"></p>
 <p>5　UltraCache 在七组配置下的 HiCache 读写吞吐</p>
 <p><strong>单进程 4 线程时，两种批大小下的读写吞吐均超过 100 GiB/s。</strong>&nbsp;以每批 128 页为例，线程数从 1 增至 4 后，读吞吐从 44.30 增至 101.58 GiB/s，写吞吐从 44.94 增至 109.78 GiB/s。</p>
 <p>图 5 最后一组同时提高了并发度和批大小，每批最多处理 256 MiB。下表列出该配置下的聚合吞吐和单批时延，其中批写 P99 为 1.18 秒。</p>
@@ -239,7 +239,7 @@
 <h3>3.2 RDMA 分段发送与直接接收</h3>
 <p>同一段前缀写入一次，后续请求会反复读取。为了减少数据复制，<a href="https://news.qq.com/rain/a/20260211A05QSV00">WFS Ultra</a>&nbsp;在传统网络下通过&nbsp;<code>sendfile</code>&nbsp;和&nbsp;<code>splice</code>&nbsp;优化文件读取，UltraCache 则在 RDMA 读路径上采用分段发送和直接接收。</p>
 <p>以 HiCache 的&nbsp;<code>page_first_direct</code>&nbsp;布局为例，一个 4 MiB 对象分散在四个不连续的 1 MiB 缓存块中，引擎需要把它读到一个连续的主机内存页。若两端都用临时缓冲区中转，发送端需要先拼接这四个块，接收端再将数据复制到目标页。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-08.thumb.webp" alt="图 8" width="1080" height="482" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-08.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-08.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-08.webp" alt="图 8" width="1080" height="482" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-08.webp" data-native-image="" data-upgraded="1"></p>
 <p>6　Server 分段发送四个离散块，Client 按对象偏移将数据写入引擎指定的连续 Host 页</p>
 <p><strong>发送端省去拼接。</strong>&nbsp;对象命中 Server 内存且各块共用同一个注册句柄时，Server 按对象偏移列出各块的地址和长度（IOV），交给 UCX 分段发送。</p>
 <p><strong>接收端省去中转。</strong>&nbsp;Client 预先注册引擎的主机内存池。满足 Rendezvous（RNDV）传输条件时，数据直接写入引擎指定的目标页。</p>
@@ -249,24 +249,24 @@
 <li><strong>测试环境</strong>　4 机 32 卡（RTX PRO 5000），使用 SGLang 运行 GLM-5.3（TP8、PP4、FP8 KV）。每组 120 条请求，每条输出 128 个 Token。预写和预热在计时前完成。</li>
 <li><strong>测试矩阵</strong>　以无缓存复用为基线，对比 UltraCache 内存、UltraCache 本地 SSD 和 UltraCache WFS，共 19 组测试。单并发下测试 8K、32K、128K 输入，缓存组各档均新增 1K。32K 输入另测两种配置，分别为复用 16K（并发 1）和复用 31K（并发 4）。</li>
 </ul>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-09.thumb.webp" alt="图 9" width="1080" height="856" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-09.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-09.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-09.webp" alt="图 9" width="1080" height="856" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-09.webp" data-native-image="" data-upgraded="1"></p>
 <p>6a　目标复用长度仅适用于缓存组，1K 代表 1,024 个 Token。右侧显示 UltraCache 内存组相对同档无缓存复用基线的首 Token 时延（TTFT）中位数降幅</p>
 <p><strong>输入长度相同时，复用的前缀越长，GPU 需要计算的输入就越短。</strong>&nbsp;单并发、32K 输入下，UltraCache 内存组复用 16K 时，首 Token 加速比为 1.34 倍，复用 31K 时达到 8.58 倍。加速比按无缓存复用组与缓存组的 TTFT 中位数之比计算。</p>
 <p><strong>并发为 4、输入 32K、目标复用 31K 时，UltraCache 内存组的请求吞吐达到基线的 4.45 倍，</strong>从 0.215 增至 0.956 请求/秒。从发出请求到收完回答，端到端时延中位数从&nbsp;<strong>19.471 秒降至 4.096 秒</strong>，缩短了 78.96%。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-10.thumb.webp" alt="图 10" width="1080" height="865" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-10.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-10.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-10.webp" alt="图 10" width="1080" height="865" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-10.webp" data-native-image="" data-upgraded="1"></p>
 <p>6b　请求吞吐按指定并发下的完成请求数除以计时窗口总时长计算。倍数按原始数据计算。实心点表示 TTFT 中位数，空心点表示 P95</p>
 <h2>4 分层存储与缓存淘汰</h2>
 <p>Server 在内存中保留常用 KV，用本地 SSD 扩大单机缓存容量，通过共享 WFS 支持跨机恢复。KV 从内存淘汰后，SSD 和 WFS 上已有的副本仍按各自的规则保留。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-11.thumb.webp" alt="图 11" width="1080" height="643" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-11.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-11.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-11.webp" alt="图 11" width="1080" height="643" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-11.webp" data-native-image="" data-upgraded="1"></p>
 <p>7　SSD 和 WFS 可分别启用。KV 写入内存后，PUT 即可返回，无需等待后台备份完成</p>
 <h3>4.1 内存淘汰</h3>
 <p>图 4 中，P3 缺失时，P4 即使命中也无法接续前缀。若只按最近访问时间淘汰，大量新写入的文档页就会排在常用前缀之前，增加前缀中间页被淘汰的风险。</p>
 <p>为优先保留反复读取的 KV，Server 按 Key 分片，每个分片独立维护冷、热两个队列。<strong>先淘汰冷队列中的对象，冷队列为空时才从热队列淘汰。</strong>&nbsp;每个队列内按 LRU 淘汰最久未用的 KV。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-12.thumb.webp" alt="图 12" width="1080" height="487" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-12.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-12.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-12.webp" alt="图 12" width="1080" height="487" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-12.webp" data-native-image="" data-upgraded="1"></p>
 <p>7a　若无新访问或队列调整，淘汰顺序为 A → B → C → D → E → F</p>
 <p>新写入的 KV 进入冷队列，每次内存 GET 命中都会增加读计数。读计数达到阈值后，Server 在最后一个使用者释放引用时，将这份 KV 移入热队列。</p>
 <p><strong>读计数随分片的淘汰次数衰减。</strong>&nbsp;例如，业务更换系统提示词后，旧提示词即使不再使用，历史读计数依然很高。为避免旧热点长期占用内存，同一分片每累计淘汰一批对象，Server 就将热队列中各对象的读计数减半。计数低于阈值的 KV 退回冷队列。使用中的 KV 暂不参与淘汰和减半。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-13.thumb.webp" alt="图 13" width="1080" height="499" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-13.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-13.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-13.webp" alt="图 13" width="1080" height="499" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-13.webp" data-native-image="" data-upgraded="1"></p>
 <p>7b　退回冷队列只改变淘汰优先级，KV 仍可复用</p>
 <h3>4.2 本地 SSD 与 WFS 共享冷备</h3>
 <p><strong>本地 SSD 支持在原机上复用 KV。</strong>&nbsp;以节点 A 缓存一段长文档为例，启用本地 SSD 后，Server 先将 KV 写入内存，再在后台写盘。写盘期间，Server 保留对应的内存块。写盘完成后，内存淘汰这份 KV 不会删除 SSD 上的副本。</p>
@@ -277,7 +277,7 @@
 <h3>4.3 Touch 与空间回收</h3>
 <p>公共提示词反复命中内存时，请求无需读取 SSD 和 WFS 上的副本。仅看文件访问时间，清理程序就难以区分常用前缀的冷备和长期闲置的文件。</p>
 <p><strong>Touch 让冷备也能记录内存中的访问。</strong>&nbsp;图 7c 中，内存命中对象 A 后，SSD 将 A 移到最近使用的一端，优先淘汰的对象从 A 变为 B。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-14.thumb.webp" alt="图 14" width="1080" height="528" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-14.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-14.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-14.webp" alt="图 14" width="1080" height="528" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-14.webp" data-native-image="" data-upgraded="1"></p>
 <p>7c　Touch 只更新访问记录，无需重写 KV</p>
 <ul>
 <li><strong>命中内存时</strong>，若本地 SSD 有副本，Server 优先调整它在淘汰队列中的位置，并按需异步刷新文件访问时间。只有本机保留了该 KV 的 WFS 读写记录，才会检查是否需要刷新 WFS 文件的访问时间。</li>
@@ -294,7 +294,7 @@
 <p>WFS 取文件访问时间和修改时间中较晚的一个来判断新旧。为保护扫描后又被使用的文件，WFS 在删除前再次核对，跳过内容已变更或访问时间已更新的文件。</p>
 <h2>5 故障处理与弹性扩缩容</h2>
 <p>假设 Key X 由节点 A 负责。<strong>新写入只发给当前负责 X 的节点。</strong>&nbsp;节点故障或退出时，客户端可借助 WFS 共享冷备读回已有的 KV。纯扩容时，客户端可按需回读原节点。引擎复用连续命中的前缀，从首个缺失页开始计算剩余内容。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-15.thumb.webp" alt="图 15" width="1080" height="668" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-15.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-15.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-15.webp" alt="图 15" width="1080" height="668" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-15.webp" data-native-image="" data-upgraded="1"></p>
 <p>8　X 原先由 A 负责。X 改归 B 后，新写入只发给 B，虚线表示 B 未命中时的回读路径</p>
 <h3>5.1 客户端与节点暂时断连</h3>
 <p>假设实例甲与节点 A 断连，但 Master 仍收到 A 的心跳，实例乙也在按原路由访问 A。若甲自行把 X 写到 B，乙再去 A 查找时，就读不到甲写在 B 上的 KV。</p>
@@ -317,18 +317,18 @@
 <h3>6.1 推理服务的前缀复用</h3>
 <p>第一组服务使用 SGLang HiCache，启用了 UltraCache 内存和本地盘，未启用 WFS 共享冷备。</p>
 <p>在连续 15 小时的线上流量中，第一组服务处理了 34.66 亿个输入 Token，其中 15.69 亿个输入 Token 复用了 UltraCache 中的 KV，占 45.26%。引擎直接使用读回的 KV，省去这部分前缀的重复计算。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-16.thumb.webp" alt="图 16" width="1080" height="394" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-16.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-16.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-16.webp" alt="图 16" width="1080" height="394" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-16.webp" data-native-image="" data-upgraded="1"></p>
 <p>9　按输入 Token 统计，同一前缀每次复用都计入。UltraCache 复用量包含本机和远端 Server 的命中量。总复用量减去 UltraCache 复用量，得到其他缓存的复用量</p>
 <p>汇总整个服务时，先分别累加各个实例的复用 Token 数和输入 Token 数，再用前者除以后者，得到整体复用率。</p>
 <h3>6.2 多环部署与 WFS 冷备</h3>
 <p>如图 10 所示，第二组服务部署在 3 个平台集群。业务只配置一个缓存池 App ID，UltraCache 就按集群和资源标签自动组建了 4 个独立的缓存环，无需逐环维护节点列表。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-17.thumb.webp" alt="图 17" width="1080" height="652" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-17.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-17.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-17.webp" alt="图 17" width="1080" height="652" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-17.webp" data-native-image="" data-upgraded="1"></p>
 <p>10　以集群 1 为例，环 A 将 KV 异步备份到 WFS 1 的共享目录，环 B 可按需读回</p>
 <p><strong>两个环各自路由，复用 KV 无需跨环直连。</strong>&nbsp;请求转到环 B 后，接手节点先查本环的内存和本地 SSD。两者均未命中时，只要两个环能访问同一 WFS 目录，且 KV 命名空间和布局兼容，接手节点就可读回环 A 已备份且仍有效的 KV。</p>
 <p><strong>未开启 WFS 冷备的观测时段内，推理节点更替频繁，整体命中率偏低，各小时之间的波动也较大。</strong>&nbsp;这一时段的表现不能代表节点稳定运行时的常态。</p>
 <p>节点更替时，缓存节点随推理服务退出或加入哈希环。新实例的本地缓存为空，部分 Key 也随之改由其他节点负责。原节点退出后，若 KV 只保存在原机内存和 SSD 上，引擎就要从首个缺失页开始重算。</p>
 <p><strong>开启 WFS 冷备后，原机退出前备份的 KV 仍可复用。</strong>&nbsp;接手节点从共享目录读回有效副本，校验通过后交给引擎。图 11 对比了第二组服务开启 WFS 前后相同时段的线上命中率，每组连续统计 5 小时。两期均使用 UltraCache 内存和本地 SSD。</p>
-<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-18.thumb.webp" alt="图 18" width="1080" height="515" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-18.webp" data-thumb="/assets/uploads/2026/12/ultracache-architecture/figure-18.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/12/ultracache-architecture/figure-18.webp" alt="图 18" width="1080" height="515" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/12/ultracache-architecture/figure-18.webp" data-native-image="" data-upgraded="1"></p>
 <p>11　橙色虚线对应未开启 WFS 冷备且推理节点频繁更替的时段。按应用汇总各实例的 Prefill 数据。整体命中率为命中引擎本地缓存或 UltraCache 的 Token 总数除以输入 Token 总数</p>
 <p>未开启 WFS 冷备时，5 小时整体命中率为 72.48%，开启后为 96.52%，相差 24.04 个百分点。按命中来源拆分，引擎本地缓存的命中占比增加 21.46 个百分点，UltraCache 各层合计复用的输入 Token 占比从 41.64% 升至 44.22%，增加 2.58 个百分点。</p>
 <p>推理节点频繁更替时，即使接手节点的内存和本地 SSD 都未命中，请求仍有机会命中 WFS 中的有效副本。引擎可以直接复用这部分前缀的 KV，减少重复计算。</p>
@@ -343,7 +343,7 @@
 <li><a href="https://kvcache-ai.github.io/Mooncake/design/store/mooncake-store.html">Mooncake Store 架构设计</a></li>
 </ul>
 </div>
-    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8">分布式存储</a><a class="tag tag-colored" style="--tag-bg:#E6FAFA;--tag-text:#167A7F;--tag-border:#B8E7E8;--tag-dark-bg:#123638;--tag-dark-text:#8EE2E5;--tag-dark-border:#2B6E72;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a><a class="tag tag-colored" style="--tag-bg:#EEF0F3;--tag-text:#4B5563;--tag-border:#D5DAE1;--tag-dark-bg:#252A33;--tag-dark-text:#CBD5E1;--tag-dark-border:#47515F;" href="/tags.html#%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D">项目介绍</a></div></footer>
+    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#E8F1FF;--tag-text:#1E5AA8;--tag-border:#BFD6FA;--tag-dark-bg:#152842;--tag-dark-text:#9EC8FF;--tag-dark-border:#31537A;" href="/tags.html#%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8">分布式存储</a><a class="tag tag-colored" style="--tag-bg:#F0E9FF;--tag-text:#6843B5;--tag-border:#D7C6F6;--tag-dark-bg:#271E3F;--tag-dark-text:#C5B2FF;--tag-dark-border:#55427F;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a><a class="tag tag-colored" style="--tag-bg:#E6FAFA;--tag-text:#167A7F;--tag-border:#B8E7E8;--tag-dark-bg:#123638;--tag-dark-text:#8EE2E5;--tag-dark-border:#2B6E72;" href="/tags.html#%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D">项目介绍</a></div></footer>
     
     <section class="comments"><div class="comments-title">评论</div><div id="commentsRoot"></div><p class="comments-end-hint" hidden aria-hidden="true"></p></section>
       <nav class="post-neighbors" aria-label="相邻文章" data-discovery-prerendered>
@@ -375,6 +375,6 @@
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

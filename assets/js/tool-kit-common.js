@@ -32,7 +32,7 @@ export function mountToolComments(term, hint, hostId = 'toolGiscus') {
     if (p) p.textContent = hint;
   }
   if (getCommentsProvider() === 'none' || !isCommentsReady('post')) {
-    host.innerHTML = '<div class="tool-comments-hint">留言板未启用。请在后台设置里配置 Twikoo 服务地址。</div>';
+    host.innerHTML = '<div class="tool-comments-hint">评论暂不可用</div>';
     return;
   }
   host.innerHTML = '<p class="tool-comments-loading" aria-live="polite">评论加载中…</p>';

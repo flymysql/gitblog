@@ -9,8 +9,8 @@
 
 <title>nebula代码走读——从Validator到Executor · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -38,7 +38,7 @@
   <meta property="article:modified_time" content="2022-03-10T11:41:00+08:00">
   <meta property="article:author" content="兰州小红鸡">
   <meta property="article:tag" content="图数据库">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"nebula代码走读——从Validator到Executor","description":"整体架构 Nebula Graph Query Engine 主要分为四个模块，分别是 Parser、Validator、Optimizer 和 Executor。 Parser …","image":"https://gitpull.cn/assets/uploads/2026/05/nebula代码走读——从Validator到Executor-15988828-01.webp","datePublished":"2022-03-10T11:41:00+08:00","dateModified":"2022-03-10T11:41:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20220310/","keywords":"图数据库"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"nebula代码走读——从Validator到Executor","description":"整体架构 Nebula Graph Query Engine 主要分为四个模块，分别是 Parser、Validator、Optimizer 和 Executor。 Parser …","image":"https://gitpull.cn/assets/uploads/2026/05/nebula代码走读——从Validator到Executor-15988828-01.webp","datePublished":"2022-03-10T11:41:00+08:00","dateModified":"2022-03-10T11:41:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20220310/","keywords":"图数据库"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"图数据库","item":"https://gitpull.cn/tags.html#%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93"},{"@type":"ListItem","position":3,"name":"nebula代码走读——从Validator到Executor","item":"https://gitpull.cn/post/20220310/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -50,7 +50,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -106,11 +106,11 @@
       <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#EEF0F3;--tag-text:#4B5563;--tag-border:#D5DAE1;--tag-dark-bg:#252A33;--tag-dark-text:#CBD5E1;--tag-dark-border:#47515F;" href="/tags.html#%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93">图数据库</a></div>
       <h1 class="article-title">nebula代码走读——从Validator到Executor</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">兰州小红鸡</div>
           <div class="meta">
-            <span>2022-03-10</span>
+            <time datetime="2022-03-10T11:41:00+08:00">2022-03-10</time>
             
             <span class="dot"></span>
             <span>1589 字</span>
@@ -124,7 +124,7 @@
     </header>
     <div class="article-body"><h2>整体架构</h2>
 <p>Nebula Graph Query Engine 主要分为四个模块，分别是 Parser、Validator、Optimizer 和 Executor。</p>
-<p><img src="/assets/uploads/2026/05/nebula%E4%BB%A3%E7%A0%81%E8%B5%B0%E8%AF%BB%E2%80%94%E2%80%94%E4%BB%8EValidator%E5%88%B0Executor-15988828-01.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/nebula%E4%BB%A3%E7%A0%81%E8%B5%B0%E8%AF%BB%E2%80%94%E2%80%94%E4%BB%8EValidator%E5%88%B0Executor-15988828-01.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/nebula%E4%BB%A3%E7%A0%81%E8%B5%B0%E8%AF%BB%E2%80%94%E2%80%94%E4%BB%8EValidator%E5%88%B0Executor-15988828-01.webp" alt="" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/nebula%E4%BB%A3%E7%A0%81%E8%B5%B0%E8%AF%BB%E2%80%94%E2%80%94%E4%BB%8EValidator%E5%88%B0Executor-15988828-01.webp" data-native-image="" data-upgraded="1"></p>
 <p>Parser 完成对语句的词法语法解析并生成抽象语法树（AST），Validator 会将 AST 转化为执行计划，Optimizer 对执行计划进行优化，而 Executor 负责实际数据的计算。</p>
 <h2>Graphd服务命令执行计划</h2>
 <pre><code>命令行执行
@@ -190,6 +190,6 @@ LookupProcessor::process
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

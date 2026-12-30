@@ -1056,3 +1056,40 @@ mark { background: var(--highlight); color: var(--text-main); padding: 0 2px; bo
 @media print {
   .site-pc-corner-decor { display: none !important; }
 }
+
+
+/* Modern blue: default preset kept under its old ID for existing preferences. */
+:root[data-preset="jianshu"], :root:not([data-preset]) {
+  --primary:#355ef5; --primary-hover:#2346cb; --primary-soft:#e6edff;
+  --text-main:#131a29; --text-secondary:#4d5d72; --text-tertiary:#65758e;
+  --border:#dce2ed; --border-strong:#c4cfe3;
+  --bg:#f6f8fc; --bg-soft:#edf1f9; --bg-elev:#fff; --nav-bg:#f6f8fc;
+  --radius:9px; --radius-lg:18px; --content-max:1180px;
+}
+:root[data-preset="jianshu"][data-mode="dark"] {
+  --primary:#91a9ff; --primary-hover:#b0c1ff; --primary-soft:#28365b;
+  --text-main:#eef2fa; --text-secondary:#c0cbe1; --text-tertiary:#9ba9c3;
+  --bg:#141b2a; --bg-soft:#1b263a; --bg-elev:#202b40; --border:#35425c;
+  --border-strong:#4d5e7b; --nav-bg:#141b2a;
+}
+:root { --content-max:1180px; --nav-height:75px; }
+.nav { backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--bg); border-bottom:1px solid color-mix(in srgb,var(--border),transparent 35%); }
+.nav-inner { max-width:1120px; }
+.nav-logo { font-size:21px; letter-spacing:-.045em; margin-right:12px; color:var(--text-main); }
+.nav-link { font-size:14px; }
+.nav-link.active { font-weight:700; color:var(--primary); }
+.btn-write { border-radius:8px; background:#172237; color:#fff; }
+.btn-write:hover {background:var(--primary);color:#fff}
+[data-mode="dark"] .btn-write {background:var(--primary-soft);color:var(--text-main)}
+.nav .icon-btn { min-width:34px; min-height:34px; }
+a:focus-visible,button:focus-visible { outline:2px solid var(--primary); outline-offset:4px; }
+.footer { border-color:var(--border); }
+@media(max-width:720px){:root{--nav-height:64px}.nav{height:64px}.nav-logo{font-size:19px;margin-right:0}.nav-inner{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* On initial comment-list failure, show one readable status, not raw backend debug details.
+   A successfully loaded widget retains its own action/submit errors. */
+.comments-status{margin:0 0 10px;color:var(--text-secondary);font-size:13px;line-height:1.6}
+.comments-status[hidden],.comments-load-failed .tk-error{display:none!important}
+/* Dark default accent is light blue; use dark ink on filled controls. */
+:root[data-preset="jianshu"][data-mode="dark"] :is(.btn-primary,.btn-primary:hover,.btn-write:hover,.social-link:hover,.post-pin,.tag:not(.tag-colored):hover,.tag:not(.tag-colored).active){color:#141b2a}
+:root[data-preset="jianshu"][data-mode="dark"] .nav-drawer-cta{color:#141b2a!important}

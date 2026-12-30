@@ -1017,3 +1017,27 @@
   .article-share { padding: 14px 14px; }
 }
 
+
+
+/* A focused reading surface, with the same blue and soft rounded cards. */
+.article-layout { max-width:1180px;gap:20px;padding:32px 30px 70px;grid-template-columns:minmax(0,1fr) 242px; }
+.article { max-width:none;background:var(--bg-elev);border:1px solid var(--border);border-radius:20px;padding:40px 45px; }
+.article-title { font-size:clamp(27px,3.5vw,41px);line-height:1.27;letter-spacing:-.04em;font-weight:800; }
+.article-tags-top { flex-wrap:wrap }
+.article-tags-top .tag {border-radius:999px}
+.article-author {padding-bottom:22px;margin-bottom:28px}
+.article-body {font-size:17px;line-height:1.93}
+.article-body h2 {font-size:25px;margin:39px 0 14px;letter-spacing:-.025em}
+.article-body h3 {font-size:20px;margin-top:30px}
+.article-body p {margin:17px 0}
+.article-body img[data-native-image]{max-width:100%!important;height:auto;width:auto}
+.article-body a{text-decoration:underline;text-underline-offset:3px;border-bottom:0}
+.article-body blockquote{border-left:3px solid var(--primary);border-radius:0 8px 8px 0;padding:14px 18px;font-size:16px}
+.article-body pre{padding:18px;border-radius:10px}
+.article-layout .toc-sidebar{background:var(--bg-elev);border:1px solid var(--border);border-radius:16px;padding:18px}
+@media(min-width:981px){.article-layout:has(.toc-sidebar[hidden]){grid-template-columns:minmax(0,1fr) 242px;justify-content:normal}}
+@media(max-width:980px){.article-layout{grid-template-columns:minmax(0,1fr);gap:0;padding:20px 18px 54px}.article{padding:25px 23px}}
+@media(max-width:600px){.article-layout{padding:12px 10px 50px}.article{padding:20px 16px;border-radius:15px}.article-body{font-size:16px;line-height:1.85}.article-body h2{font-size:22px}.article-body h3{font-size:18px}.article-title{font-size:29px}.article-author{margin-bottom:22px}}
+
+/* Unknown readings and their separator must not occupy space. */
+.gitblog-pv-inline[hidden], .article-author .meta .dot[hidden] { display:none !important; }

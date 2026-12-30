@@ -21,7 +21,7 @@ const $ = sel => document.querySelector(sel);
   if (!isCommentsReady('notes')) {
     host.innerHTML = `
       <div class="comments-hint">
-        请先在 <a href="admin/settings.html">后台 · 站点设置</a> 中启用 Twikoo 评论并配置 API 地址。
+        暂时无法加载留言。
       </div>
     `;
     return;

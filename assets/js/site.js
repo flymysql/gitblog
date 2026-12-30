@@ -182,7 +182,7 @@ export function lazyImage(img, { eager = false } = {}) {
 
 // 给 root 内所有 img 设置懒加载；前 eagerCount 张保持立即加载（首屏 LCP 友好）
 export function bindLazyImages(root = document, { eagerCount = 1, selector = 'img' } = {}) {
-  const imgs = [...root.querySelectorAll(selector)].filter(img => !img.dataset.lazied);
+  const imgs = [...root.querySelectorAll(selector)].filter(img => !img.dataset.lazied && !img.hasAttribute('data-list-cover') && !img.hasAttribute('data-native-image'));
   imgs.forEach((img, i) => lazyImage(img, { eager: i < eagerCount }));
 }
 
@@ -273,32 +273,8 @@ export function timeAgo(iso) {
   return fmtDate(iso);
 }
 
-const TAG_PALETTE = [
-  { bg: '#FFE8E3', text: '#C44732', border: '#F7C5BA', darkBg: '#3A211D', darkText: '#FFB2A3', darkBorder: '#6F3B32' },
-  { bg: '#E8F1FF', text: '#1E5AA8', border: '#BFD6FA', darkBg: '#152842', darkText: '#9EC8FF', darkBorder: '#31537A' },
-  { bg: '#E8F8EE', text: '#1E7A43', border: '#BDE8CC', darkBg: '#153321', darkText: '#91E4AE', darkBorder: '#2F6A43' },
-  { bg: '#FFF4D8', text: '#936018', border: '#F2D38A', darkBg: '#382A12', darkText: '#F4C76F', darkBorder: '#735421' },
-  { bg: '#F0E9FF', text: '#6843B5', border: '#D7C6F6', darkBg: '#271E3F', darkText: '#C5B2FF', darkBorder: '#55427F' },
-  { bg: '#E6FAFA', text: '#167A7F', border: '#B8E7E8', darkBg: '#123638', darkText: '#8EE2E5', darkBorder: '#2B6E72' },
-  { bg: '#FCE8F3', text: '#A33B72', border: '#F2B9D8', darkBg: '#381B2C', darkText: '#F7A6CE', darkBorder: '#753858' },
-  { bg: '#EEF0F3', text: '#4B5563', border: '#D5DAE1', darkBg: '#252A33', darkText: '#CBD5E1', darkBorder: '#47515F' },
-];
-
-function tagHash(tag) {
-  let h = 0;
-  const s = String(tag || '');
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-export function tagColor(tag) {
-  return TAG_PALETTE[tagHash(tag) % TAG_PALETTE.length];
-}
-
-export function tagStyle(tag) {
-  const c = tagColor(tag);
-  return `--tag-bg:${c.bg};--tag-text:${c.text};--tag-border:${c.border};--tag-dark-bg:${c.darkBg};--tag-dark-text:${c.darkText};--tag-dark-border:${c.darkBorder};`;
-}
+import {tagColor,tagStyle} from './tag-palette.js';
+export {tagColor,tagStyle};
 
 export function tagHtml(tag, { href = '', active = false, count = '' } = {}) {
   const body = `${escapeHtml(tag)}${count === '' ? '' : `<span class="count">${count}</span>`}`;

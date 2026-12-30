@@ -15,7 +15,9 @@
       "cover": "../assets/uploads/2026/12/ultracache-architecture/figure-01.webp",
       "path": "posts/ultracache-kv-cache-architecture.md",
       "urlKey": "20261229",
-      "thumbnail": "../assets/uploads/2026/12/ultracache-architecture/figure-01.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/12/ultracache-architecture/figure-01.thumb.webp",
+      "buildPv": 1,
+      "buildCm": 0
     },
     {
       "slug": "vpn-skill-one-command-self-hosted-vpn",
@@ -31,7 +33,9 @@
       "cover": "../assets/uploads/2026/09/vpn-skill-cover.svg",
       "carousel": true,
       "path": "posts/vpn-skill-one-command-self-hosted-vpn.md",
-      "urlKey": "20260929"
+      "urlKey": "20260929",
+      "buildPv": 2,
+      "buildCm": 0
     },
     {
       "slug": "deepseek-harness-beginner-to-crx-fix",
@@ -48,7 +52,8 @@
       "carousel": true,
       "path": "posts/deepseek-harness-beginner-to-crx-fix.md",
       "urlKey": "20260925",
-      "thumbnail": "../assets/uploads/2026/09/dsh-desktop-cover.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/09/dsh-desktop-cover.thumb.webp",
+      "buildCm": 0
     },
     {
       "slug": "dsh-remote-multi-machine-remote-workspace",
@@ -64,7 +69,9 @@
       "cover": "assets/uploads/2026/08/dshremote-picker.svg",
       "carousel": true,
       "path": "posts/dsh-remote-multi-machine-remote-workspace.md",
-      "urlKey": "20260814"
+      "urlKey": "20260814",
+      "buildPv": 25,
+      "buildCm": 0
     },
     {
       "slug": "海门回声-黑鬼",
@@ -83,7 +90,9 @@
       "seriesOrder": 2,
       "path": "posts/海门回声-黑鬼.md",
       "urlKey": "20260618",
-      "thumbnail": "../assets/uploads/2026/06/heigui-cover.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/heigui-cover.thumb.webp",
+      "buildPv": 638,
+      "buildCm": 0
     },
     {
       "slug": "qq-farm-assistant-经典农场辅助",
@@ -99,7 +108,9 @@
       "carousel": true,
       "path": "posts/qq-farm-assistant-经典农场辅助.md",
       "urlKey": "20260617",
-      "thumbnail": "../assets/uploads/2026/06/covers/qq-farm-assistant-经典农场辅助.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/qq-farm-assistant-经典农场辅助.thumb.webp",
+      "buildPv": 593,
+      "buildCm": 0
     },
     {
       "slug": "海门回声-一个寂静的生日夜晚",
@@ -117,7 +128,9 @@
       "seriesOrder": 1,
       "path": "posts/海门回声-一个寂静的生日夜晚.md",
       "urlKey": "20260616",
-      "thumbnail": "../assets/uploads/2026/06/covers/海门回声-一个寂静的生日夜晚.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/海门回声-一个寂静的生日夜晚.thumb.webp",
+      "buildPv": 500,
+      "buildCm": 0
     },
     {
       "slug": "用-ai-做好软件项目上下文工程实践指南",
@@ -133,7 +146,9 @@
       "carousel": true,
       "path": "posts/用-ai-做好软件项目上下文工程实践指南.md",
       "urlKey": "20260615",
-      "thumbnail": "../assets/uploads/2026/06/1781499659393-4hzbpp-image.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/1781499659393-4hzbpp-image.thumb.webp",
+      "buildPv": 473,
+      "buildCm": 0
     },
     {
       "slug": "peercache-decentralized-rdma-kv-cache",
@@ -151,7 +166,9 @@
       "carousel": true,
       "path": "posts/peercache-decentralized-rdma-kv-cache.md",
       "urlKey": "20260601",
-      "thumbnail": "../assets/uploads/2026/06/peercache_scaling_ladder.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/peercache_scaling_ladder.thumb.webp",
+      "buildPv": 467,
+      "buildCm": 0
     },
     {
       "slug": "大模型推理的-pd-分离原理动机与-mooncake-的实现",
@@ -168,7 +185,9 @@
       "carousel": true,
       "path": "posts/大模型推理的-pd-分离原理动机与-mooncake-的实现.md",
       "urlKey": "20260529",
-      "thumbnail": "../assets/uploads/2026/05/1780025971901-bu285b-image.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/05/1780025971901-bu285b-image.thumb.webp",
+      "buildPv": 462,
+      "buildCm": 0
     },
     {
       "slug": "cpti-love-personality-test-intro",
@@ -185,7 +204,9 @@
       "carousel": true,
       "path": "posts/cpti-love-personality-test-intro.md",
       "urlKey": "20260514",
-      "thumbnail": "assets/uploads/2026/05/cptijietu1.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/cptijietu1.thumb.webp",
+      "buildPv": 467,
+      "buildCm": 0
     },
     {
       "slug": "welcome",
@@ -203,7 +224,9 @@
       "carousel": true,
       "path": "posts/welcome.md",
       "urlKey": "welcome",
-      "thumbnail": "../assets/uploads/2026/05/1778490605877-blwjij-image.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/05/1778490605877-blwjij-image.thumb.webp",
+      "buildPv": 459,
+      "buildCm": 0
     },
     {
       "slug": "about",
@@ -218,7 +241,9 @@
       "cover": "../assets/uploads/2026/05/1778491021713-cnnps5-1029bg.webp",
       "path": "posts/about.md",
       "urlKey": "about",
-      "thumbnail": "../assets/uploads/2026/05/1778491021713-cnnps5-1029bg.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/05/1778491021713-cnnps5-1029bg.thumb.webp",
+      "buildPv": 477,
+      "buildCm": 0
     },
     {
       "slug": "smallpond-source-walkthrough",
@@ -238,7 +263,9 @@
       "seriesOrder": 2,
       "path": "posts/smallpond-source-walkthrough.md",
       "urlKey": "20260415",
-      "thumbnail": "assets/uploads/2026/05/smallpond-cover.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/smallpond-cover.thumb.webp",
+      "buildPv": 467,
+      "buildCm": 0
     },
     {
       "slug": "3fs-usrbio-zero-copy",
@@ -258,7 +285,9 @@
       "seriesOrder": 1,
       "path": "posts/3fs-usrbio-zero-copy.md",
       "urlKey": "20260311",
-      "thumbnail": "assets/uploads/2026/05/3fs-usrbio-cover.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/3fs-usrbio-cover.thumb.webp",
+      "buildPv": 461,
+      "buildCm": 0
     },
     {
       "slug": "多维数组的索引方案与内存设计-16000038",
@@ -271,7 +300,9 @@
       "cover": "assets/uploads/2026/05/多维数组的索引方案与内存设计-16000038-01.webp",
       "path": "posts/多维数组的索引方案与内存设计-16000038.md",
       "urlKey": "20220313",
-      "thumbnail": "assets/uploads/2026/05/多维数组的索引方案与内存设计-16000038-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/多维数组的索引方案与内存设计-16000038-01.thumb.webp",
+      "buildPv": 462,
+      "buildCm": 0
     },
     {
       "slug": "推荐系统——推荐引擎的架构-15996742",
@@ -284,7 +315,9 @@
       "cover": "assets/uploads/2026/05/推荐系统——推荐引擎的架构-15996742-02.webp",
       "path": "posts/推荐系统——推荐引擎的架构-15996742.md",
       "urlKey": "20220312",
-      "thumbnail": "assets/uploads/2026/05/推荐系统——推荐引擎的架构-15996742-02.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/推荐系统——推荐引擎的架构-15996742-02.thumb.webp",
+      "buildPv": 464,
+      "buildCm": 0
     },
     {
       "slug": "置顶-nebula-graph-图计算数据库-15993772",
@@ -298,7 +331,9 @@
       "carousel": true,
       "path": "posts/置顶-nebula-graph-图计算数据库-15993772.md",
       "urlKey": "20220311",
-      "thumbnail": "assets/uploads/2026/05/置顶-nebula-graph-图计算数据库-15993772-02.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/置顶-nebula-graph-图计算数据库-15993772-02.thumb.webp",
+      "buildPv": 466,
+      "buildCm": 0
     },
     {
       "slug": "nebula代码走读——从Validator到Executor-15988828",
@@ -313,7 +348,9 @@
       "cover": "assets/uploads/2026/05/nebula代码走读——从Validator到Executor-15988828-01.webp",
       "path": "posts/nebula代码走读——从Validator到Executor-15988828.md",
       "urlKey": "20220310",
-      "thumbnail": "assets/uploads/2026/05/nebula代码走读——从Validator到Executor-15988828-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/nebula代码走读——从Validator到Executor-15988828-01.thumb.webp",
+      "buildPv": 469,
+      "buildCm": 0
     },
     {
       "slug": "推荐召回-向量召回之U2I学习总结-15986952",
@@ -329,7 +366,9 @@
       "cover": "../assets/uploads/2026/06/covers/推荐召回-向量召回之U2I学习总结-15986952.webp",
       "path": "posts/推荐召回-向量召回之U2I学习总结-15986952.md",
       "urlKey": "20220309",
-      "thumbnail": "../assets/uploads/2026/06/covers/推荐召回-向量召回之U2I学习总结-15986952.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/推荐召回-向量召回之U2I学习总结-15986952.thumb.webp",
+      "buildPv": 467,
+      "buildCm": 0
     },
     {
       "slug": "随笔杂谈-15995658",
@@ -344,7 +383,9 @@
       "cover": "../assets/uploads/2026/06/covers/随笔杂谈-15995658.webp",
       "path": "posts/随笔杂谈-15995658.md",
       "urlKey": "20200101",
-      "thumbnail": "../assets/uploads/2026/06/covers/随笔杂谈-15995658.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/随笔杂谈-15995658.thumb.webp",
+      "buildPv": 471,
+      "buildCm": 0
     },
     {
       "slug": "生如夏花般绚烂死如秋叶般静美-bcd926d2",
@@ -362,7 +403,9 @@
       "seriesOrder": 12,
       "path": "posts/生如夏花般绚烂死如秋叶般静美-bcd926d2.md",
       "urlKey": "20190605",
-      "thumbnail": "../assets/uploads/2026/06/covers/生如夏花般绚烂死如秋叶般静美-bcd926d2.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/生如夏花般绚烂死如秋叶般静美-bcd926d2.thumb.webp",
+      "buildPv": 476,
+      "buildCm": 0
     },
     {
       "slug": "记忆的种子·一-c315b081",
@@ -380,7 +423,9 @@
       "seriesOrder": 1,
       "path": "posts/记忆的种子·一-c315b081.md",
       "urlKey": "20190605-2",
-      "thumbnail": "../assets/uploads/2026/06/covers/记忆的种子·一-c315b081.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/记忆的种子·一-c315b081.thumb.webp",
+      "buildPv": 481,
+      "buildCm": 0
     },
     {
       "slug": "记忆的种子·二-29fe4821",
@@ -398,7 +443,9 @@
       "seriesOrder": 2,
       "path": "posts/记忆的种子·二-29fe4821.md",
       "urlKey": "20190605-3",
-      "thumbnail": "../assets/uploads/2026/06/covers/记忆的种子·二-29fe4821.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/记忆的种子·二-29fe4821.thumb.webp",
+      "buildPv": 498,
+      "buildCm": 0
     },
     {
       "slug": "谙风-小城中学-7712d2d6",
@@ -416,7 +463,9 @@
       "seriesOrder": 8,
       "path": "posts/谙风-小城中学-7712d2d6.md",
       "urlKey": "20190605-4",
-      "thumbnail": "../assets/uploads/2026/06/covers/谙风-小城中学-7712d2d6.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/谙风-小城中学-7712d2d6.thumb.webp",
+      "buildPv": 474,
+      "buildCm": 0
     },
     {
       "slug": "PCC一个用python写的ｃ语言编译器-15991910",
@@ -433,7 +482,9 @@
       "cover": "../assets/uploads/2026/06/covers/PCC一个用python写的ｃ语言编译器-15991910.webp",
       "path": "posts/PCC一个用python写的ｃ语言编译器-15991910.md",
       "urlKey": "20190101",
-      "thumbnail": "../assets/uploads/2026/06/covers/PCC一个用python写的ｃ语言编译器-15991910.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/PCC一个用python写的ｃ语言编译器-15991910.thumb.webp",
+      "buildPv": 473,
+      "buildCm": 0
     },
     {
       "slug": "桃李春风一杯酒江湖夜雨十年灯-15995716",
@@ -448,7 +499,9 @@
       "cover": "../assets/uploads/2026/06/covers/桃李春风一杯酒江湖夜雨十年灯-15995716.webp",
       "path": "posts/桃李春风一杯酒江湖夜雨十年灯-15995716.md",
       "urlKey": "20190101-2",
-      "thumbnail": "../assets/uploads/2026/06/covers/桃李春风一杯酒江湖夜雨十年灯-15995716.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/桃李春风一杯酒江湖夜雨十年灯-15995716.thumb.webp",
+      "buildPv": 473,
+      "buildCm": 0
     },
     {
       "slug": "模仿知乎的链接卡片-a714f04b",
@@ -464,7 +517,9 @@
       "cover": "../assets/uploads/2026/06/covers/模仿知乎的链接卡片-a714f04b.webp",
       "path": "posts/模仿知乎的链接卡片-a714f04b.md",
       "urlKey": "20181216",
-      "thumbnail": "../assets/uploads/2026/06/covers/模仿知乎的链接卡片-a714f04b.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/模仿知乎的链接卡片-a714f04b.thumb.webp",
+      "buildPv": 473,
+      "buildCm": 0
     },
     {
       "slug": "Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4",
@@ -479,7 +534,9 @@
       "cover": "assets/uploads/2026/05/Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4-03.webp",
       "path": "posts/Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4.md",
       "urlKey": "20181214",
-      "thumbnail": "assets/uploads/2026/05/Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4-03.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4-03.thumb.webp",
+      "buildPv": 475,
+      "buildCm": 0
     },
     {
       "slug": "12月6日杂谈-5027c817",
@@ -494,7 +551,9 @@
       "cover": "assets/uploads/2026/05/12月6日杂谈-5027c817-01.webp",
       "path": "posts/12月6日杂谈-5027c817.md",
       "urlKey": "20181206",
-      "thumbnail": "assets/uploads/2026/05/12月6日杂谈-5027c817-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/12月6日杂谈-5027c817-01.thumb.webp",
+      "buildPv": 476,
+      "buildCm": 0
     },
     {
       "slug": "小程序开发之接入Bmob后端云作为后端数据库-93621394",
@@ -510,7 +569,9 @@
       "cover": "../assets/uploads/2026/06/covers/小程序开发之接入Bmob后端云作为后端数据库-93621394.webp",
       "path": "posts/小程序开发之接入Bmob后端云作为后端数据库-93621394.md",
       "urlKey": "20181203",
-      "thumbnail": "../assets/uploads/2026/06/covers/小程序开发之接入Bmob后端云作为后端数据库-93621394.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/小程序开发之接入Bmob后端云作为后端数据库-93621394.thumb.webp",
+      "buildPv": 477,
+      "buildCm": 0
     },
     {
       "slug": "使用vue.js制作carousel跑马灯组件-456bc465",
@@ -525,7 +586,9 @@
       "cover": "../assets/uploads/2026/06/covers/使用vue.js制作carousel跑马灯组件-456bc465.webp",
       "path": "posts/使用vue.js制作carousel跑马灯组件-456bc465.md",
       "urlKey": "20181202",
-      "thumbnail": "../assets/uploads/2026/06/covers/使用vue.js制作carousel跑马灯组件-456bc465.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/使用vue.js制作carousel跑马灯组件-456bc465.thumb.webp",
+      "buildPv": 479,
+      "buildCm": 0
     },
     {
       "slug": "Dijkstra单源最短路径算法-15e41f53",
@@ -542,7 +605,9 @@
       "cover": "assets/uploads/2026/05/Dijkstra单源最短路径算法-15e41f53-01.webp",
       "path": "posts/Dijkstra单源最短路径算法-15e41f53.md",
       "urlKey": "20181123",
-      "thumbnail": "assets/uploads/2026/05/Dijkstra单源最短路径算法-15e41f53-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/Dijkstra单源最短路径算法-15e41f53-01.thumb.webp",
+      "buildPv": 479,
+      "buildCm": 0
     },
     {
       "slug": "使用腾讯云cdn加速博客-1609338289",
@@ -558,7 +623,9 @@
       "cover": "assets/uploads/2026/05/使用腾讯云cdn加速博客-1609338289-01.webp",
       "path": "posts/使用腾讯云cdn加速博客-1609338289.md",
       "urlKey": "20181122",
-      "thumbnail": "assets/uploads/2026/05/使用腾讯云cdn加速博客-1609338289-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/使用腾讯云cdn加速博客-1609338289-01.thumb.webp",
+      "buildPv": 480,
+      "buildCm": 0
     },
     {
       "slug": "hexo建站笔记之首页文章轮播图-6bf81741",
@@ -575,7 +642,9 @@
       "cover": "assets/uploads/2026/05/hexo建站笔记之首页文章轮播图-6bf81741-01.webp",
       "path": "posts/hexo建站笔记之首页文章轮播图-6bf81741.md",
       "urlKey": "20181114",
-      "thumbnail": "assets/uploads/2026/05/hexo建站笔记之首页文章轮播图-6bf81741-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/hexo建站笔记之首页文章轮播图-6bf81741-01.thumb.webp",
+      "buildPv": 480,
+      "buildCm": 0
     },
     {
       "slug": "将公众号文章爬到hexo博客-fb598031",
@@ -588,7 +657,9 @@
       "cover": "../assets/uploads/2026/06/covers/将公众号文章爬到hexo博客-fb598031.webp",
       "path": "posts/将公众号文章爬到hexo博客-fb598031.md",
       "urlKey": "20181111",
-      "thumbnail": "../assets/uploads/2026/06/covers/将公众号文章爬到hexo博客-fb598031.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/将公众号文章爬到hexo博客-fb598031.thumb.webp",
+      "buildPv": 483,
+      "buildCm": 0
     },
     {
       "slug": "hexo建站笔记之彩色标签云-d6caa003",
@@ -605,7 +676,9 @@
       "cover": "assets/uploads/2026/05/hexo建站笔记之彩色标签云-d6caa003-01.webp",
       "path": "posts/hexo建站笔记之彩色标签云-d6caa003.md",
       "urlKey": "20181107",
-      "thumbnail": "assets/uploads/2026/05/hexo建站笔记之彩色标签云-d6caa003-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/hexo建站笔记之彩色标签云-d6caa003-01.thumb.webp",
+      "buildPv": 482,
+      "buildCm": 0
     },
     {
       "slug": "用回valine评论系统valine评论框样式美化-2d5da13e",
@@ -621,7 +694,9 @@
       "cover": "assets/uploads/2026/05/用回valine评论系统valine评论框样式美化-2d5da13e-01.webp",
       "path": "posts/用回valine评论系统valine评论框样式美化-2d5da13e.md",
       "urlKey": "20181101",
-      "thumbnail": "assets/uploads/2026/05/用回valine评论系统valine评论框样式美化-2d5da13e-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/用回valine评论系统valine评论框样式美化-2d5da13e-01.thumb.webp",
+      "buildPv": 484,
+      "buildCm": 0
     },
     {
       "slug": "sql学习笔记2-5f5ec841",
@@ -636,7 +711,9 @@
       "cover": "../assets/uploads/2026/06/covers/sql学习笔记2-5f5ec841.webp",
       "path": "posts/sql学习笔记2-5f5ec841.md",
       "urlKey": "20181030",
-      "thumbnail": "../assets/uploads/2026/06/covers/sql学习笔记2-5f5ec841.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/sql学习笔记2-5f5ec841.thumb.webp",
+      "buildPv": 485,
+      "buildCm": 0
     },
     {
       "slug": "手动修改博客css样式打造属于自己的博客样式-e17f6e4c",
@@ -652,7 +729,9 @@
       "cover": "assets/uploads/2026/05/手动修改博客css样式打造属于自己的博客样式-e17f6e4c-06.webp",
       "path": "posts/手动修改博客css样式打造属于自己的博客样式-e17f6e4c.md",
       "urlKey": "20181029",
-      "thumbnail": "assets/uploads/2026/05/手动修改博客css样式打造属于自己的博客样式-e17f6e4c-06.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/手动修改博客css样式打造属于自己的博客样式-e17f6e4c-06.thumb.webp",
+      "buildPv": 486,
+      "buildCm": 0
     },
     {
       "slug": "服务端搭建ssr教程-651cfd47",
@@ -668,7 +747,9 @@
       "cover": "assets/uploads/2026/05/服务端搭建ssr教程-651cfd47-01.webp",
       "path": "posts/服务端搭建ssr教程-651cfd47.md",
       "urlKey": "20181025",
-      "thumbnail": "assets/uploads/2026/05/服务端搭建ssr教程-651cfd47-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/服务端搭建ssr教程-651cfd47-01.thumb.webp",
+      "buildPv": 486,
+      "buildCm": 0
     },
     {
       "slug": "解决来必力评论系统加载慢的问题-3453c710",
@@ -684,7 +765,9 @@
       "cover": "../assets/uploads/2026/06/covers/解决来必力评论系统加载慢的问题-3453c710.webp",
       "path": "posts/解决来必力评论系统加载慢的问题-3453c710.md",
       "urlKey": "20181013",
-      "thumbnail": "../assets/uploads/2026/06/covers/解决来必力评论系统加载慢的问题-3453c710.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/解决来必力评论系统加载慢的问题-3453c710.thumb.webp",
+      "buildPv": 487,
+      "buildCm": 0
     },
     {
       "slug": "hexo博客搭建以及next美化教程-e8d13fc",
@@ -700,7 +783,9 @@
       "cover": "assets/uploads/2026/05/hexo博客搭建以及next美化教程-e8d13fc-04.webp",
       "path": "posts/hexo博客搭建以及next美化教程-e8d13fc.md",
       "urlKey": "20181010",
-      "thumbnail": "assets/uploads/2026/05/hexo博客搭建以及next美化教程-e8d13fc-04.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/hexo博客搭建以及next美化教程-e8d13fc-04.thumb.webp",
+      "buildPv": 488,
+      "buildCm": 0
     },
     {
       "slug": "sql语言学习笔记-1406270f",
@@ -715,7 +800,9 @@
       "cover": "../assets/uploads/2026/06/covers/sql语言学习笔记-1406270f.webp",
       "path": "posts/sql语言学习笔记-1406270f.md",
       "urlKey": "20181008",
-      "thumbnail": "../assets/uploads/2026/06/covers/sql语言学习笔记-1406270f.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/sql语言学习笔记-1406270f.thumb.webp",
+      "buildPv": 489,
+      "buildCm": 0
     },
     {
       "slug": "假期最后一天-1bde1150",
@@ -730,7 +817,9 @@
       "cover": "../assets/uploads/2026/06/covers/假期最后一天-1bde1150.webp",
       "path": "posts/假期最后一天-1bde1150.md",
       "urlKey": "20181007",
-      "thumbnail": "../assets/uploads/2026/06/covers/假期最后一天-1bde1150.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/假期最后一天-1bde1150.thumb.webp",
+      "buildPv": 491,
+      "buildCm": 0
     },
     {
       "slug": "MarkDown的用法学习笔记-93e22221",
@@ -745,7 +834,9 @@
       "cover": "assets/uploads/2026/05/MarkDown的用法学习笔记-93e22221-02.webp",
       "path": "posts/MarkDown的用法学习笔记-93e22221.md",
       "urlKey": "20181006",
-      "thumbnail": "assets/uploads/2026/05/MarkDown的用法学习笔记-93e22221-02.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/MarkDown的用法学习笔记-93e22221-02.thumb.webp",
+      "buildPv": 492,
+      "buildCm": 0
     },
     {
       "slug": "windows上的vim配置打造超级舒心又有逼格的编辑器-1a3fd97",
@@ -761,7 +852,9 @@
       "cover": "../assets/uploads/2026/06/covers/windows上的vim配置打造超级舒心又有逼格的编辑器-1a3fd97.webp",
       "path": "posts/windows上的vim配置打造超级舒心又有逼格的编辑器-1a3fd97.md",
       "urlKey": "20180621",
-      "thumbnail": "../assets/uploads/2026/06/covers/windows上的vim配置打造超级舒心又有逼格的编辑器-1a3fd97.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/windows上的vim配置打造超级舒心又有逼格的编辑器-1a3fd97.thumb.webp",
+      "buildPv": 492,
+      "buildCm": 0
     },
     {
       "slug": "挣钱要比想象的难-79ade34d",
@@ -776,7 +869,9 @@
       "cover": "../assets/uploads/2026/06/covers/挣钱要比想象的难-79ade34d.webp",
       "path": "posts/挣钱要比想象的难-79ade34d.md",
       "urlKey": "20180514",
-      "thumbnail": "../assets/uploads/2026/06/covers/挣钱要比想象的难-79ade34d.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/挣钱要比想象的难-79ade34d.thumb.webp",
+      "buildPv": 495,
+      "buildCm": 0
     },
     {
       "slug": "微信小程序加载游戏排名好友全球-6d6da729",
@@ -793,7 +888,9 @@
       "cover": "../assets/uploads/2026/06/covers/微信小程序加载游戏排名好友全球-6d6da729.webp",
       "path": "posts/微信小程序加载游戏排名好友全球-6d6da729.md",
       "urlKey": "20180501-3",
-      "thumbnail": "../assets/uploads/2026/06/covers/微信小程序加载游戏排名好友全球-6d6da729.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/微信小程序加载游戏排名好友全球-6d6da729.thumb.webp",
+      "buildPv": 497,
+      "buildCm": 0
     },
     {
       "slug": "微信小程序小鸡单词单词书选择-7da2453f",
@@ -808,7 +905,9 @@
       "cover": "../assets/uploads/2026/06/covers/微信小程序小鸡单词单词书选择-7da2453f.webp",
       "path": "posts/微信小程序小鸡单词单词书选择-7da2453f.md",
       "urlKey": "20180501-2",
-      "thumbnail": "../assets/uploads/2026/06/covers/微信小程序小鸡单词单词书选择-7da2453f.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/微信小程序小鸡单词单词书选择-7da2453f.thumb.webp",
+      "buildPv": 495,
+      "buildCm": 0
     },
     {
       "slug": "微信小程序小鸡单词单词测试功能-c24a6dbf",
@@ -824,7 +923,9 @@
       "cover": "../assets/uploads/2026/06/covers/微信小程序小鸡单词单词测试功能-c24a6dbf.webp",
       "path": "posts/微信小程序小鸡单词单词测试功能-c24a6dbf.md",
       "urlKey": "20180501",
-      "thumbnail": "../assets/uploads/2026/06/covers/微信小程序小鸡单词单词测试功能-c24a6dbf.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/微信小程序小鸡单词单词测试功能-c24a6dbf.thumb.webp",
+      "buildPv": 496,
+      "buildCm": 0
     },
     {
       "slug": "微信背单词小程序小鸡单词-66cf95f7",
@@ -840,7 +941,9 @@
       "cover": "../assets/uploads/2026/06/covers/微信背单词小程序小鸡单词-66cf95f7.webp",
       "path": "posts/微信背单词小程序小鸡单词-66cf95f7.md",
       "urlKey": "20180427",
-      "thumbnail": "../assets/uploads/2026/06/covers/微信背单词小程序小鸡单词-66cf95f7.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/微信背单词小程序小鸡单词-66cf95f7.thumb.webp",
+      "buildPv": 499,
+      "buildCm": 0
     },
     {
       "slug": "2018刑侦推理题c暴力破解-83736cf7",
@@ -853,7 +956,9 @@
       "cover": "../assets/uploads/2026/06/covers/2018刑侦推理题c暴力破解-83736cf7.webp",
       "path": "posts/2018刑侦推理题c暴力破解-83736cf7.md",
       "urlKey": "20180426",
-      "thumbnail": "../assets/uploads/2026/06/covers/2018刑侦推理题c暴力破解-83736cf7.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/2018刑侦推理题c暴力破解-83736cf7.thumb.webp",
+      "buildPv": 499,
+      "buildCm": 0
     },
     {
       "slug": "wordpress建站可能遇到一些小问题-646aecb5",
@@ -869,7 +974,9 @@
       "cover": "../assets/uploads/2026/06/covers/wordpress建站可能遇到一些小问题-646aecb5.webp",
       "path": "posts/wordpress建站可能遇到一些小问题-646aecb5.md",
       "urlKey": "20180423-2",
-      "thumbnail": "../assets/uploads/2026/06/covers/wordpress建站可能遇到一些小问题-646aecb5.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/wordpress建站可能遇到一些小问题-646aecb5.thumb.webp",
+      "buildPv": 500,
+      "buildCm": 0
     },
     {
       "slug": "pat乙级试题C算法题训练-dedc9755",
@@ -885,7 +992,9 @@
       "cover": "../assets/uploads/2026/06/covers/pat乙级试题C算法题训练-dedc9755.webp",
       "path": "posts/pat乙级试题C算法题训练-dedc9755.md",
       "urlKey": "20180423",
-      "thumbnail": "../assets/uploads/2026/06/covers/pat乙级试题C算法题训练-dedc9755.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/pat乙级试题C算法题训练-dedc9755.thumb.webp",
+      "buildPv": 500,
+      "buildCm": 0
     },
     {
       "slug": "在阿里云服务器一键搭建web服务器wordprss安装-d438625",
@@ -900,7 +1009,9 @@
       "cover": "../assets/uploads/2026/06/covers/在阿里云服务器一键搭建web服务器wordprss安装-d438625.webp",
       "path": "posts/在阿里云服务器一键搭建web服务器wordprss安装-d438625.md",
       "urlKey": "20180421",
-      "thumbnail": "../assets/uploads/2026/06/covers/在阿里云服务器一键搭建web服务器wordprss安装-d438625.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/在阿里云服务器一键搭建web服务器wordprss安装-d438625.thumb.webp",
+      "buildPv": 501,
+      "buildCm": 0
     },
     {
       "slug": "Flybook-用node.js从零开始搭一个简约而不简单的博客站点-15995676",
@@ -915,7 +1026,9 @@
       "cover": "assets/uploads/2026/05/Flybook-用node.js从零开始搭一个简约而不简单的博客站点-15995676-01.webp",
       "path": "posts/Flybook-用node.js从零开始搭一个简约而不简单的博客站点-15995676.md",
       "urlKey": "20180101",
-      "thumbnail": "assets/uploads/2026/05/Flybook-用node.js从零开始搭一个简约而不简单的博客站点-15995676-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/Flybook-用node.js从零开始搭一个简约而不简单的博客站点-15995676-01.thumb.webp",
+      "buildPv": 502,
+      "buildCm": 0
     },
     {
       "slug": "兰州时间还长故事还很多-bb0e3aeb",
@@ -933,7 +1046,9 @@
       "seriesOrder": 11,
       "path": "posts/兰州时间还长故事还很多-bb0e3aeb.md",
       "urlKey": "20170705",
-      "thumbnail": "../assets/uploads/2026/06/covers/兰州时间还长故事还很多-bb0e3aeb.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/兰州时间还长故事还很多-bb0e3aeb.thumb.webp",
+      "buildPv": 503,
+      "buildCm": 0
     },
     {
       "slug": "青梅不在竹马老去从此我爱上的每一个人都很像你-2ed35e3b",
@@ -949,7 +1064,9 @@
       "cover": "../assets/uploads/2026/06/covers/青梅不在竹马老去从此我爱上的每一个人都很像你-2ed35e3b.webp",
       "path": "posts/青梅不在竹马老去从此我爱上的每一个人都很像你-2ed35e3b.md",
       "urlKey": "20170622",
-      "thumbnail": "../assets/uploads/2026/06/covers/青梅不在竹马老去从此我爱上的每一个人都很像你-2ed35e3b.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/青梅不在竹马老去从此我爱上的每一个人都很像你-2ed35e3b.thumb.webp",
+      "buildPv": 504,
+      "buildCm": 0
     },
     {
       "slug": "喜欢一个人就是想和她说好多好多话-f560a010",
@@ -965,7 +1082,9 @@
       "cover": "../assets/uploads/2026/06/covers/喜欢一个人就是想和她说好多好多话-f560a010.webp",
       "path": "posts/喜欢一个人就是想和她说好多好多话-f560a010.md",
       "urlKey": "20170618",
-      "thumbnail": "../assets/uploads/2026/06/covers/喜欢一个人就是想和她说好多好多话-f560a010.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/喜欢一个人就是想和她说好多好多话-f560a010.thumb.webp",
+      "buildPv": 505,
+      "buildCm": 0
     },
     {
       "slug": "爱而不得人那么多为什么非你不可-be4966e8",
@@ -981,7 +1100,9 @@
       "cover": "../assets/uploads/2026/06/covers/爱而不得人那么多为什么非你不可-be4966e8.webp",
       "path": "posts/爱而不得人那么多为什么非你不可-be4966e8.md",
       "urlKey": "20170617",
-      "thumbnail": "../assets/uploads/2026/06/covers/爱而不得人那么多为什么非你不可-be4966e8.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/爱而不得人那么多为什么非你不可-be4966e8.thumb.webp",
+      "buildPv": 508,
+      "buildCm": 0
     },
     {
       "slug": "然而青春啊-却在最酣畅淋漓时戛然而止-f9280584",
@@ -999,7 +1120,9 @@
       "seriesOrder": 10,
       "path": "posts/然而青春啊-却在最酣畅淋漓时戛然而止-f9280584.md",
       "urlKey": "20170614",
-      "thumbnail": "../assets/uploads/2026/06/covers/然而青春啊-却在最酣畅淋漓时戛然而止-f9280584.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/然而青春啊-却在最酣畅淋漓时戛然而止-f9280584.thumb.webp",
+      "buildPv": 508,
+      "buildCm": 0
     },
     {
       "slug": "写给发小一个童年的长度-66e78132",
@@ -1017,7 +1140,9 @@
       "seriesOrder": 9,
       "path": "posts/写给发小一个童年的长度-66e78132.md",
       "urlKey": "20170613",
-      "thumbnail": "../assets/uploads/2026/06/covers/写给发小一个童年的长度-66e78132.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/写给发小一个童年的长度-66e78132.thumb.webp",
+      "buildPv": 511,
+      "buildCm": 0
     },
     {
       "slug": "谙风-小城青旅-c54dc801",
@@ -1035,7 +1160,9 @@
       "seriesOrder": 7,
       "path": "posts/谙风-小城青旅-c54dc801.md",
       "urlKey": "20170612",
-      "thumbnail": "../assets/uploads/2026/06/covers/谙风-小城青旅-c54dc801.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/谙风-小城青旅-c54dc801.thumb.webp",
+      "buildPv": 511,
+      "buildCm": 0
     },
     {
       "slug": "十月不远青海湖不远-427178b3",
@@ -1051,7 +1178,9 @@
       "cover": "../assets/uploads/2026/06/covers/十月不远青海湖不远-427178b3.webp",
       "path": "posts/十月不远青海湖不远-427178b3.md",
       "urlKey": "20170611",
-      "thumbnail": "../assets/uploads/2026/06/covers/十月不远青海湖不远-427178b3.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/十月不远青海湖不远-427178b3.thumb.webp",
+      "buildPv": 510,
+      "buildCm": 0
     },
     {
       "slug": "大学生你凭什么创业-560c5cce",
@@ -1067,7 +1196,9 @@
       "cover": "../assets/uploads/2026/06/covers/大学生你凭什么创业-560c5cce.webp",
       "path": "posts/大学生你凭什么创业-560c5cce.md",
       "urlKey": "20170610",
-      "thumbnail": "../assets/uploads/2026/06/covers/大学生你凭什么创业-560c5cce.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/大学生你凭什么创业-560c5cce.thumb.webp",
+      "buildPv": 511,
+      "buildCm": 0
     },
     {
       "slug": "所有的日子都是在等待一份久别的重逢-5ad87aa",
@@ -1085,7 +1216,9 @@
       "seriesOrder": 6,
       "path": "posts/所有的日子都是在等待一份久别的重逢-5ad87aa.md",
       "urlKey": "20170609",
-      "thumbnail": "../assets/uploads/2026/06/covers/所有的日子都是在等待一份久别的重逢-5ad87aa.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/所有的日子都是在等待一份久别的重逢-5ad87aa.thumb.webp",
+      "buildPv": 512,
+      "buildCm": 0
     },
     {
       "slug": "未来的年月希望可以让我来温暖你们-76ea918a",
@@ -1103,7 +1236,9 @@
       "seriesOrder": 5,
       "path": "posts/未来的年月希望可以让我来温暖你们-76ea918a.md",
       "urlKey": "20170608",
-      "thumbnail": "../assets/uploads/2026/06/covers/未来的年月希望可以让我来温暖你们-76ea918a.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/未来的年月希望可以让我来温暖你们-76ea918a.thumb.webp",
+      "buildPv": 515,
+      "buildCm": 0
     },
     {
       "slug": "人生在世如春梦-d95c37aa",
@@ -1121,7 +1256,9 @@
       "seriesOrder": 4,
       "path": "posts/人生在世如春梦-d95c37aa.md",
       "urlKey": "20170607",
-      "thumbnail": "../assets/uploads/2026/06/covers/人生在世如春梦-d95c37aa.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/人生在世如春梦-d95c37aa.thumb.webp",
+      "buildPv": 515,
+      "buildCm": 0
     },
     {
       "slug": "那些在苦难中艰难生活的人-0aaaaa22",
@@ -1136,7 +1273,9 @@
       "seriesOrder": 3,
       "path": "posts/那些在苦难中艰难生活的人-0aaaaa22.md",
       "urlKey": "20170606",
-      "thumbnail": "../assets/uploads/2026/06/covers/那些在苦难中艰难生活的人-0aaaaa22.thumb.webp"
+      "thumbnail": "../assets/uploads/2026/06/covers/那些在苦难中艰难生活的人-0aaaaa22.thumb.webp",
+      "buildPv": 516,
+      "buildCm": 0
     },
     {
       "slug": "用python做一个C类编译器——语法翻译器-15995704",
@@ -1149,7 +1288,9 @@
       "cover": "assets/uploads/2026/05/用python做一个C类编译器——语法翻译器-15995704-01.webp",
       "path": "posts/用python做一个C类编译器——语法翻译器-15995704.md",
       "urlKey": "20170101",
-      "thumbnail": "assets/uploads/2026/05/用python做一个C类编译器——语法翻译器-15995704-01.thumb.webp"
+      "thumbnail": "assets/uploads/2026/05/用python做一个C类编译器——语法翻译器-15995704-01.thumb.webp",
+      "buildPv": 516,
+      "buildCm": 0
     }
   ]
 }

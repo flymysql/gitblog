@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer-when-downgrade">
-  <title>?????</title>
+  <title>页面未找到 · 小红鸡</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ea6f5a">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/dist/common.min.css?v=20261230175200">
+  <meta name="theme-color" content="#3459ff">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
   <style>
     .not-found {
       min-height: calc(100vh - var(--nav-height));
@@ -57,18 +57,18 @@
   <main class="not-found">
     <section class="not-found-card">
       <div class="not-found-code">404</div>
-      <h1>?????</h1>
-      <p>?????????????????????????????????</p>
+      <h1>页面未找到</h1>
+      <p>这篇内容可能已移动，或你访问的地址有误。可以返回首页，也可以搜索文章。</p>
       <div class="not-found-actions">
-        <a class="btn btn-primary" href="./">????</a>
-        <button class="btn btn-secondary" type="button" id="openSearch404">????</button>
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <button class="btn btn-secondary" type="button" id="openSearch404">搜索文章</button>
       </div>
     </section>
   </main>
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
   <script type="module">
-    import { initSite } from './assets/js/site.js?v=20260512184000';
+    import { initSite } from '/assets/js/site.js?v=20261230230200';
     initSite({ active: '' });
     document.getElementById('openSearch404').addEventListener('click', () => {
       document.getElementById('searchBtn')?.click();

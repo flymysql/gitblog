@@ -18,6 +18,8 @@ export function normalizeClientPath(value){
 function nonnegative(value){return Number.isSafeInteger(value)&&value>=0?value:null;}
 async function invoke(action,fields={},secret=''){
   if(!isCloudflarePvEnabled())throw new Error('统计未启用');
+  // Loopback previews use read-only build snapshots, never production hit writes.
+  if(['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname))throw new Error('本地预览使用统计快照');
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),10000);
   try{
     const headers={'Content-Type':'application/json'};
@@ -86,7 +88,7 @@ function fillSite(el,pv,label){
     ?`<strong class="saobby-num gitblog-pv-num">${n}</strong><span class="saobby-label">${l}</span>`
     :`<span class="saobby-prefix">${l}</span><span class="gitblog-pv-num">${n}</span>`;
   el.hidden=false;
-  el.title='累计访问次数：历史基线截至 2026-08-22；后续 Cloudflare 实测增量，历史可能不完整';
+  el.title='累计访问次数';
 }
 function currentPath(){
   const key=document.querySelector('#article')?.dataset.urlKey;
@@ -112,10 +114,10 @@ export async function renderPagePvEl(el,{path,hit=true}={}){
   const p=normalizeClientPath(path||currentPath());
   const before=buildPv(el), cached=getCachedArticlePv(p);
   if(cached!=null||before!=null)el.textContent=formatCount(cached??before);
-  else el.textContent='…';
+  else {el.textContent='';const wrap=el.closest('.gitblog-pv-inline');if(wrap){wrap.hidden=true;wrap.previousElementSibling?.classList.contains('dot')&&(wrap.previousElementSibling.hidden=true);}}
   try{
     const data=hit?await hitPageView({path:p}):await getPageView(p);
-    if(nonnegative(data.pv)!=null){el.textContent=formatCount(data.pv);cachePage(p,data.pv);}
-    el.title='历史基线截至 2026-08-22，Cloudflare 记录后续实测增量。'+(!data.historical?'此文章旧统计未取得。':'');
-  }catch{if(cached==null&&before==null)el.textContent='—';}
+    if(nonnegative(data.pv)!=null){el.textContent=formatCount(data.pv);cachePage(p,data.pv);const wrap=el.closest('.gitblog-pv-inline');if(wrap){wrap.hidden=false;wrap.previousElementSibling?.classList.contains('dot')&&(wrap.previousElementSibling.hidden=false);}}
+    el.title='阅读';
+  }catch{/* keep the last known count; unknown stays hidden */}
 }

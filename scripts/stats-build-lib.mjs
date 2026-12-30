@@ -14,13 +14,13 @@ export function lookupPostPv(index,post){
 }
 // The legacy export is stale and includes deleted/possibly private comments.
 // Only live Twikoo counts are authoritative. No historic comment content in generated pages.
-export function lookupPostCommentCount(){return null;}
+export function lookupPostCommentCount(index,post){const n=index?.commentCountMap?.[commentPathForPost(post)];return Number.isSafeInteger(n)&&n>=0?n:null;}
 export function lookupPostComments(){return [];}
 export function formatBuildCount(n){return Number.isSafeInteger(n)&&n>=0?String(n):'—';}
 export function buildListStatsHtml(pv,comments,{showPv=true,showCm=true}={}){
   return [
-    showPv?`<span class="post-stat-pv" title="阅读（历史基线可能不完整）">👀 ${pv==null?'…':escapeHtml(formatBuildCount(pv))}</span>`:'',
-    showCm?`<span class="post-stat-cm" title="新版评论（旧评论尚未迁移）">💬 ${comments==null?'…':escapeHtml(formatBuildCount(comments))}</span>`:''
+    showPv&&pv!=null?`<span class="post-stat-pv" title="阅读">👀 ${escapeHtml(formatBuildCount(pv))}</span>`:'',
+    showCm&&comments!=null?`<span class="post-stat-cm" title="评论">💬 ${escapeHtml(formatBuildCount(comments))}</span>`:''
   ].filter(Boolean).join(' ');
 }
 export function buildCommentsPreviewSection(){

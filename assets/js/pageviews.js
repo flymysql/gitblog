@@ -124,7 +124,7 @@ function ensureArticlePagePvPlaceholder(root = document) {
   if (!meta) return;
   const html = bszPagePvHtml();
   if (!html) return;
-  meta.insertAdjacentHTML('beforeend', `<span class="dot"></span>${html}`);
+  meta.insertAdjacentHTML('beforeend', `<span class="dot" hidden></span>${html}`);
 }
 
 function findPagePvEl(root = document) {
@@ -181,7 +181,7 @@ export function bszPagePvHtml() {
   const cfg = pvCfg();
   if (cfg.enabled === false || cfg.showPostViews === false || !useCloudflare()) return '';
   const label = pagePvLabel();
-  return `<span class="gitblog-pv-inline"><span class="gitblog-pv-prefix">${escapeHtml(label)} </span><span id="gitblog_page_pv">…</span><span class="gitblog-pv-suffix"> 次</span></span>`;
+  return `<span class="gitblog-pv-inline" hidden><span class="gitblog-pv-prefix">${escapeHtml(label)} </span><span id="gitblog_page_pv"></span><span class="gitblog-pv-suffix"> 次</span></span>`;
 }
 
 export function articleListPvHtml() {
@@ -234,7 +234,7 @@ function cachedListComments(commentPath, el = null) {
   const key = String(commentPath || '').trim();
   if (!key) return null;
   const v = readListStatsCache()?.comments?.[key];
-  return v != null ? v : null;
+  return v != null ? v : readBuildStat(el, 'buildCm');
 }
 
 function writeListStatsCache(pvMap, commentMap) {
@@ -250,13 +250,13 @@ function writeListStatsCache(pvMap, commentMap) {
 
 function listStatsHtml(pv, comments, { showPv, showCm }) {
   const parts = [];
-  if (showPv) {
-    const pvText = pv == null ? '…' : escapeHtml(formatCount(pv));
+  if (showPv && pv != null) {
+    const pvText = escapeHtml(formatCount(pv));
     parts.push(`<span class="post-stat-pv" title="阅读">👀 ${pvText}</span>`);
   }
-  if (showCm) {
-    const cmText = comments == null ? '…' : escapeHtml(formatCount(comments));
-    parts.push(`<span class="post-stat-cm" title="新评论（旧评论尚未迁移）">💬 ${cmText}</span>`);
+  if (showCm && comments != null) {
+    const cmText = escapeHtml(formatCount(comments));
+    parts.push(`<span class="post-stat-cm" title="评论">💬 ${cmText}</span>`);
   }
   return parts.join(' ');
 }
@@ -266,6 +266,8 @@ function applyListStatsToSlot(el, pv, comments, opts, { finalize = true } = {}) 
   const html = listStatsHtml(pv, comments, opts);
   if (!html) {
     el.hidden = true;
+    el.innerHTML = '';
+    if (finalize) el.dataset.listStatsDone = '1';
     return;
   }
   el.innerHTML = html;
@@ -341,7 +343,7 @@ export async function renderArticleListViews(root = document) {
       if (showPv && row.pvPath && getCachedArticlePv(row.pvPath) == null && readListStatsCache()?.pv?.[row.pvPath] == null) {
         needPv.push({ path: row.pvPath, slug: row.slug || undefined });
       }
-      if (showCm && row.commentPath && cm == null) {
+      if (showCm && row.commentPath && readListStatsCache()?.comments?.[row.commentPath] == null) {
         needCm.add(row.commentPath);
       }
     }

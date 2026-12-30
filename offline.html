@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>离线 · 没有网络</title>
-  <link rel="stylesheet" href="assets/dist/common.min.css?v=20261230175200">
+  <meta name="robots" content="noindex">
+  <script>(function(){try{var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var h=document.documentElement;h.setAttribute('data-preset',s.getItem('blog_preset')||'jianshu');h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);}catch(e){}})();</script>
+  <link rel="stylesheet" href="assets/dist/common.min.css?v=20261230231200">
   <style>
     .offline-wrap {
       min-height: 70vh;
@@ -28,6 +30,7 @@
       justify-content: center;
       color: var(--primary);
     }
+    [data-preset="jianshu"][data-mode="dark"] .offline-wrap .btn {color:#141b2a}
     .offline-wrap .btn {
       margin-top: 6px;
       padding: 8px 20px;
@@ -40,8 +43,8 @@
     }
   </style>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ea6f5a">
-  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <meta name="theme-color" content="#3459ff">
+  <link rel="apple-touch-icon" href="assets/brand-plane.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>

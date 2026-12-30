@@ -1,12 +1,12 @@
 {
   "name": "小红鸡",
   "short_name": "小红鸡",
-  "description": "桃李春风一杯酒，江湖夜雨十年灯。",
+  "description": "C++ 工程师，开源项目维护者。记录 AI 基础设施、分布式存储、开发实践与生活随笔。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ea6f5a",
+  "theme_color": "#355ef5",
   "lang": "zh-CN",
   "icons": [
     {

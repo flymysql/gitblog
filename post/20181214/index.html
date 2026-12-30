@@ -9,8 +9,8 @@
 
 <title>Windows下的终端折腾——弃坑msys2，开始用wsl · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -38,7 +38,7 @@
   <meta property="article:modified_time" content="2018-12-14T10:50:18+08:00">
   <meta property="article:author" content="兰州小红鸡">
   <meta property="article:tag" content="教程">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Windows下的终端折腾——弃坑msys2，开始用wsl","description":"之前用了半年Linux，后来因为平常一些软件需要，只能在Windows下玩，就换回Windows了。 但还是万分想念Linux，然而Windows下的终端一直用的不爽，就一直在尝试…","image":"https://gitpull.cn/assets/uploads/2026/05/Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4-03.webp","datePublished":"2018-12-14T10:50:18+08:00","dateModified":"2018-12-14T10:50:18+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20181214/","keywords":"教程"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Windows下的终端折腾——弃坑msys2，开始用wsl","description":"之前用了半年Linux，后来因为平常一些软件需要，只能在Windows下玩，就换回Windows了。 但还是万分想念Linux，然而Windows下的终端一直用的不爽，就一直在尝试…","image":"https://gitpull.cn/assets/uploads/2026/05/Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4-03.webp","datePublished":"2018-12-14T10:50:18+08:00","dateModified":"2018-12-14T10:50:18+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20181214/","keywords":"教程"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"教程","item":"https://gitpull.cn/tags.html#%E6%95%99%E7%A8%8B"},{"@type":"ListItem","position":3,"name":"Windows下的终端折腾——弃坑msys2，开始用wsl","item":"https://gitpull.cn/post/20181214/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -50,7 +50,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -103,14 +103,14 @@
   <main class="article-layout">
     <article class="article is-prerendered" id="article" data-prerendered="1" data-slug="Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4" data-url-key="20181214">
       <header class="article-header">
-      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a></div>
+      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#FFF4D8;--tag-text:#936018;--tag-border:#F2D38A;--tag-dark-bg:#382A12;--tag-dark-text:#F4C76F;--tag-dark-border:#735421;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a></div>
       <h1 class="article-title">Windows下的终端折腾——弃坑msys2，开始用wsl</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">兰州小红鸡</div>
           <div class="meta">
-            <span>2018-12-14</span>
+            <time datetime="2018-12-14T10:50:18+08:00">2018-12-14</time>
             
             <span class="dot"></span>
             <span>3247 字</span>
@@ -128,9 +128,9 @@
 <h2><a href="#windows%E4%B8%8B%E7%9A%84linux%E5%AD%90%E7%B3%BB%E7%BB%9F">¶</a>Windows下的Linux子系统</h2>
 <p>其实我也没搞清Linux子系统和wsl什么关系，不过二者打开之后，是相同的终端，感觉应该是同一个东西</p>
 <p><strong>先设置开发者模式</strong></p>
-<p><img src="https://upload-images.jianshu.io/upload_images/1836534-05d8e85c3ba54a60.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/799/format/webp" alt="" loading="lazy" decoding="async" data-full-src="https://upload-images.jianshu.io/upload_images/1836534-05d8e85c3ba54a60.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/799/format/webp" class="progressive-img"></p>
+<p><img src="https://upload-images.jianshu.io/upload_images/1836534-05d8e85c3ba54a60.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/799/format/webp" alt="" loading="lazy" decoding="async" data-full-src="https://upload-images.jianshu.io/upload_images/1836534-05d8e85c3ba54a60.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/799/format/webp" data-native-image="" data-upgraded="1"></p>
 <p><strong>然后再开启Linux子系统功能</strong></p>
-<p><img src="https://upload-images.jianshu.io/upload_images/1836534-780f6423bd5160f2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/935/format/webp" alt="" loading="lazy" decoding="async" data-full-src="https://upload-images.jianshu.io/upload_images/1836534-780f6423bd5160f2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/935/format/webp" class="progressive-img"></p>
+<p><img src="https://upload-images.jianshu.io/upload_images/1836534-780f6423bd5160f2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/935/format/webp" alt="" loading="lazy" decoding="async" data-full-src="https://upload-images.jianshu.io/upload_images/1836534-780f6423bd5160f2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/935/format/webp" data-native-image="" data-upgraded="1"></p>
 <p><strong>重启电脑</strong></p>
 <p>然后在Windows的应用商店搜索ubuntu或debian进行安装<br>就可以用啦！</p>
 <p>或者可以进行如下步骤</p>
@@ -144,7 +144,7 @@
 <p>通过上面的步骤，已经启用了win10自带的linux子系统(WSL)，感觉逼格提升了不少。当然，怎么能满足于此呢，接下来就要做一些环境的配置和进一步的挖掘。</p>
 </blockquote>
 <p>下面先秀一下我的wsl界面</p>
-<p><img src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-03.webp" alt="兰州小红鸡" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-03.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-03.webp" alt="兰州小红鸡" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-03.webp" data-native-image="" data-upgraded="1"></p>
 <h2><a href="#%E6%9B%B4%E6%8D%A2%E6%95%B0%E6%8D%AE%E6%BA%90">¶</a>更换数据源</h2>
 <p>参考文章<br><a href="https://blog.csdn.net/sunnyliqian/article/details/50179915"><br>更换apt数据源  
 </a></p>
@@ -179,7 +179,7 @@ deb https://mirrors.ustc.edu.cn/ubuntu/ xenial-security main restricted universe
 </code></pre>
 <h2><a href="#%E4%B8%8Evscode%E6%90%AD%E9%85%8D%E4%BD%BF%E7%94%A8">¶</a>与vscode搭配使用</h2>
 <p>将vscode的终端换成wsl，真是赏心悦目呢</p>
-<p><img src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-04.webp" alt="兰州小红鸡" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-04.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-04.webp" alt="兰州小红鸡" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/Windows%E4%B8%8B%E7%9A%84%E7%BB%88%E7%AB%AF%E6%8A%98%E8%85%BE%E2%80%94%E2%80%94%E5%BC%83%E5%9D%91msys2%E5%BC%80%E5%A7%8B%E7%94%A8wsl-d6b124c4-04.webp" data-native-image="" data-upgraded="1"></p>
 <p>在设置里面将</p>
 <pre><code class="language-sql">"terminal.integrated.shell.windows": "C:\WINDOWS\System32\cmd.exe"
 </code></pre>
@@ -189,7 +189,7 @@ deb https://mirrors.ustc.edu.cn/ubuntu/ xenial-security main restricted universe
 <p><strong>vscode真香</strong></p>
 <p>😀</p>
 </div>
-    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a></div></footer>
+    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#FFF4D8;--tag-text:#936018;--tag-border:#F2D38A;--tag-dark-bg:#382A12;--tag-dark-text:#F4C76F;--tag-dark-border:#735421;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a></div></footer>
     
     <section class="comments"><div class="comments-title">评论</div><div id="commentsRoot"></div><p class="comments-end-hint" hidden aria-hidden="true"></p></section>
       <nav class="post-neighbors" aria-label="相邻文章" data-discovery-prerendered>
@@ -221,6 +221,6 @@ deb https://mirrors.ustc.edu.cn/ubuntu/ xenial-security main restricted universe
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

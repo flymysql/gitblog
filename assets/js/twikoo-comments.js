@@ -26,15 +26,16 @@ export function mountTwikoo(target, term) {
   const child = document.createElement('div');
   child.id = 'gitblog-twikoo-' + (++mountId);
   const status = document.createElement('p');
-  status.className = 'comments-hint';
+  status.className = 'comments-status';
   status.setAttribute('role', 'status');
-  status.textContent = '正在加载评论…';
-  const note = document.createElement('p');
-  note.className = 'comments-hint';
-  note.textContent = '这里是新版评论区；此前留言暂未迁移。昵称、邮箱均可不填。填写邮箱即表示同意收到该评论被回复时的邮件提醒；通知仅通过 Resend 发送，不公开邮箱，不用于营销。';
-  target.replaceChildren(note, status, child);
+  status.hidden = true;
+  target.replaceChildren(status, child);
   const fail = () => {
-    if (child.isConnected) status.textContent = '评论暂时无法加载，文章阅读不受影响。可稍后刷新重试。';
+    if (child.isConnected) {
+      status.textContent = '评论暂不可用，稍后再试。';
+      status.hidden = false;
+      if (!child.classList.contains('comments-load-failed')) child.classList.add('comments-load-failed');
+    }
   };
   // Twikoo.init resolves after mounting, not after the comment list arrives.
   // Wait for a real list/empty state; errors and in-flight requests aren't readiness.
@@ -48,11 +49,17 @@ export function mountTwikoo(target, term) {
   const expiry = setTimeout(cleanup, 60000);
   function check() {
     if (!child.isConnected) { cleanup(); return; }
+    const email = child.querySelector('input[type="email"], input[placeholder*="邮箱"]');
+    if(email && email.getAttribute('title') !== '选填；填写即同意接收回复提醒，邮箱不公开。') {
+      email.setAttribute('title','选填；填写即同意接收回复提醒，邮箱不公开。');
+      email.setAttribute('placeholder','邮箱（选填，回复提醒）');
+    }
     if (child.querySelector('.tk-error')) { fail(); return; }
     const ready = child.querySelector('.tk-comments-no, .tk-comments-container .tk-comment');
     if (!ready) return;
     cleanup();
     status.remove();
+    child.classList.remove('comments-load-failed');
     // Only hide the static empty placeholder after actual live data arrives.
     // A legacy preview containing comments is not discarded during this pilot.
     const wrap = target.closest('.comments-build-preview');

@@ -9,8 +9,8 @@
 
 <title>从零开始：装上 DeepSeek Harness，让 AI 帮我修好一个装不上的浏览器插件 · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -39,7 +39,7 @@
   <meta property="article:author" content="Jimmy">
   <meta property="article:tag" content="教程">
   <meta property="article:tag" content="AI 基础设施">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"从零开始：装上 DeepSeek Harness，让 AI 帮我修好一个装不上的浏览器插件","description":"给完全没用过 AI 编程工具的人：5 分钟装好 DeepSeek Harness、5 分钟配好 DeepSeek API Key（注册/充值/取 Key 全流程截图），再附上一段可以直接复制使用的 prompt 模板。","image":"https://gitpull.cn/assets/uploads/2026/09/dsh-desktop-cover.webp","datePublished":"2026-09-25T22:30:00+08:00","dateModified":"2026-09-28T16:40:00+08:00","author":{"@type":"Person","name":"Jimmy"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20260925/","keywords":"教程,AI 基础设施"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"从零开始：装上 DeepSeek Harness，让 AI 帮我修好一个装不上的浏览器插件","description":"给完全没用过 AI 编程工具的人：5 分钟装好 DeepSeek Harness、5 分钟配好 DeepSeek API Key（注册/充值/取 Key 全流程截图），再附上一段可以直接复制使用的 prompt 模板。","image":"https://gitpull.cn/assets/uploads/2026/09/dsh-desktop-cover.webp","datePublished":"2026-09-25T22:30:00+08:00","dateModified":"2026-09-28T16:40:00+08:00","author":{"@type":"Person","name":"Jimmy","url":"https://gitpull.cn/post/about/"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20260925/","keywords":"教程,AI 基础设施"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"教程","item":"https://gitpull.cn/tags.html#%E6%95%99%E7%A8%8B"},{"@type":"ListItem","position":3,"name":"从零开始：装上 DeepSeek Harness，让 AI 帮我修好一个装不上的浏览器插件","item":"https://gitpull.cn/post/20260925/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -51,7 +51,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -104,20 +104,20 @@
   <main class="article-layout">
     <article class="article is-prerendered" id="article" data-prerendered="1" data-slug="deepseek-harness-beginner-to-crx-fix" data-url-key="20260925">
       <header class="article-header">
-      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a><a class="tag tag-colored" style="--tag-bg:#E6FAFA;--tag-text:#167A7F;--tag-border:#B8E7E8;--tag-dark-bg:#123638;--tag-dark-text:#8EE2E5;--tag-dark-border:#2B6E72;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a></div>
+      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#FFF4D8;--tag-text:#936018;--tag-border:#F2D38A;--tag-dark-bg:#382A12;--tag-dark-text:#F4C76F;--tag-dark-border:#735421;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a><a class="tag tag-colored" style="--tag-bg:#F0E9FF;--tag-text:#6843B5;--tag-border:#D7C6F6;--tag-dark-bg:#271E3F;--tag-dark-text:#C5B2FF;--tag-dark-border:#55427F;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a></div>
       <h1 class="article-title">从零开始：装上 DeepSeek Harness，让 AI 帮我修好一个装不上的浏览器插件</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">Jimmy</div>
           <div class="meta">
-            <span>2026-09-25</span>
+            <time datetime="2026-09-25T22:30:00+08:00">2026-09-25</time>
             <span class="dot"></span><span>更新于 2026-09-28</span>
             <span class="dot"></span>
             <span>3984 字</span>
             <span class="dot"></span>
             <span class="meta-read-mins">约 5 分钟</span>
-            <span class="dot"></span><span class="gitblog-pv-inline"><span class="gitblog-pv-prefix">阅读 </span><span id="gitblog_page_pv">…</span><span class="gitblog-pv-suffix"> 次</span></span>
+            <span class="dot" hidden></span><span class="gitblog-pv-inline" hidden><span class="gitblog-pv-prefix">阅读 </span><span id="gitblog_page_pv"></span><span class="gitblog-pv-suffix"> 次</span></span>
           </div>
         </div>
         <a class="article-edit" href="/admin/editor.html?slug=deepseek-harness-beginner-to-crx-fix" title="编辑此文">编辑</a>
@@ -127,7 +127,7 @@
 <p>写给<strong>完全没用过 AI 编程工具</strong>的人。全程不需要会写代码，你只要会提问、会看结论。</p>
 <p>官方资料：<a href="https://deepseek-harness.github.io/deepseek-harness/guide/quickstart">DSH 文档</a> · <a href="https://api-docs.deepseek.com/zh-cn/">DeepSeek API 文档</a> · <a href="https://platform.deepseek.com/">开放平台</a></p>
 </blockquote>
-<p><img src="/assets/uploads/2026/09/dsh-guide-01-flow.thumb.webp" alt="三步走：装上 DSH → 配好 Key → 让它替你干活" width="1872" height="424" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-guide-01-flow.webp" data-thumb="/assets/uploads/2026/09/dsh-guide-01-flow.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/dsh-guide-01-flow.webp" alt="三步走：装上 DSH → 配好 Key → 让它替你干活" width="1872" height="424" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-guide-01-flow.webp" data-native-image="" data-upgraded="1"></p>
 <hr>
 <h1>一、装 DSH（5 分钟）</h1>
 <p><strong>它是什么</strong>：跑在你自己电脑上的 AI 助手。能读你指定的文件夹、能自己跑命令、动手前会问你。聊天机器人给你答案，它给你结果。</p>
@@ -152,12 +152,12 @@
 </tr>
 </tbody></table>
 <p>打开官网 <strong><a href="https://dshdesktop.cn">https://dshdesktop.cn</a></strong>，点「<strong>为 Windows 下载</strong>」或「<strong>为 macOS 下载</strong>」：</p>
-<p><img src="/assets/uploads/2026/09/dsh-site-download.thumb.webp" alt="DSH Desktop 官网：一键下载（为 Windows / 为 macOS 下载）" width="1440" height="1050" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-site-download.webp" data-thumb="/assets/uploads/2026/09/dsh-site-download.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/dsh-site-download.webp" alt="DSH Desktop 官网：一键下载（为 Windows / 为 macOS 下载）" width="1440" height="1050" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-site-download.webp" data-native-image="" data-upgraded="1"></p>
 <blockquote>
 <p>说明一下：<strong>DSH Desktop 是社区独立维护的开源项目，不是 DeepSeek 官方产品</strong>（官网自己也标了这句话）。想用官方版本就走上面那条 CLI 路线。旁边那个「下载 Next 版」是更新更快的分支，小白先用普通版。</p>
 </blockquote>
 <p>装完双击打开，就是这个样子：</p>
-<p><img src="/assets/uploads/2026/09/dsh-desktop-chat.thumb.webp" alt="DSH Desktop 真实界面：左边工作区与会话，右边对话区，底部能看到模型和 token 用量" width="1600" height="1094" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-desktop-chat.webp" data-thumb="/assets/uploads/2026/09/dsh-desktop-chat.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/dsh-desktop-chat.webp" alt="DSH Desktop 真实界面：左边工作区与会话，右边对话区，底部能看到模型和 token 用量" width="1600" height="1094" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-desktop-chat.webp" data-native-image="" data-upgraded="1"></p>
 <p>安装包 200~500 MB 是正常的（自带运行时，不用另装 Node.js）。</p>
 <ul>
 <li>Windows 弹「Windows 已保护你的电脑」→ <strong>更多信息 → 仍要运行</strong></li>
@@ -177,18 +177,18 @@
 <h1>二、配模型：注册 → 充值 → 取 Key（5 分钟）</h1>
 <p>从 <a href="https://platform.deepseek.com/">https://platform.deepseek.com/</a> 开始（注意：<strong>和聊天版 <code>chat.deepseek.com</code> 不是一个站</strong>，只有开放平台里才有 API Key）。</p>
 <p><strong>第 1 步｜注册登录</strong>：手机号收验证码，或者微信扫码。</p>
-<p><img src="/assets/uploads/2026/09/ds-platform-login.thumb.webp" alt="DeepSeek 开放平台登录页" width="1600" height="653" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-login.webp" data-thumb="/assets/uploads/2026/09/ds-platform-login.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/ds-platform-login.webp" alt="DeepSeek 开放平台登录页" width="1600" height="653" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-login.webp" data-native-image="" data-upgraded="1"></p>
 <p><strong>第 2 步｜充值</strong>：左侧「充值」→ 选金额 → 支付宝 / 微信扫码。<strong>第一次充 ¥20 就够用很久。</strong></p>
-<p><img src="/assets/uploads/2026/09/ds-platform-recharge.thumb.webp" alt="充值页：选金额后用支付宝或微信支付" width="1600" height="653" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-recharge.webp" data-thumb="/assets/uploads/2026/09/ds-platform-recharge.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/ds-platform-recharge.webp" alt="充值页：选金额后用支付宝或微信支付" width="1600" height="653" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-recharge.webp" data-native-image="" data-upgraded="1"></p>
 <p><strong>第 3 步｜创建 API Key</strong>：左侧「API keys」→ 点右上角「创建 API key」。</p>
-<p><img src="/assets/uploads/2026/09/ds-platform-apikeys.thumb.webp" alt="API keys 页：右上角就是「创建 API key」" width="1268" height="486" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-apikeys.webp" data-thumb="/assets/uploads/2026/09/ds-platform-apikeys.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/ds-platform-apikeys.webp" alt="API keys 页：右上角就是「创建 API key」" width="1268" height="486" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-apikeys.webp" data-native-image="" data-upgraded="1"></p>
 <p>创建出来的那串 <code>sk-…</code> <strong>只显示这一次</strong>，立刻点「复制」：</p>
-<p><img src="/assets/uploads/2026/09/ds-platform-createkey.thumb.webp" alt="创建 API key 弹窗：出于安全原因，之后无法再次查看" width="1268" height="486" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-createkey.webp" data-thumb="/assets/uploads/2026/09/ds-platform-createkey.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/ds-platform-createkey.webp" alt="创建 API key 弹窗：出于安全原因，之后无法再次查看" width="1268" height="486" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/ds-platform-createkey.webp" data-native-image="" data-upgraded="1"></p>
 <blockquote>
 <p>⚠️ 它是你的钱包，<strong>不要发给别人、不要粘进代码或 GitHub</strong>（GitHub 上有机器人 7×24 扫这种字符串，几分钟就能刷爆）。泄露了立刻去 API keys 页删掉重建。</p>
 </blockquote>
 <p><strong>第 4 步｜粘进 DSH</strong>：<strong>设置 → 模型 → DeepSeek 卡片粘 Key → 保存</strong>。立即生效，不用重启；密钥只写不读（页面上只显示脱敏结果）。</p>
-<p><img src="/assets/uploads/2026/09/dsh-models-settings.thumb.webp" alt="DSH 设置 → 模型：DeepSeek 卡片、API 密钥输入框、保存按钮" width="1400" height="758" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-models-settings.webp" data-thumb="/assets/uploads/2026/09/dsh-models-settings.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/dsh-models-settings.webp" alt="DSH 设置 → 模型：DeepSeek 卡片、API 密钥输入框、保存按钮" width="1400" height="758" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-models-settings.webp" data-native-image="" data-upgraded="1"></p>
 <p><strong>花多少钱？</strong>（官方价，元 / 百万 tokens）</p>
 <table>
 <thead>
@@ -231,7 +231,7 @@
 <p>我要处理的是：<strong>我们发布的一个 Chrome 插件（给淘宝卖家批量上传证书用的）被用户反馈"新版装不上、旧版也有问题"，请帮我定位到底哪里出了问题，修好并重新打包。</strong></p>
 </blockquote>
 <p>发出去就是这个样子：</p>
-<p><img src="/assets/uploads/2026/09/dsh-prompt-window.thumb.webp" alt="在 DSH 会话窗口里把这段话发给它（示意图）" width="1600" height="1000" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-prompt-window.webp" data-thumb="/assets/uploads/2026/09/dsh-prompt-window.thumb.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/09/dsh-prompt-window.webp" alt="在 DSH 会话窗口里把这段话发给它（示意图）" width="1600" height="1000" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/09/dsh-prompt-window.webp" data-native-image="" data-upgraded="1"></p>
 <p>换成你自己的活，只要改这一句：<strong>谁反馈了什么现象、你想让它做成什么样</strong>。文件在哪不用提前想清楚——它第一步会先问你、先读一遍再说。</p>
 <blockquote>
 <p>全文最重要的一句：让 AI 明确告诉你 —— <strong>哪些它验证过了，哪些它只是在猜。</strong></p>
@@ -273,7 +273,7 @@
 <p>图片来源：DSH Desktop 官网（<a href="https://dshdesktop.cn">dshdesktop.cn</a>）与项目仓库截图、<a href="https://deepseek-harness.github.io/deepseek-harness/guide/providers">DeepSeek Harness 官方文档</a>截图；DeepSeek 开放平台界面截图引自公开图文教程（<a href="https://cloud.tencent.com/developer/article/2727785">腾讯云社区</a>）。</p>
 </blockquote>
 </div>
-    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a><a class="tag tag-colored" style="--tag-bg:#E6FAFA;--tag-text:#167A7F;--tag-border:#B8E7E8;--tag-dark-bg:#123638;--tag-dark-text:#8EE2E5;--tag-dark-border:#2B6E72;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a></div></footer>
+    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#FFF4D8;--tag-text:#936018;--tag-border:#F2D38A;--tag-dark-bg:#382A12;--tag-dark-text:#F4C76F;--tag-dark-border:#735421;" href="/tags.html#%E6%95%99%E7%A8%8B">教程</a><a class="tag tag-colored" style="--tag-bg:#F0E9FF;--tag-text:#6843B5;--tag-border:#D7C6F6;--tag-dark-bg:#271E3F;--tag-dark-text:#C5B2FF;--tag-dark-border:#55427F;" href="/tags.html#AI%20%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD">AI 基础设施</a></div></footer>
     
     <section class="comments"><div class="comments-title">评论</div><div id="commentsRoot"></div><p class="comments-end-hint" hidden aria-hidden="true"></p></section>
       <nav class="post-neighbors" aria-label="相邻文章" data-discovery-prerendered>
@@ -305,6 +305,6 @@
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

@@ -23,7 +23,10 @@ function isMobilePostViewport() {
 function publicImageUrl(url) {
   const s = String(url || '').trim();
   if (!s) return '';
-  if (/^https?:\/\//i.test(s) || s.startsWith('//')) return s;
+  if (/^https?:\/\//i.test(s) || s.startsWith('//')) {
+    try {const base=new URL(CONFIG.site.url), u=new URL(s,base);if (u.origin===base.origin && /(?:^|\/)assets\//.test(u.pathname)) return u.pathname+u.search+u.hash;} catch {}
+    return s;
+  }
   if (s.startsWith('data:') || s.startsWith('blob:')) return s;
 
   let rel = s.replace(/^\.\//, '');
@@ -247,7 +250,7 @@ function enhanceImages(article) {
       }
     }
     const full = img.dataset.fullSrc || '';
-    if (!img.dataset.thumb) {
+    if (!img.dataset.thumb && !img.hasAttribute('data-native-image')) {
       const thumbRel = thumbUrlFor(full);
       if (thumbRel) {
         const thumb = publicImageUrl(thumbRel);
@@ -255,8 +258,8 @@ function enhanceImages(article) {
       }
     }
     // 清除老内容里的固定 width / height（公众号常见 width="600"），让图按容器宽度自适应
-    if (img.hasAttribute('width')) img.removeAttribute('width');
-    if (img.hasAttribute('height')) img.removeAttribute('height');
+    if (!img.hasAttribute('data-native-image') && img.hasAttribute('width')) img.removeAttribute('width');
+    if (!img.hasAttribute('data-native-image') && img.hasAttribute('height')) img.removeAttribute('height');
     if (img.style && img.style.width) img.style.width = '';
     if (img.style && img.style.height) img.style.height = '';
     img.style.cursor = 'zoom-in';
@@ -703,7 +706,7 @@ function articlePvMetaFromPage() {
   const date = (meta && meta.date) || data.date || '';
   const updated = (meta && meta.updated) || data.updated || date;
   const author = (meta && meta.author) || data.author || CONFIG.site.author;
-  const avatar = (meta && meta.avatar) || CONFIG.site.avatar;
+  const avatar = publicImageUrl((meta && meta.avatar) || CONFIG.site.avatar);
   const coverAbs = absolutePublicImageUrl((meta && meta.cover) || data.cover || '');
   const tags = (meta && meta.tags) || data.tags || [];
   const summary = (meta && meta.summary) || data.summary || '';

@@ -2169,3 +2169,11 @@
     width: 20px;
   }
 }
+
+/* Unify tool entry surfaces without altering the tools' behavior. */
+.tools-page,.ac-page{max-width:1180px;padding:28px 30px 48px}
+.tools-hero{background:var(--primary-soft);border-radius:22px;box-shadow:none;padding:34px}
+.tool-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:15px;box-shadow:none}
+.tool-card:hover{border-color:var(--primary);box-shadow:none}
+@media(max-width:720px){.tools-page,.ac-page{padding:18px 18px 40px}.tools-hero{padding:23px 20px;border-radius:17px}}
+:root[data-preset="jianshu"][data-mode="dark"] :is(.btn-home,.tool-kit-tab.is-active,.tool-kit-subtab.is-active,.tool-kit-btn:not(.is-ghost),.major-result-score){color:#141b2a}

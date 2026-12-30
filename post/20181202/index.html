@@ -9,8 +9,8 @@
 
 <title>使用vue.js制作carousel跑马灯组件 · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -38,7 +38,7 @@
   <meta property="article:modified_time" content="2018-12-02T15:53:59+08:00">
   <meta property="article:author" content="兰州小红鸡">
   <meta property="article:tag" content="前端">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"使用vue.js制作carousel跑马灯组件","description":"前几天在掘金上看到一个开源项目(PyUI)在招人，一个基于vue.js的UI库，想着反正页闲着，就硬着头皮加入了（其实我都还没学vue.js) 两天速成了一下，学了点皮毛，就开始撸…","image":"https://gitpull.cn/assets/uploads/2026/06/covers/使用vue.js制作carousel跑马灯组件-456bc465.webp","datePublished":"2018-12-02T15:53:59+08:00","dateModified":"2018-12-02T15:53:59+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20181202/","keywords":"前端"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"使用vue.js制作carousel跑马灯组件","description":"前几天在掘金上看到一个开源项目(PyUI)在招人，一个基于vue.js的UI库，想着反正页闲着，就硬着头皮加入了（其实我都还没学vue.js) 两天速成了一下，学了点皮毛，就开始撸…","image":"https://gitpull.cn/assets/uploads/2026/06/covers/使用vue.js制作carousel跑马灯组件-456bc465.webp","datePublished":"2018-12-02T15:53:59+08:00","dateModified":"2018-12-02T15:53:59+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20181202/","keywords":"前端"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"前端","item":"https://gitpull.cn/tags.html#%E5%89%8D%E7%AB%AF"},{"@type":"ListItem","position":3,"name":"使用vue.js制作carousel跑马灯组件","item":"https://gitpull.cn/post/20181202/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -50,7 +50,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -103,14 +103,14 @@
   <main class="article-layout">
     <article class="article is-prerendered" id="article" data-prerendered="1" data-slug="使用vue.js制作carousel跑马灯组件-456bc465" data-url-key="20181202">
       <header class="article-header">
-      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E5%89%8D%E7%AB%AF">前端</a></div>
+      <div class="article-tags-top"><a class="tag tag-colored" style="--tag-bg:#FFE8E3;--tag-text:#C44732;--tag-border:#F7C5BA;--tag-dark-bg:#3A211D;--tag-dark-text:#FFB2A3;--tag-dark-border:#6F3B32;" href="/tags.html#%E5%89%8D%E7%AB%AF">前端</a></div>
       <h1 class="article-title">使用vue.js制作carousel跑马灯组件</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">兰州小红鸡</div>
           <div class="meta">
-            <span>2018-12-02</span>
+            <time datetime="2018-12-02T15:53:59+08:00">2018-12-02</time>
             
             <span class="dot"></span>
             <span>7984 字</span>
@@ -499,7 +499,7 @@ export default {
 <p>放上GitHub地址<br><a href="https://github.com/flymysql/PyUI"><br>PyUi  
 </a></p>
 </div>
-    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#E8F8EE;--tag-text:#1E7A43;--tag-border:#BDE8CC;--tag-dark-bg:#153321;--tag-dark-text:#91E4AE;--tag-dark-border:#2F6A43;" href="/tags.html#%E5%89%8D%E7%AB%AF">前端</a></div></footer>
+    <footer class="article-footer"><div class="article-tags"><a class="tag tag-colored" style="--tag-bg:#FFE8E3;--tag-text:#C44732;--tag-border:#F7C5BA;--tag-dark-bg:#3A211D;--tag-dark-text:#FFB2A3;--tag-dark-border:#6F3B32;" href="/tags.html#%E5%89%8D%E7%AB%AF">前端</a></div></footer>
     
     <section class="comments"><div class="comments-title">评论</div><div id="commentsRoot"></div><p class="comments-end-hint" hidden aria-hidden="true"></p></section>
       <nav class="post-neighbors" aria-label="相邻文章" data-discovery-prerendered>
@@ -531,6 +531,6 @@ export default {
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // 这里都是公开信息，不要把 token 等密钥放进来
 // ============================================================================
 
-export const VERSION = '20261230175200';
+export const VERSION = '20261230231200';
 
 export const CONFIG = {
   repo: {
@@ -14,12 +14,13 @@ export const CONFIG = {
   authorizedUsers: ["flymysql"],
   site: {
     title: "小红鸡",
-    subtitle: "记录想法与代码",
+    subtitle: "AI 基础设施、分布式存储与开发实践",
     author: "Jimmy",
-    logo: "/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg",
-    favicon: "/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg",
+    logo: "/assets/brand-plane.svg",
+    favicon: "/assets/brand-plane.svg",
     avatar: "https://gitpull.cn/assets/uploads/2026/05/touxiang.webp",
-    description: "桃李春风一杯酒，江湖夜雨十年灯。",
+    description: "C++ 工程师，开源项目维护者。记录 AI 基础设施、分布式存储、开发实践与生活随笔。",
+    motto: "桃李春风一杯酒，江湖夜雨十年灯。",
     url: "https://gitpull.cn",
     locale: "zh-CN",
     nav: [
@@ -116,7 +117,7 @@ export const CONFIG = {
     paypal: ""
   },
   decor: {
-    enabled: true,
+    enabled: false,
     pcCornerImage: "assets/uploads/2026/06/pc-corner-mascot.webp"
   }
 };

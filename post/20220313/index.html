@@ -9,8 +9,8 @@
 
 <title>多维数组的索引方案与内存设计 · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -37,7 +37,7 @@
   <meta property="article:published_time" content="2022-03-13T12:08:00+08:00">
   <meta property="article:modified_time" content="2022-03-13T12:08:00+08:00">
   <meta property="article:author" content="兰州小红鸡">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"多维数组的索引方案与内存设计","description":"多维数组的内存结构 类似ndarray之类的多维数组，实际上是一个连续的内存地址+一种索引方案。我们可以将一个多维数组对象分为两部分，一部分是实际存储数组数据的连续内存段，另一部分…","image":"https://gitpull.cn/assets/uploads/2026/05/多维数组的索引方案与内存设计-16000038-01.webp","datePublished":"2022-03-13T12:08:00+08:00","dateModified":"2022-03-13T12:08:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20220313/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"多维数组的索引方案与内存设计","description":"多维数组的内存结构 类似ndarray之类的多维数组，实际上是一个连续的内存地址+一种索引方案。我们可以将一个多维数组对象分为两部分，一部分是实际存储数组数据的连续内存段，另一部分…","image":"https://gitpull.cn/assets/uploads/2026/05/多维数组的索引方案与内存设计-16000038-01.webp","datePublished":"2022-03-13T12:08:00+08:00","dateModified":"2022-03-13T12:08:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20220313/"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"多维数组的索引方案与内存设计","item":"https://gitpull.cn/post/20220313/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -49,7 +49,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -105,11 +105,11 @@
       
       <h1 class="article-title">多维数组的索引方案与内存设计</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">兰州小红鸡</div>
           <div class="meta">
-            <span>2022-03-13</span>
+            <time datetime="2022-03-13T12:08:00+08:00">2022-03-13</time>
             
             <span class="dot"></span>
             <span>1071 字</span>
@@ -146,11 +146,11 @@
 </tbody></table>
 <h2>索引的解析</h2>
 <p>对于N维的数组，我们将将各维度的跨度存放在<code>strides</code>列表中，比如<code>strides[0]</code>表示的是数组第1维的步长。第k维的步长为</p>
-<p><img src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-01.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-01.webp" class="progressive-img"></p>
-<p>其中我们假设单元素步长为1。假设数组的首地址为<code>&amp;data</code>，那么其坐标为(i0,i1,i2,...,in-1)的元素地址为<br><img src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-02.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-02.webp" class="progressive-img"></p>
+<p><img src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-01.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-01.webp" data-native-image="" data-upgraded="1"></p>
+<p>其中我们假设单元素步长为1。假设数组的首地址为<code>&amp;data</code>，那么其坐标为(i0,i1,i2,...,in-1)的元素地址为<br><img src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-02.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-02.webp" data-native-image="" data-upgraded="1"></p>
 <p><strong>实例1</strong><br>一个2x3的二维数组，它的第一维的步长是3，第二维也就是最后一维的步长是1，所以它的<code>strides</code>列表为<code>[3,1]</code></p>
 <p><strong>实例2</strong><br>一个2x3x4的三维数组，它的第一维的步长是3x4=12，第二维步长是4，第三维也就是最后一维的步长是1，所以它的<code>strides</code>列表为<code>[12,4,1]</code></p>
-<p><strong>实例3</strong><br><img src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-03.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-03.webp" class="progressive-img"><br>对于上面这个4x4的数组，其形状shape=(4,4)，跨度列表strides = [4,1]。<br>如果我们以<code>b[2][1]</code>的形式去访问数组元素9，那么索引的解析方案为：</p>
+<p><strong>实例3</strong><br><img src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-03.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E7%9A%84%E7%B4%A2%E5%BC%95%E6%96%B9%E6%A1%88%E4%B8%8E%E5%86%85%E5%AD%98%E8%AE%BE%E8%AE%A1-16000038-03.webp" data-native-image="" data-upgraded="1"><br>对于上面这个4x4的数组，其形状shape=(4,4)，跨度列表strides = [4,1]。<br>如果我们以<code>b[2][1]</code>的形式去访问数组元素9，那么索引的解析方案为：</p>
 <pre><code>&amp;b[2][1] = &amp;b + 2 * strides[0] + 1 * strides[1]; // &amp;b + 9
 </code></pre>
 <p>所以我们假设数组b的数据实际存储在连续的一维内存段<code>data[]</code>中，那么最终<code>b[2][1]</code>访问的应该是<code>data[9]</code></p>
@@ -169,6 +169,6 @@
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

@@ -9,8 +9,8 @@
 
 <title>用python做一个C类编译器——语法翻译器 · 小红鸡</title>
   <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230175200">
-  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230175200">
+  <link rel="stylesheet" href="/assets/dist/common.min.css?v=20261230231200">
+  <link rel="stylesheet" href="/assets/dist/post.min.css?v=20261230231200">
   <script>(function(){var s=localStorage;var t=s.getItem('blog_theme')||'auto';var d=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;var p=s.getItem('blog_preset')||'jianshu';var h=document.documentElement;h.setAttribute('data-preset',p);h.setAttribute('data-mode',d);h.setAttribute('data-theme',d);h.dataset.themeChoice=t;})();</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#ea6f5a">
@@ -37,7 +37,7 @@
   <meta property="article:published_time" content="2017-01-01T00:00:00+08:00">
   <meta property="article:modified_time" content="2022-03-11T23:01:00+08:00">
   <meta property="article:author" content="兰州小红鸡">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"用python做一个C类编译器——语法翻译器","description":"编程语言:Python 3.7 项目地址：python做编译器——语法翻译器 编程平台:manjaro 编程环境:vscode 完成的内容:承接上次的词法分析器，将其输出的字符表转…","image":"https://gitpull.cn/assets/uploads/2026/05/用python做一个C类编译器——语法翻译器-15995704-01.webp","datePublished":"2017-01-01T00:00:00+08:00","dateModified":"2022-03-11T23:01:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20170101/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"用python做一个C类编译器——语法翻译器","description":"编程语言:Python 3.7 项目地址：python做编译器——语法翻译器 编程平台:manjaro 编程环境:vscode 完成的内容:承接上次的词法分析器，将其输出的字符表转…","image":"https://gitpull.cn/assets/uploads/2026/05/用python做一个C类编译器——语法翻译器-15995704-01.webp","datePublished":"2017-01-01T00:00:00+08:00","dateModified":"2022-03-11T23:01:00+08:00","author":{"@type":"Person","name":"兰州小红鸡"},"inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"小红鸡","logo":{"@type":"ImageObject","url":"/assets/brand-plane.svg"}},"mainEntityOfPage":"https://gitpull.cn/post/20170101/"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gitpull.cn/"},{"@type":"ListItem","position":2,"name":"用python做一个C类编译器——语法翻译器","item":"https://gitpull.cn/post/20170101/"}]}</script>
   <meta name="mobile-web-app-capable" content="yes">
 </head>
@@ -49,7 +49,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="nav-logo" href="/">
-          <img class="nav-logo-img" src="/assets/%E7%BA%B8%E9%A3%9E%E6%9C%BA.svg" alt="小红鸡">
+          <img class="nav-logo-img" src="/assets/brand-plane.svg" alt="小红鸡">
           <span>小红鸡</span>
         </a>
         <div class="nav-links"><a class="nav-link" href="/">首页</a><a class="nav-link" href="/archives.html">归档</a><a class="nav-link" href="/series.html">系列</a><a class="nav-link" href="/tools/">工具</a><a class="nav-link" href="/notes.html">留言板</a><a class="nav-link" href="/post/about/">关于</a></div>
@@ -105,11 +105,11 @@
       
       <h1 class="article-title">用python做一个C类编译器——语法翻译器</h1>
       <div class="article-author">
-        <div class="avatar" style="background-image:url(https://gitpull.cn/assets/uploads/2026/05/touxiang.webp)"></div>
+        <div class="avatar" style="background-image:url(/assets/uploads/2026/05/touxiang.webp)"></div>
         <div class="info">
           <div class="name">兰州小红鸡</div>
           <div class="meta">
-            <span>2016-12-31</span>
+            <time datetime="2017-01-01T00:00:00+08:00">2017-01-01</time>
             <span class="dot"></span><span>更新于 2022-03-11</span>
             <span class="dot"></span>
             <span>6399 字</span>
@@ -316,9 +316,9 @@ def view_astree(root, ft=None):
 </code></pre>
 <h2>运行代码</h2>
 <p>运行环境：python3（若使用python2会发生编码错误）</p>
-<p>输出词法分析结果<br>python lexer.py<br><img src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-01.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-01.webp" class="progressive-img"></p>
-<p>输出语法树<br>python parser.py<br><img src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-02.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-02.webp" class="progressive-img"></p>
-<p>输出四元式<br>python generate.py<br><img src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-03.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-03.webp" class="progressive-img"></p>
+<p>输出词法分析结果<br>python lexer.py<br><img src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-01.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-01.webp" data-native-image="" data-upgraded="1"></p>
+<p>输出语法树<br>python parser.py<br><img src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-02.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-02.webp" data-native-image="" data-upgraded="1"></p>
+<p>输出四元式<br>python generate.py<br><img src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-03.webp" alt="image" loading="lazy" decoding="async" data-full-src="/assets/uploads/2026/05/%E7%94%A8python%E5%81%9A%E4%B8%80%E4%B8%AAC%E7%B1%BB%E7%BC%96%E8%AF%91%E5%99%A8%E2%80%94%E2%80%94%E8%AF%AD%E6%B3%95%E7%BF%BB%E8%AF%91%E5%99%A8-15995704-03.webp" data-native-image="" data-upgraded="1"></p>
 <h2>最后</h2>
 <p>使用自上而下的递归方法做抽象语法树相对来说还是比较简单的，然而对于性能来说确实十分糟糕，虽然目前编译的小代码不会有太大延迟，但是代码量一多肯定还是会有很大的时间代价。</p>
 <p>另外四元式的递归生成感觉代码写的还是比较笨重，为了达成目的而写的代码，不优雅，不美观，可读性差，，自己写的时候也把自己绕晕了，递归使用的太多，逻辑上的可读性非常差，需要仔细读才能看懂代码意思，可能过段时间自己也看不懂了。</p>
@@ -337,6 +337,6 @@ def view_astree(root, ft=None):
   <div id="site-footer"></div>
   <div id="site-overlays"></div>
 
-  <script type="module" src="/assets/dist/post.min.js?v=20261230175200"></script>
+  <script type="module" src="/assets/dist/post.min.js?v=20261230231200"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 
 import { fetchIndexPublic } from './api.js';
 import { initSite, escapeHtml, postPathFromPost } from './site.js';
+import {tagStyle} from './tag-palette.js';
 import { setMeta } from './seo.js';
 
 const $ = sel => document.querySelector(sel);
@@ -39,7 +40,7 @@ function renderArchive(groups) {
             <li class="archive-item">
               <span class="date">${md}</span>
               <a class="title" href="${postPathFromPost(p)}">${escapeHtml(p.title || '无标题')}</a>
-              <span class="tags">${(p.tags || []).slice(0, 3).map(t => '#' + escapeHtml(t)).join(' ')}</span>
+              <span class="tags">${(p.tags || []).slice(0, 3).map(t => `<span class="tag tag-colored" style="${tagStyle(t)}">#${escapeHtml(t)}</span>`).join(' ')}</span>
             </li>
           `;
         }).join('')}

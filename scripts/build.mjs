@@ -45,6 +45,7 @@ function getStr(key) {
 const SITE_URL = (getStr('url') || '').replace(/\/$/, '');
 const SITE_TITLE = getStr('title') || 'Blog';
 const SITE_DESC = getStr('description') || '';
+const SITE_MOTTO = getStr('motto') || '';
 const SITE_AUTHOR = getStr('author') || '';
 const SITE_LOCALE = getStr('locale') || 'zh-CN';
 const SITE_AVATAR = getStr('avatar') || '';
@@ -483,7 +484,7 @@ const manifest = {
   scope: './',
   display: 'standalone',
   background_color: '#ffffff',
-  theme_color: '#ea6f5a',
+  theme_color: '#355ef5',
   lang: SITE_LOCALE,
   icons: [
     {
@@ -577,7 +578,7 @@ function wrapText(text, max = 18, lines = 3) {
 function ogSvg(post) {
   const titleLines = wrapText(post.title || SITE_TITLE, 18, 3);
   const tags = (post.tags || []).slice(0, 3).map(t => `#${t}`).join('  ');
-  const subtitle = tags || SITE_DESC || SITE_TITLE;
+  const subtitle = tags || SITE_MOTTO || SITE_DESC || SITE_TITLE;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
@@ -718,7 +719,15 @@ const PAGEVIEWS_CFG = {
     return m ? m[1] : '阅读';
   })(),
 };
-const { index: BUILD_STATS_INDEX } = await loadBuildStats();
+const { index: BUILD_STATS_INDEX } = await loadBuildStats({posts:postEntries});
+// Keep known counts available after filtering, pagination or a failed API request.
+for (const p of indexJson.posts) {
+  if (p.draft) continue;
+  const pv=lookupPostPv(BUILD_STATS_INDEX,p), cm=lookupPostCommentCount(BUILD_STATS_INDEX,p);
+  if (pv != null) p.buildPv=pv;
+  if (cm != null) p.buildCm=cm;
+}
+writeFileSync(INDEX_FILE, JSON.stringify(indexJson, null, 2) + '\n');
 function safePostUrlKeyDir(p) {
   const slug = String(p.slug || '');
   const k = String(p.urlKey || '').trim();
@@ -867,7 +876,7 @@ function injectHomeSeo() {
     '@type': 'Organization',
     name: SITE_TITLE,
     url: homeUrl,
-    logo: SITE_LOGO || SITE_AVATAR || undefined,
+    logo: SITE_LOGO ? new URL(SITE_LOGO, homeUrl).href : SITE_AVATAR || undefined,
   });
   const jsonLd = `<script type="application/ld+json">${JSON.stringify(websiteLd)}</script>\n  <script type="application/ld+json">${JSON.stringify(orgLd)}</script>`;
 
@@ -912,17 +921,19 @@ function injectHomeSeo() {
     pathPrefix: SITE_PATH_PREFIX,
     active: './',
   });
-  html = html.replace(/<div id="site-nav">\s*<\/div>/, `<div id="site-nav">\n    ${navShell}\n  </div>`);
+  html = html.replace(/<div id="site-nav">[\s\S]*?(?=\s*<section class="hero" id="hero")/, `<div id="site-nav">\n    ${navShell}\n  </div>\n`);
 
   html = html.replace(/(<div class="tag-cloud" id="tagCloud">)[\s\S]*?<\/div>/,
     (_, opening) => opening + tagCloudHtml(tagGroups.slice(0, 20), '', true) + '</div>');
-  const latestHomePost = sortPostsForHomeList(visiblePosts)[0];
+  const recent = [...visiblePosts].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
+  html = html.replace(/(<ul class="recent-list" id="recentList">)[\s\S]*?<\/ul>/, (_, opening) => opening + recent.map(p => `<li><a href="${xmlEsc(postHrefFromEntry(p, postPublicAbsUrl))}">${xmlEsc(p.title)}</a></li>`).join('') + '</ul>');
   const heroShell = buildHeroShell({
     description: SITE_DESC || SITE_SUBTITLE,
-    avatar: SITE_AVATAR,
+    motto: SITE_MOTTO,
+    author: SITE_AUTHOR, siteTitle: SITE_TITLE,
+    avatar: SITE_AVATAR.startsWith(SITE_ORIGIN + '/') ? new URL(SITE_AVATAR).pathname : SITE_AVATAR,
     postCount: visiblePosts.length,
     tagCount: tagGroups.length,
-    recentDate: latestHomePost?.date || '',
     pathPrefix: SITE_PATH_PREFIX,
     showSiteStats: SHOW_HOME_STATS,
     siteStatsLabel: SITE_STATS_LABEL,
@@ -936,6 +947,7 @@ function injectHomeSeo() {
   const carouselItems = pickCarouselItems(visiblePosts);
   const carouselShell = buildCarouselShell(carouselItems, {
     postHrefFromEntry: p => postHrefFromEntry(p, postPublicAbsUrl),
+    posts: visiblePosts, pathPrefix: SITE_PATH_PREFIX,
   });
   if (carouselShell) {
     html = html.replace(
@@ -991,7 +1003,8 @@ function injectHomeSeo() {
     );
   }
 
-  writeFileSync('index.html', html);
+  html = html.replace(/<meta name="theme-color" content="[^"]*">/g,'<meta name="theme-color" content="#355ef5">');
+  writeFileSync('index.html', html.replace(/[ \t]+$/gm,''));
   console.log(`index.html 已注入首屏壳层 + SEO + 首页列表（${latestForHome.length} 篇）`);
 }
 injectHomeSeo();

@@ -12,28 +12,7 @@ import {
   buildCommentsPreviewSection,
 } from './stats-build-lib.mjs';
 
-const TAG_PALETTE = [
-  { bg: '#FFE8E3', text: '#C44732', border: '#F7C5BA', darkBg: '#3A211D', darkText: '#FFB2A3', darkBorder: '#6F3B32' },
-  { bg: '#E8F1FF', text: '#1E5AA8', border: '#BFD6FA', darkBg: '#152842', darkText: '#9EC8FF', darkBorder: '#31537A' },
-  { bg: '#E8F8EE', text: '#1E7A43', border: '#BDE8CC', darkBg: '#153321', darkText: '#91E4AE', darkBorder: '#2F6A43' },
-  { bg: '#FFF4D8', text: '#936018', border: '#F2D38A', darkBg: '#382A12', darkText: '#F4C76F', darkBorder: '#735421' },
-  { bg: '#F0E9FF', text: '#6843B5', border: '#D7C6F6', darkBg: '#271E3F', darkText: '#C5B2FF', darkBorder: '#55427F' },
-  { bg: '#E6FAFA', text: '#167A7F', border: '#B8E7E8', darkBg: '#123638', darkText: '#8EE2E5', darkBorder: '#2B6E72' },
-  { bg: '#FCE8F3', text: '#A33B72', border: '#F2B9D8', darkBg: '#381B2C', darkText: '#F7A6CE', darkBorder: '#753858' },
-  { bg: '#EEF0F3', text: '#4B5563', border: '#D5DAE1', darkBg: '#252A33', darkText: '#CBD5E1', darkBorder: '#47515F' },
-];
-
-function tagHash(tag) {
-  let h = 0;
-  const s = String(tag || '');
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-function tagStyle(tag) {
-  const c = TAG_PALETTE[tagHash(tag) % TAG_PALETTE.length];
-  return `--tag-bg:${c.bg};--tag-text:${c.text};--tag-border:${c.border};--tag-dark-bg:${c.darkBg};--tag-dark-text:${c.darkText};--tag-dark-border:${c.darkBorder};`;
-}
+import { tagStyle } from '../assets/js/tag-palette.js';
 
 function fmtDate(iso) {
   if (!iso) return '';
@@ -58,7 +37,10 @@ function rootHref(sitePathPrefix, relPath) {
 function publicImageUrl(url, sitePathPrefix, siteOrigin) {
   const s = String(url || '').trim();
   if (!s) return '';
-  if (/^https?:\/\//i.test(s) || s.startsWith('//')) return s;
+  if (/^https?:\/\//i.test(s) || s.startsWith('//')) {
+    try {const base=new URL(siteOrigin), u=new URL(s,base);if (u.origin===base.origin && /(?:^|\/)assets\//.test(u.pathname)) return u.pathname+u.search+u.hash;} catch {}
+    return s;
+  }
   if (s.startsWith('data:') || s.startsWith('blob:')) return s;
   let rel = s.replace(/^\.\//, '').replace(/^\/+/, '');
   while (rel.startsWith('../')) rel = rel.slice(3);
@@ -143,17 +125,8 @@ async function fixContentAssetUrls(html, sitePathPrefix, siteOrigin) {
     if (!$(el).attr('decoding')) $(el).attr('decoding', 'async');
     const fixedFull = publicImageUrl(src, sitePathPrefix, siteOrigin);
     if (fixedFull) {
-      $(el).attr('data-full-src', fixedFull);
-      const local = normalizeLocalImagePath(src);
-      const thumbLocal = local && existsSync(thumbPathFor(local)) ? thumbPathFor(local) : null;
-      if (thumbLocal) {
-        const thumbUrl = publicImageUrl(thumbLocal, sitePathPrefix, siteOrigin);
-        $(el).attr('data-thumb', thumbUrl);
-        $(el).attr('src', thumbUrl);
-      } else {
-        $(el).attr('src', fixedFull);
-      }
-      $(el).addClass('progressive-img');
+      // Native lazy load preserves a crawlable original and intrinsic dimensions.
+      $(el).attr('src', fixedFull).attr('data-full-src', fixedFull).attr('data-native-image', '').attr('data-upgraded', '1');
     }
   }
   root.find('a[href]').each((_, el) => {
@@ -228,7 +201,8 @@ function buildMetaHead({
     image,
     datePublished: date,
     dateModified: updated || date,
-    author: { '@type': 'Person', name: author },
+    author: { '@type': 'Person', name: author, url: author === site.author && homeUrl ? new URL('post/about/', homeUrl).href : undefined },
+    inLanguage: site.locale || 'zh-CN',
     publisher: {
       '@type': 'Organization',
       name: site.title,
@@ -305,9 +279,9 @@ function buildPagePvHtml(pageviewsCfg, pv = null) {
   if (cfg.enabled === false || cfg.showPostViews === false) return '';
   const label = String(cfg.label || '阅读').trim() || '阅读';
   const hasPv = pv != null && Number(pv) >= 0;
-  const pvText = hasPv ? formatBuildCount(pv) : '…';
+  const pvText = hasPv ? formatBuildCount(pv) : '';
   const buildAttr = hasPv ? ` data-build-pv="${Math.floor(Number(pv))}"` : '';
-  return `<span class="dot"></span><span class="gitblog-pv-inline"><span class="gitblog-pv-prefix">${escapeHtml(label)} </span><span id="gitblog_page_pv"${buildAttr}>${escapeHtml(pvText)}</span><span class="gitblog-pv-suffix"> 次</span></span>`;
+  return `<span class="dot"${hasPv?'':' hidden'}></span><span class="gitblog-pv-inline"${hasPv?'':' hidden'}><span class="gitblog-pv-prefix">${escapeHtml(label)} </span><span id="gitblog_page_pv"${buildAttr}>${escapeHtml(pvText)}</span><span class="gitblog-pv-suffix"> 次</span></span>`;
 }
 
 export async function buildArticleInnerHtml({
@@ -360,7 +334,7 @@ export async function buildArticleInnerHtml({
         <div class="info">
           <div class="name">${escapeHtml(author)}</div>
           <div class="meta">
-            <span>${fmtDate(date)}</span>
+            <time datetime="${escapeHtml(date || '')}">${fmtDate(date)}</time>
             ${updated && updated !== date ? `<span class="dot"></span><span>更新于 ${fmtDate(updated)}</span>` : ''}
             <span class="dot"></span>
             <span>${(content || '').length} 字</span>
