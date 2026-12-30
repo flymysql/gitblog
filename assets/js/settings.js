@@ -150,6 +150,7 @@ function normalizeConfig(config) {
   config.site.social = config.site.social || {};
   config.paths = config.paths || {};
   config.cloudbase = config.cloudbase || {};
+  config.twikoo = config.twikoo || { enabled: false, envId: "", notesTerm: "gitblog-notes-feed" };
   config.theme = config.theme || { default: 'auto' };
   config.theme.preset = config.theme.preset || 'jianshu';
   config.theme.allowReaderPresetSwitch = config.theme.allowReaderPresetSwitch !== false;
@@ -169,6 +170,10 @@ function normalizeConfig(config) {
   config.seo.baiduPush.site = String(config.seo.baiduPush.site || '').trim();
   delete config.seo.baiduPush.token;
   config.pageviews = config.pageviews || { enabled: true, showHomeStats: true, showPostViews: true, showFooterStats: true };
+  config.pageviews.apiUrl = String(config.pageviews.apiUrl || "").trim();
+  config.twikoo.envId = String(config.twikoo.envId || "").trim();
+  config.twikoo.enabled = config.twikoo.enabled === true;
+  config.twikoo.notesTerm = String(config.twikoo.notesTerm || "gitblog-notes-feed");
   delete config.pageviews.provider;
   delete config.pageviews.saobby;
   delete config.pageviews.vercount;
@@ -488,9 +493,10 @@ function settingsContentHtml() {
 
       <section class="settings-card">
         <h3>访问计数（前台展示）</h3>
-        <p class="settings-help">站点总访问与文章阅读均写入 CloudBase 数据库，不依赖第三方脚本。需在下方 CloudBase 评论中配置 embedBaseUrl。</p>
+        <p class="settings-help">站点总访问与文章阅读由 Cloudflare Worker + D1 记录。历史基线截至 2026-08-22。</p>
         <div class="settings-grid">
           <label class="settings-check"><input type="checkbox" name="pageviews.enabled"> 启用访问计数</label>
+          <label class="span-2">Cloudflare 统计 API<input type="url" name="pageviews.apiUrl" placeholder="https://comments.gitpull.cn/stats"></label>
           <label class="settings-check"><input type="checkbox" name="pageviews.showHomeStats"> 首页 Hero 显示站点访问</label>
           <label class="settings-check"><input type="checkbox" name="pageviews.showPostViews"> 文章页显示阅读次数</label>
           <label class="settings-check"><input type="checkbox" name="pageviews.showFooterStats"> Footer 显示站点访问</label>
@@ -555,49 +561,14 @@ function settingsContentHtml() {
       </section>
 
       <section class="settings-card">
-        <h3>评论（CloudBase）</h3>
-        <p class="settings-help">国内读者昵称/邮箱即可评论。免费版无法添加自定义安全域名，默认使用 <strong>iframe 嵌入</strong>（见 <code>cloudbase/README.md</code>）。升级个人版后可改用 HTTP / SDK 直连。</p>
+        <h3>评论（Twikoo / Cloudflare）</h3>
+        <p class="settings-help">昵称选填，访客可留言；使用 Twikoo 管理面板审核、回复。旧版历史评论暂未迁移。</p>
         <div class="settings-grid">
-          <label class="settings-check"><input type="checkbox" name="cloudbase.enabled"> 启用评论区</label>
-          <label class="span-2">环境 ID（envId）
-            <input name="cloudbase.envId" placeholder="slippery-iguana-d1fhb1xmd469ee8c">
-          </label>
-          <label>访问方式
-            <select name="cloudbase.accessMode">
-              <option value="embed">iframe 嵌入（免费版推荐）</option>
-              <option value="http">HTTP 直连（须升级套餐并配置安全域名）</option>
-              <option value="sdk">Web SDK callFunction（须升级套餐并配置安全域名）</option>
-            </select>
-          </label>
-          <label class="span-2">托管域名 embedBaseUrl（embed 模式必填）
-            <input name="cloudbase.embedBaseUrl" placeholder="https://gitbolg-xxx-1256429518.tcloudbaseapp.com">
-            <span class="settings-hint">复制 <code>tcb hosting deploy</code> 输出的完整域名（含 <code>-数字</code> 后缀），不要漏掉。</span>
-          </label>
-          <label class="span-2">嵌入页完整 URL（可选，留空则用 embedBaseUrl + embedPage）
-            <input name="cloudbase.embedUrl" placeholder="https://gitbolg-xxx-1256429518.tcloudbaseapp.com/comments-embed.html">
-          </label>
-          <label class="span-2">HTTP 地址（accessMode=http 时，可选）
-            <input name="cloudbase.httpUrl" placeholder="https://gitbolg-xxx.ap-shanghai.app.tcloudbase.com/gitblog-comments">
-          </label>
-          <label>地域 region
-            <input name="cloudbase.region" placeholder="ap-shanghai">
-          </label>
-          <label>云函数名
-            <input name="cloudbase.functionName" placeholder="gitblog-comments">
-          </label>
-          <label>默认昵称
-            <input name="cloudbase.placeholderNick" placeholder="访客">
-          </label>
-          <label>单条字数上限
-            <input name="cloudbase.maxLength" type="number" min="500" max="12000" placeholder="5000">
-          </label>
-          <label class="settings-check"><input type="checkbox" name="cloudbase.allowImage"> 允许评论插入图片</label>
-          <label class="settings-check"><input type="checkbox" name="cloudbase.moderation"> 前端提示「待审核」（须云函数环境变量 COMMENT_MODERATION=1）</label>
-          <label class="span-2">留言板讨论 path（notesTerm）
-            <input name="cloudbase.notesTerm" placeholder="gitblog-notes-feed">
-            <span class="settings-hint">首页「留言板」与 notes.html 共用此 path。</span>
-          </label>
+          <label class="settings-check"><input type="checkbox" name="twikoo.enabled"> 启用评论区</label>
+          <label class="span-2">Twikoo API 地址 <input type="url" name="twikoo.envId" placeholder="https://comments.gitpull.cn"></label>
+          <label class="span-2">留言板讨论标识 <input name="twikoo.notesTerm" placeholder="gitblog-notes-feed"></label>
         </div>
+        <p class="settings-help">旧版 CloudBase 编辑器代理仍单独保留配置，待后台登录切换验收后移除。</p>
       </section>
 
       <section class="settings-card">

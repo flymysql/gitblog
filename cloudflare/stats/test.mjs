@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import worker from './worker.js';
+import bridge from '../pages/_worker.js';
+// Run with MINIFLARE_MODULE pointing to an installed official Miniflare module.
+const { Miniflare, convertV4MiniflareOptions }=await import(process.env.MINIFLARE_MODULE||'miniflare');
+const options={modules:true,script:'export default {fetch(){return new Response("local D1 tests")}}',compatibilityDate:'2026-12-30',d1Databases:{DB:'gitblog-stats-local'}};
+const m=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
+let passes=0;
+const ok=(label)=>{console.log('PASS',label);passes++;};
+try{
+  const DB=await m.getD1Database('DB');
+  const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'');
+  const [tables,...triggers]=schema.split(/(?=CREATE TRIGGER)/);
+  for(const stmt of tables.split(';').map(s=>s.trim()).filter(Boolean))await DB.prepare(stmt).run();
+  for(const stmt of triggers.map(s=>s.trim()).filter(Boolean))await DB.prepare(stmt).run();
+  const seed=readFileSync(new URL('./baseline.sql',import.meta.url),'utf8');
+  for(const stmt of seed.split(/;\n/).map(s=>s.trim()).filter(Boolean))await DB.prepare(stmt.replace(/;$/,'')).run();
+  const twikooMock={fetch:async(_url,options)=>{
+    const body=JSON.parse(options.body);assert.equal(body.event,'GET_COMMENTS_COUNT');assert.equal(body.includeReply,true);
+    return Response.json({data:body.urls.map((url,i)=>({url,count:i+1}))});
+  }};
+  const env={DB,STATS_HMAC_KEY:'test-hmac-key-not-production',STATS_ADMIN_KEY:'local-admin-not-production',TWIKOO:twikooMock};
+  const proxyEnv={STATS:{fetch:(request)=>worker.fetch(request,env)},TWIKOO:twikooMock};
+  const call=async(action,fields={},opts={})=>{
+    const headers={'Content-Type':'application/json','Origin':opts.origin??'https://gitpull.cn','CF-Connecting-IP':opts.ip??'192.0.2.1','X-Gitblog-Visitor':opts.spoof??'cannot-trust'};
+    if(opts.secret)headers.Authorization='Bearer '+opts.secret;
+    const r=await bridge.fetch(new Request('https://comments.gitpull.cn/stats',{method:'POST',headers,body:JSON.stringify({action,...fields})}),proxyEnv);
+    return {status:r.status,headers:r.headers,...await r.json()};
+  };
+  const initial=await call('site');assert.equal(initial.sitePv,5351);assert.equal(initial.siteUv,223);assert.equal(initial.baselineAt,'2026-08-22T06:17:53.210Z');ok('baseline');
+  const count=await DB.prepare('SELECT COUNT(*) AS n FROM pages').first();assert.equal(count.n,86);
+  const absent=await call('get',{path:'/post/20261229/'});assert.equal(absent.pv,null);assert.equal(absent.historyIncomplete,true);ok('unknown is null, not a false zero');
+  const batch=await call('batch',{paths:['/post/20260618/','/post/20261229']});
+  assert(Number.isInteger(batch.pages['/post/20260618']));assert(!Object.hasOwn(batch.pages,'/post/20261229'));ok('batched baseline with canonical path and missing omitted');
+  assert.equal((await call('hit',{path:'/post/20261229'},{origin:'https://evil.example'})).status,403);
+  assert.equal((await call('hit',{path:'/admin/editor.html'})).status,400);
+  const cors=await bridge.fetch(new Request('https://comments.gitpull.cn/stats',{method:'OPTIONS',headers:{Origin:'https://gitpull.cn'}}),proxyEnv);assert.equal(cors.status,204);assert.equal(cors.headers.get('Access-Control-Allow-Origin'),'https://gitpull.cn');ok('CORS and deny arbitrary paths');
+  const hits=await Promise.all(Array.from({length:6},(_,i)=>call('hit',{path:'/post/20261229/'},{spoof:'fake-ip-'+i})));
+  assert.equal(hits.filter(h=>h.counted).length,1);assert(hits.every(h=>h.pv===1));assert.equal((await call('site')).sitePv,5352);assert.equal((await call('site')).siteUv,224);ok('concurrent dedup atomic, spoofed client identity ignored');
+  const second=await call('hit',{path:'/post/20261229'},{ip:'192.0.2.2'});assert.equal(second.counted,true);assert.equal(second.pv,2);assert.equal(second.siteUv,225);
+  const third=await call('hit',{path:'/notes.html'});assert.equal(third.sitePv,5354);assert.equal(third.siteUv,225);ok('separate path and unique visitor semantics');
+  const marks=await DB.prepare('SELECT actor FROM visitors').all();assert(marks.results.every(r=>/^[a-f0-9]{64}$/.test(r.actor)));assert.equal(marks.results.length,2);ok('no raw IP persisted');
+  assert.equal((await call('admin-top')).status,403);
+  assert.equal((await call('admin-top',{}, {secret:'incorrect'})).status,403);
+  assert.equal((await call('admin-top',{limit:8},{secret:env.STATS_ADMIN_KEY})).top.length,8);
+  const daily=await call('admin-daily',{days:2},{secret:env.STATS_ADMIN_KEY});assert.equal(daily.daily[0].pv,3);assert.equal(daily.daily[0].uv,2);assert.equal(daily.daily[1].pv,null);ok('admin auth / daily counts / pre-cutover data gap');
+  const comments=await call('comment-counts',{paths:['20261229','gitblog-notes-feed','tool-age']});assert.deepEqual(comments.counts,{'20261229':1,'gitblog-notes-feed':2,'tool-age':3});ok('Twikoo comment counts through service binding');
+  assert.equal((await call('import',{sitePv:1})).status,400);ok('no public import or mutation endpoint');
+  for(const stmt of seed.split(/;\n/).map(s=>s.trim()).filter(Boolean))await DB.prepare(stmt.replace(/;$/,'')).run();
+  assert.equal((await call('site')).sitePv,5354);assert.equal((await call('get',{path:'/post/20261229'})).pv,2);ok('seed is idempotent, never overwrites live increments');
+  const actor=await DB.prepare("SELECT actor,day FROM hit_marks WHERE path='/notes.html'").first();
+  await DB.prepare("UPDATE actor_daily SET hits=300 WHERE actor=? AND day=?").bind(actor.actor,actor.day).run();
+  const capped=await call('hit',{path:'/archives.html'});
+  assert.equal(capped.counted,false);assert.equal(capped.sitePv,5354);ok('per-client daily cap');
+  // Reader entry: exercise the actual client against the in-process local bridge, without touching production.
+  const savedFetch=globalThis.fetch;
+  const cache=new Map();
+  globalThis.sessionStorage={getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v)};
+  globalThis.location={pathname:'/post/20261229/'};
+  globalThis.fetch=async(url,opts)=>{
+    assert.equal(url,'https://comments.gitpull.cn/stats');
+    const headers=new Headers(opts.headers);
+    headers.set('Origin','https://gitpull.cn');headers.set('CF-Connecting-IP','192.0.2.3');
+    return bridge.fetch(new Request(url,{...opts,headers}),proxyEnv);
+  };
+  const client=await import('../../assets/js/cloudflare-pv.js');
+  const record={dataset:{},textContent:''};
+  await client.renderPagePvEl(record,{path:'/post/20261229'});
+  assert.equal(record.textContent,'3');
+  const list=await client.fetchListPageViews([{path:'/post/20261229'},{path:'/post/20260929'}]);
+  assert.equal(list['/post/20261229'],3);assert(!Object.hasOwn(list,'/post/20260929'));
+  assert.deepEqual(await client.batchGetCommentCounts(['20261229','gitblog-notes-feed']),{'20261229':1,'gitblog-notes-feed':2});
+  const slot={dataset:{buildPv:'5351'},classList:{contains:()=>true},innerHTML:'',hidden:false};
+  globalThis.document={querySelector:()=>({dataset:{urlKey:'20261229'}})};
+  await client.renderSitePvSlot(slot);
+  assert(slot.innerHTML.includes('5355'));
+  globalThis.fetch=async()=>{throw new Error('network down')};
+  const fallback={dataset:{buildPv:'638'},textContent:''};
+  await client.renderPagePvEl(fallback,{path:'/post/20260814'});
+  assert.equal(fallback.textContent,'638');
+  const unknown={dataset:{},textContent:''};
+  await client.renderPagePvEl(unknown,{path:'/post/20260929'});
+  assert.equal(unknown.textContent,'—');
+  globalThis.fetch=savedFetch;ok('real browser-side client through local bridge; fallbacks and errors');
+  console.log(passes+' tests passed (Miniflare D1 local)');
+}finally{await m.dispose();}

@@ -9,12 +9,12 @@ import { mountAdminShell, escapeHtml, showToast } from './admin-shell.js';
 import { postPathFromAdminPost } from './site.js';
 import { parseFrontmatter, stringifyFrontmatter } from './markdown.js';
 import {
-  isCloudBasePvEnabled,
+  isCloudflarePvEnabled,
   getSiteViewStats,
   getAdminTopPages,
   formatCount,
-} from './cloudbase-pv.js';
-import { getStoredAdminSecret } from './cloudbase-admin-secret.js';
+} from './cloudflare-pv.js';
+import { getStoredAdminSecret } from './stats-admin-secret.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -293,7 +293,7 @@ async function renderDashboardStats(posts) {
   const now = Date.now();
   const recent7 = published.filter(p => p.date && (now - new Date(p.date).getTime()) <= 7 * 86400 * 1000).length;
   const recent30 = published.filter(p => p.date && (now - new Date(p.date).getTime()) <= 30 * 86400 * 1000).length;
-  const useCb = isCloudBasePvEnabled();
+  const useCb = isCloudflarePvEnabled();
 
   host.innerHTML = `
     <div class="dashboard-grid">
@@ -316,7 +316,7 @@ async function renderDashboardStats(posts) {
   if (!pvList) return;
 
   if (!useCb) {
-    pvList.innerHTML = '<div class="dashboard-pv-empty">访问统计未启用。请在站点设置中开启访问计数并配置 CloudBase，或前往 <a href="analytics.html">访问数据</a> 页查看。</div>';
+    pvList.innerHTML = '<div class="dashboard-pv-empty">访问统计未启用。请在站点设置中开启访问计数并配置 Cloudflare 统计接口，或前往 <a href="analytics.html">访问数据</a> 页查看。</div>';
     return;
   }
 

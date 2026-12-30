@@ -10,7 +10,7 @@ import {
   lookupPostPv,
   formatBuildCount,
   buildCommentsPreviewSection,
-} from './cloudbase-stats-lib.mjs';
+} from './stats-build-lib.mjs';
 
 const TAG_PALETTE = [
   { bg: '#FFE8E3', text: '#C44732', border: '#F7C5BA', darkBg: '#3A211D', darkText: '#FFB2A3', darkBorder: '#6F3B32' },
@@ -467,7 +467,7 @@ export async function buildPrerenderedPostHtml({
   );
 
   // 清理历史累积的 CloudBase beacon 标签，避免重复
-  html = html.replace(/\s*<link rel="(?:dns-prefetch|preconnect|prefetch)" href="[^"]*tcloudbaseapp[^"]*"(?: crossorigin)?(?: as="[^"]*")?>\s*/gi, '\n');
+  html = html.replace(/\s*<link rel="(?:dns-prefetch|preconnect|prefetch)" href="[^"]*(?:tcloudbaseapp|comments\.gitpull\.cn)[^"]*"(?: crossorigin)?(?: as="[^"]*")?>\s*/gi, '\n');
   const pvHints = buildPvBeaconHeadTags();
   if (pvHints) {
     html = html.replace(

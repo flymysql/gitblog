@@ -6,7 +6,7 @@ import { CONFIG } from './config.js';
 import { fetchIndexPublic } from './api.js';
 import { initSite, escapeHtml, fmtDate, timeAgo, tagHtml, bindLazyImages, LAZY_PLACEHOLDER, postPathFromPost, postPath, rootPath, thumbUrlFor } from './site.js';
 import { initPageviews, bszSiteStatsHtml, buildSitePvStatHtml, queueArticleListViews, syncArticleListStatsFromCache, mountSitePvSlots } from './pageviews.js';
-import { preloadPvBeacon } from './cloudbase-pv.js';
+import { preloadPvBeacon } from './cloudflare-pv.js';
 import { commentPathForPost } from './comment-term.js';
 import { setMeta, setJsonLd } from './seo.js';
 import { isCommentsReady, mountNotesComments } from './comments-embed.js';
@@ -1047,7 +1047,7 @@ function bindMobileHomeSticky() {
       listState = null;
       ul.classList.add('post-list--giscus');
       if (!isCommentsReady('notes')) {
-        ul.innerHTML = `<li class="empty">请先在后台启用 CloudBase 评论并填写 envId。留言板与 <a href="notes.html">留言板页</a> 共用同一条讨论。</li>`;
+        ul.innerHTML = `<li class="empty">请先在后台启用 Twikoo 评论并配置 API 地址。留言板与 <a href="notes.html">留言板页</a> 共用同一条讨论。</li>`;
       } else {
         ul.innerHTML = `
           <li class="home-giscus-only">

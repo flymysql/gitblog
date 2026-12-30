@@ -3,7 +3,7 @@
 // 这里都是公开信息，不要把 token 等密钥放进来
 // ============================================================================
 
-export const VERSION = '20261230171700';
+export const VERSION = '20261230172700';
 
 export const CONFIG = {
   repo: {
@@ -55,11 +55,11 @@ export const CONFIG = {
       rss: "rss.xml"
     }
   },
-  // Twikoo is opt-in for named article terms; CloudBase remains the default.
+  // Twikoo is the reader-side comments provider. Legacy editor proxy is separate.
   twikoo: {
     enabled: true,
     envId: "https://comments.gitpull.cn",
-    pilotTerms: ["20261229"]
+    notesTerm: "gitblog-notes-feed"
   },
   cloudbase: {
     enabled: true,
@@ -96,11 +96,12 @@ export const CONFIG = {
   },
   pageviews: {
     enabled: true,
+    apiUrl: "https://comments.gitpull.cn/stats",
     showHomeStats: true,
     showPostViews: true,
     showFooterStats: true,
     label: "阅读",
-    siteLabel: "人来过"
+    siteLabel: "次访问"
   },
   auth: {
     /** cloudbase = 短密码经云函数代理 GitHub；pat = 浏览器直连 GitHub PAT */

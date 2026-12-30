@@ -5,19 +5,19 @@
 import { CONFIG } from './config.js';
 import { mountAdminShell, escapeHtml } from './admin-shell.js';
 import {
-  isCloudBasePvEnabled,
+  isCloudflarePvEnabled,
   preloadPvBeacon,
   waitForPvBeacon,
   getSiteViewStats,
   getAdminTopPages,
   getAdminDailyStats,
   formatCount,
-} from './cloudbase-pv.js';
+} from './cloudflare-pv.js';
 import {
   getStoredAdminSecret,
   clearAdminSecret,
   verifyAdminSecret,
-} from './cloudbase-admin-secret.js';
+} from './stats-admin-secret.js';
 
 const $ = sel => document.querySelector(sel);
 const DAILY_DAYS = 14;
@@ -46,10 +46,10 @@ function secretGateHtml() {
   return `
     <section class="admin-empty-card" id="pvSecretGate">
       <h2>输入管理密钥</h2>
-      <p class="settings-hint">查看阅读排行需验证云函数环境变量 <code>COMMENT_ADMIN_SECRET</code>（与评论管理相同）。密钥仅保存在本浏览器。</p>
+      <p class="settings-hint">查看阅读排行需验证云函数环境变量 <code>STATS_ADMIN_KEY</code>（独立统计管理密钥）。密钥仅保存在本浏览器当前会话。</p>
       <form id="pvSecretForm" style="max-width:420px;margin-top:16px">
         <label class="settings-hint" style="display:block;margin-bottom:6px">管理密钥</label>
-        <input type="password" id="pvSecretInput" placeholder="COMMENT_ADMIN_SECRET" required autocomplete="off">
+        <input type="password" id="pvSecretInput" placeholder="STATS_ADMIN_KEY" required autocomplete="off">
         <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
           <button type="submit" class="btn btn-primary" id="pvSecretSubmit">验证并加载</button>
         </div>
@@ -116,7 +116,7 @@ function cloudbaseStatsHtml({ site, top, daily, pages, focusDate, dailyError = '
   return `
     <div class="analytics-shell">
       <p class="settings-help" style="margin:0 0 12px 0">
-        访问统计由 CloudBase 实时拉取（不参与备份）。站点 <b>${escapeHtml(siteLabel)}</b> 与文章 <b>${escapeHtml(pageLabel)}</b> 均走自建通道。
+        访问统计由 Cloudflare 实时拉取（历史基线截至 2026-08-22，其后旧统计未取回；累计 UV 含新旧可能重叠访客）。站点 <b>${escapeHtml(siteLabel)}</b> 与文章 <b>${escapeHtml(pageLabel)}</b> 均走自建通道。
       </p>
       <div class="dashboard-grid" style="margin-bottom:16px">
         <div class="dashboard-card"><div class="dashboard-num">${escapeHtml(formatCount(site.pv))}</div><div class="dashboard-label">站点 PV（累计）</div></div>
@@ -127,7 +127,7 @@ function cloudbaseStatsHtml({ site, top, daily, pages, focusDate, dailyError = '
       <div class="analytics-panel-head" style="margin-bottom:8px">
         <div>
           <h3 style="margin:0">每日概览</h3>
-          <p class="settings-hint" style="margin:4px 0 0">近 ${DAILY_DAYS} 天新增：PV、访问人数（去重访客）、不同 IP 数。点击日期查看各文章当日增量。</p>
+          <p class="settings-hint" style="margin:4px 0 0">近 ${DAILY_DAYS} 天新增：PV、访问人数（按 IP 去重估算）、不同 IP 数；缺口显示 —。点击日期查看各文章当日增量。</p>
         </div>
       </div>
       ${dailyOverviewHtml({ daily, focusDate, dailyError })}
@@ -255,11 +255,11 @@ function bindSecretGate(ctx) {
 }
 
 async function renderCloudBase(ctx) {
-  if (!isCloudBasePvEnabled()) {
+  if (!isCloudflarePvEnabled()) {
     ctx.content.innerHTML = `
       <section class="admin-empty-card">
-        <h2>CloudBase 访问统计未启用</h2>
-        <p>请在站点设置中启用访问计数，并确认 CloudBase 评论已配置 embedBaseUrl。</p>
+        <h2>Cloudflare 访问统计未启用</h2>
+        <p>请在站点设置中启用访问计数，并确认已配置 Cloudflare 统计 API。</p>
         <p style="margin-top:18px"><a class="btn btn-primary" href="settings.html">前往站点设置 →</a></p>
       </section>
     `;
@@ -287,7 +287,7 @@ async function renderCloudBase(ctx) {
 }
 
 (async function init() {
-  if (isCloudBasePvEnabled()) preloadPvBeacon();
+  if (isCloudflarePvEnabled()) preloadPvBeacon();
 
   const ctx = await mountAdminShell({
     active: 'analytics',

@@ -30,11 +30,11 @@ import {
   submissionUrls,
 } from './seo-build.mjs';
 import { buildPvBeaconHeadTags } from './pv-beacon-head.mjs';
-import { loadBuildStats } from './cloudbase-build-stats.mjs';
+import { loadBuildStats } from './stats-build.mjs';
 import {
   lookupPostCommentCount,
   lookupPostPv,
-} from './cloudbase-stats-lib.mjs';
+} from './stats-build-lib.mjs';
 
 // 从 config.js 中提取 site.url / site.title 等（粗暴正则即可，不引入打包器）
 const cfgRaw = readFileSync('assets/js/config.js', 'utf8');
@@ -674,7 +674,7 @@ function writeRootPostHtmlRedirect(entries) {
   );
   html = html.replace(/\n?\s*<script data-post-slug-redirect>[\s\S]*?<\/script>/g, '');
   // 清理历史累积的 CloudBase beacon 标签，避免重复
-  html = html.replace(/\s*<link rel="(?:dns-prefetch|preconnect|prefetch)" href="[^"]*tcloudbaseapp[^"]*"(?: crossorigin)?(?: as="[^"]*")?>\s*/gi, '\n');
+  html = html.replace(/\s*<link rel="(?:dns-prefetch|preconnect|prefetch)" href="[^"]*(?:tcloudbaseapp|comments\.gitpull\.cn)[^"]*"(?: crossorigin)?(?: as="[^"]*")?>\s*/gi, '\n');
   html = html.replace(
     /(<meta name="referrer" content="no-referrer-when-downgrade">)/,
     (m) => {
@@ -872,7 +872,7 @@ function injectHomeSeo() {
   const jsonLd = `<script type="application/ld+json">${JSON.stringify(websiteLd)}</script>\n  <script type="application/ld+json">${JSON.stringify(orgLd)}</script>`;
 
   // 清理历史累积的 CloudBase beacon 标签，避免重复
-  html = html.replace(/\s*<link rel="(?:dns-prefetch|preconnect|prefetch)" href="[^"]*tcloudbaseapp[^"]*"(?: crossorigin)?(?: as="[^"]*")?>\s*/gi, '\n');
+  html = html.replace(/\s*<link rel="(?:dns-prefetch|preconnect|prefetch)" href="[^"]*(?:tcloudbaseapp|comments\.gitpull\.cn)[^"]*"(?: crossorigin)?(?: as="[^"]*")?>\s*/gi, '\n');
 
   html = html.replace(/<meta name="referrer" content="no-referrer-when-downgrade">/, (m) => {
     const pvHints = buildPvBeaconHeadTags();

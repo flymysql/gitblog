@@ -1,0 +1,178 @@
+diff --git a/packages/client/src/components/TkMetaInput.vue b/packages/client/src/components/TkMetaInput.vue
+index 5c4fa5f..535591c 100644
+--- a/packages/client/src/components/TkMetaInput.vue
++++ b/packages/client/src/components/TkMetaInput.vue
+@@ -29,7 +29,7 @@
+ <script setup lang="ts">
+ import { computed, onMounted, onUnmounted, reactive, watch } from "vue";
+ import TkInput from "../components/TkInput.vue";
+-import { call, isQQ, t } from "../utils";
++import { t } from "../utils";
+ import {
+   EVENT_INIT_META,
+   EVENT_SHOW_ADMIN_ENTRY,
+@@ -128,7 +128,7 @@ function checkValid(): boolean {
+ 
+ /** 持久化并通知父级更新（1.x updateMeta 对齐） */
+ function updateMeta(): void {
+-  localStorage.setItem("twikoo", JSON.stringify(metaData));
++  localStorage.setItem("twikoo", JSON.stringify({ ...metaData, mail: "" }));
+   emit("update", { meta: { ...metaData }, valid: checkValid() });
+ }
+ 
+@@ -158,47 +158,11 @@ function initMeta(): void {
+     }
+   }
+   metaData.nick = saved.nick ?? props.nick ?? "";
+-  metaData.mail = saved.mail ?? props.mail ?? "";
++  metaData.mail = props.mail ?? "";
+   metaData.link = saved.link ?? props.link ?? "";
+   updateMeta();
+ }
+ 
+-/** 昵称填 QQ 号时：自动补邮箱并拉取 QQ 昵称（1.x checkQQ 对齐） */
+-function checkQQ(): void {
+-  if (!isQQ(metaData.nick)) return;
+-  const qqNum = metaData.nick.replace(/@qq\.com/gi, "");
+-  metaData.mail = `${qqNum}@qq.com`;
+-  void getQQNick(qqNum);
+-}
+-
+-/** 昵称未被 QQ API 覆盖时清空，提示用户重新填写（1.x clearNickIfFromQQInput 对齐） */
+-function clearNickIfFromQQInput(): void {
+-  if (isQQ(metaData.nick)) {
+-    metaData.nick = "";
+-    updateMeta();
+-  }
+-}
+-
+-/**
+- * 拉取 QQ 昵称（失败/无结果时清空昵称）。
+- * @param qqNum QQ 号
+- */
+-async function getQQNick(qqNum: string): Promise<void> {
+-  try {
+-    const res = await call(null, "GET_QQ_NICK", { qq: qqNum });
+-    const payload = (res.result ?? res) as { nick?: string };
+-    if (payload.nick) {
+-      metaData.nick = payload.nick;
+-      updateMeta();
+-    } else {
+-      clearNickIfFromQQInput();
+-    }
+-  } catch (e) {
+-    console.warn("获取 QQ 昵称失败：", e);
+-    clearNickIfFromQQInput();
+-  }
+-}
+-
+ /** 按 `HIDE_ADMIN_CRYPT` 判定是否显示管理入口（1.x checkAdminCrypt 等价物，走事件总线） */
+ function checkAdminCrypt(): void {
+   const crypt = config.value.HIDE_ADMIN_CRYPT;
+@@ -207,7 +171,7 @@ function checkAdminCrypt(): void {
+ 
+ /** meta 变更后的统一处理（1.x onMetaChange 对齐） */
+ function onMetaChange(): void {
+-  checkQQ();
++  // Blog privacy: do not auto-populate email from QQ nicknames.
+   updateMeta();
+   checkAdminCrypt();
+ }
+diff --git a/packages/client/src/components/TkSubmit.vue b/packages/client/src/components/TkSubmit.vue
+index f48a322..0dfa892 100644
+--- a/packages/client/src/components/TkSubmit.vue
++++ b/packages/client/src/components/TkSubmit.vue
+@@ -666,6 +666,7 @@ async function send(): Promise<void> {
+     const payload: Record<string, unknown> = {
+       nick: nick.value,
+       mail: mail.value,
++      gitblogReplyOptIn: !!mail.value.trim(),
+       link: link.value,
+       ua: await getUserAgent(),
+       url: getUrl(getAppState().options.path),
+diff --git a/packages/client/src/utils/avatar.ts b/packages/client/src/utils/avatar.ts
+index 5d85ef6..964ec51 100644
+--- a/packages/client/src/utils/avatar.ts
++++ b/packages/client/src/utils/avatar.ts
+@@ -10,10 +10,6 @@
+  * 把这段逻辑从组件里抽出来，是为了让「头像地址」这条兼容性敏感规则可被单元测试
+  * 直接覆盖（不依赖组件挂载）。
+  */
+-import md5 from "blueimp-md5";
+-import { sha256 } from "js-sha256";
+-import { isQQ, normalizeMail } from ".";
+-import { DEFAULT_GRAVATAR_CDN } from "../i18n/constants";
+ 
+ /**
+  * 生成 QQ 头像地址（1.x 基线地址不变）。
+@@ -52,16 +48,7 @@ export interface AvatarConfig {
+  * @returns 头像地址；无法推导时返回空串（组件回退到默认图标）
+  */
+ export function resolveAvatarUrl(source: AvatarSource, config: AvatarConfig = {}): string {
+-  if (source.avatar) return source.avatar;
+-  const gravatarCdn = config.GRAVATAR_CDN || DEFAULT_GRAVATAR_CDN;
+-  const defaultGravatar = config.DEFAULT_GRAVATAR || `initials&name=${source.nick ?? ""}`;
+-  if (source.mailMd5) {
+-    return `https://${gravatarCdn}/avatar/${source.mailMd5}?d=${defaultGravatar}`;
+-  }
+-  if (source.mail && isQQ(source.mail)) return getQQAvatar(source.mail);
+-  if (source.mail) {
+-    const hash = gravatarCdn === "cravatar.cn" ? md5 : sha256;
+-    return `https://${gravatarCdn}/avatar/${hash(normalizeMail(source.mail))}?d=${defaultGravatar}`;
+-  }
++  // Blog privacy: email and nickname never go to an external avatar service.
++  void source; void config;
+   return "";
+ }
+diff --git a/packages/server-common/src/handlers/comment-submit.ts b/packages/server-common/src/handlers/comment-submit.ts
+index 2f0371e..304c2b3 100644
+--- a/packages/server-common/src/handlers/comment-submit.ts
++++ b/packages/server-common/src/handlers/comment-submit.ts
+@@ -13,14 +13,9 @@ import type { EventHandler } from "../core/types";
+ import { RES_CODE } from "../utils/constants";
+ import { validate } from "../utils/validate";
+ import { getDomPurify } from "../utils/lib-loader";
+-import { md5, sha256 } from "../utils/crypto";
+ import {
+-  addQQMailSuffix,
+   equalsMail,
+-  getQQAvatar,
+-  isQQ,
+   isValidEmail,
+-  normalizeMail,
+ } from "../services/comment-dto";
+ import { isAdmin } from "../services/user";
+ import {
+@@ -80,7 +75,6 @@ async function parseCommentDoc(ctx: Parameters<EventHandler>[0]): Promise<Commen
+       throw new Error("页面地址协议不合法");
+     }
+   }
+-  const hashMethod = config.GRAVATAR_CDN === "cravatar.cn" ? md5 : sha256;
+   // Markdown 原文同样受正文长度上限约束（与 services/spam.ts 的 LIMIT_LENGTH × 10 同口径），
+   // 避免客户端只放大 markdown 字段绕过正文校验、造成存储膨胀
+   let limitLength = Number(config.LIMIT_LENGTH);
+@@ -94,8 +88,9 @@ async function parseCommentDoc(ctx: Parameters<EventHandler>[0]): Promise<Commen
+   const commentDo: CommentDoc = {
+     uid: accessToken,
+     nick: comment.nick ? toStr(comment.nick) : "匿名",
+-    mail: comment.mail ? toStr(comment.mail) : "",
+-    mailMd5: comment.mail ? hashMethod(normalizeMail(comment.mail)) : "",
++    mail: comment.mail && comment.gitblogReplyOptIn === true ? toStr(comment.mail) : "",
++    gitblogReplyOptIn: comment.gitblogReplyOptIn === true && isValidEmail(comment.mail),
++    mailMd5: "",
+     link: comment.link ? toStr(comment.link) : "",
+     ua: comment.ua as string,
+     ip: request.ip,
+@@ -126,11 +121,7 @@ async function parseCommentDoc(ctx: Parameters<EventHandler>[0]): Promise<Commen
+     created: timestamp,
+     updated: timestamp,
+   };
+-  if (typeof comment.mail === "string" && isQQ(comment.mail)) {
+-    commentDo.mail = addQQMailSuffix(comment.mail);
+-    commentDo.mailMd5 = hashMethod(normalizeMail(commentDo.mail));
+-    commentDo.avatar = (await getQQAvatar(comment.mail)) ?? undefined;
+-  }
++  // Blog privacy: email is for opt-in notifications only; do not request QQ/avatar services.
+   return commentDo;
+ }
+ 

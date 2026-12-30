@@ -1,14 +1,13 @@
 import { CONFIG } from './config.js';
 
-const CLIENT = '/assets/vendor/twikoo/2.0.23/twikoo.min.js';
+const CLIENT = '/assets/vendor/twikoo/2.0.23/twikoo.private.min.js';
 let loader;
 
-export function isTwikooPilot(term, opts = {}) {
+export function isTwikooReady() {
   const config = CONFIG.twikoo;
-  return opts.context === 'post' && config?.enabled === true &&
-    typeof config.envId === 'string' && !!config.envId &&
-    Array.isArray(config.pilotTerms) && config.pilotTerms.includes(term);
+  return config?.enabled === true && typeof config.envId === 'string' && !!config.envId;
 }
+let mountId = 0;
 
 function loadTwikoo() {
   if (window.twikoo?.init) return Promise.resolve(window.twikoo);
@@ -25,12 +24,15 @@ function loadTwikoo() {
 
 export function mountTwikoo(target, term) {
   const child = document.createElement('div');
-  child.id = 'gitblog-twikoo';
+  child.id = 'gitblog-twikoo-' + (++mountId);
   const status = document.createElement('p');
   status.className = 'comments-hint';
   status.setAttribute('role', 'status');
   status.textContent = '正在加载评论…';
-  target.replaceChildren(status, child);
+  const note = document.createElement('p');
+  note.className = 'comments-hint';
+  note.textContent = '这里是新版评论区；此前留言暂未迁移。昵称、邮箱均可不填。填写邮箱即表示同意收到该评论被回复时的邮件提醒；通知仅通过 Resend 发送，不公开邮箱，不用于营销。';
+  target.replaceChildren(note, status, child);
   const fail = () => {
     if (child.isConnected) status.textContent = '评论暂时无法加载，文章阅读不受影响。可稍后刷新重试。';
   };
@@ -63,7 +65,7 @@ export function mountTwikoo(target, term) {
   observer.observe(child, { subtree: true, childList: true, attributes: true });
   loadTwikoo().then(twikoo => {
     if (!child.isConnected) { cleanup(); return; }
-    return twikoo.init({ envId: CONFIG.twikoo.envId, el: '#gitblog-twikoo', path: term, lang: 'zh-CN' });
+    return twikoo.init({ envId: CONFIG.twikoo.envId, el: '#' + child.id, path: term, lang: 'zh-CN' });
   }).then(check).catch(() => { cleanup(); fail(); });
   return true;
 }

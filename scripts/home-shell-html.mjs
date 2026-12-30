@@ -7,7 +7,7 @@ import {
   pvPathForPost,
   buildListStatsHtml,
   formatBuildCount,
-} from './cloudbase-stats-lib.mjs';
+} from './stats-build-lib.mjs';
 
 const LAZY_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%2F%3E';
 

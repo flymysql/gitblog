@@ -7,7 +7,7 @@ on:
       - 'posts/**'
       - 'post/**'
       - 'data/posts.json'
-      - 'data/cloudbase-backup/**'
+      - 'data/stats-baseline.json'
       - 'assets/js/config.js'
       - 'assets/js/post.js'
       - 'assets/js/archives.js'
@@ -16,7 +16,9 @@ on:
       - 'assets/js/series.js'
       - 'assets/js/article-groups.js'
       - 'assets/js/pageviews.js'
-      - 'assets/js/cloudbase-pv.js'
+      - 'assets/js/cloudflare-pv.js'
+      - 'assets/js/twikoo-comments.js'
+      - 'assets/js/comments-embed.js'
       - 'post.html'
       - 'index.html'
       - 'archives.html'
@@ -31,7 +33,7 @@ on:
       - 'scripts/static-discovery-html.mjs'
       - 'scripts/verify-static-discovery.mjs'
       - 'scripts/verify-archive-client.mjs'
-      - 'scripts/cloudbase-*.mjs'
+      - 'scripts/stats-build*.mjs'
       - 'package.json'
       - 'package-lock.json'
       - 'sw.js'
@@ -45,9 +47,7 @@ on:
       - 'tcb-feedback.html'
       - 'scripts/generate-tool-pages.mjs'
       - 'scripts/tool-page-shell.mjs'
-      - 'scripts/backup-cloudbase-data.mjs'
       - '.github/workflows/build.yml'
-      - '.github/workflows/backup-cloudbase.yml'
   workflow_dispatch:
 
 permissions:
@@ -72,26 +72,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Pull CloudBase backup (for build-time embed)
-        env:
-          COMMENT_ADMIN_SECRET: ${{ secrets.COMMENT_ADMIN_SECRET }}
-          COMMENT_ADMIN_SECRET_VAR: ${{ vars.COMMENT_ADMIN_SECRET }}
-          CLOUDBASE_HTTP_URL: ${{ secrets.CLOUDBASE_HTTP_URL }}
-          TENCENTCLOUD_SECRETID: ${{ secrets.TENCENTCLOUD_SECRETID }}
-          TENCENTCLOUD_SECRETKEY: ${{ secrets.TENCENTCLOUD_SECRETKEY }}
-          CLOUDBASE_BUILD_FETCH: '1'
-        run: node scripts/backup-cloudbase-data.mjs
-        continue-on-error: true
-
       - name: Generate sitemap / rss / prerender posts
         env:
           BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
-          COMMENT_ADMIN_SECRET: ${{ secrets.COMMENT_ADMIN_SECRET }}
-          COMMENT_ADMIN_SECRET_VAR: ${{ vars.COMMENT_ADMIN_SECRET }}
-          CLOUDBASE_HTTP_URL: ${{ secrets.CLOUDBASE_HTTP_URL }}
-          TENCENTCLOUD_SECRETID: ${{ secrets.TENCENTCLOUD_SECRETID }}
-          TENCENTCLOUD_SECRETKEY: ${{ secrets.TENCENTCLOUD_SECRETKEY }}
-          CLOUDBASE_BUILD_FETCH: '1'
         run: npm run build
 
       - name: Verify static article discovery
@@ -104,10 +87,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json data/cloudbase-backup assets/og post post.html tools sw.js assets/dist index.html archives.html tags.html series.html
+          git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json assets/og post post.html tools sw.js assets/dist index.html archives.html tags.html series.html
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "build: regenerate pages with CloudBase stats [skip ci]"
+            git commit -m "build: regenerate pages with historical aggregate stats [skip ci]"
             git push
           fi

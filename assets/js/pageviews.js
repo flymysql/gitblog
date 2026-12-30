@@ -1,10 +1,10 @@
 // ============================================================================
-// 访问计数 — CloudBase 自建统计（站点总访问 + 文章阅读量）
+// 访问计数 — Cloudflare 自建统计（站点总访问 + 文章阅读量）
 // ============================================================================
 
 import { CONFIG } from './config.js';
 import {
-  isCloudBasePvEnabled,
+  isCloudflarePvEnabled,
   renderSitePvSlot,
   renderPagePvEl,
   fetchListPageViews,
@@ -13,7 +13,7 @@ import {
   getCachedArticlePv,
   preloadPvBeacon,
   waitForPvBeacon,
-} from './cloudbase-pv.js';
+} from './cloudflare-pv.js';
 import { isCommentsReady } from './comments-embed.js';
 import { holdLazyImages, releaseLazyImages } from './load-priority.js';
 
@@ -22,7 +22,7 @@ const STATE = {
   listStatsTask: null,
 };
 
-const LIST_STATS_CACHE_KEY = 'gitblog_list_stats_v1';
+const LIST_STATS_CACHE_KEY = 'gitblog_cf_list_stats_v1';
 const LIST_STATS_CACHE_MS = 5 * 60 * 1000;
 const PV_IMAGE_RELEASE_TIMEOUT_MS = 8000;
 
@@ -33,7 +33,7 @@ let _pvReleaseTimer = null;
 function shouldPrioritizeStatsOverImages() {
   const cfg = pvCfg();
   if (cfg.enabled === false) return false;
-  if (useCloudBase()) return true;
+  if (useCloudflare()) return true;
   return isCommentsReady();
 }
 
@@ -79,8 +79,8 @@ function pvCfg() {
   return CONFIG.pageviews || {};
 }
 
-function useCloudBase() {
-  return isCloudBasePvEnabled();
+function useCloudflare() {
+  return isCloudflarePvEnabled();
 }
 
 function hideAllSitePvSlots(root = document) {
@@ -98,7 +98,7 @@ function pagePvLabel() {
   return String(pvCfg().label || '阅读').trim() || '阅读';
 }
 
-function injectCloudBaseSiteSlots(root = document) {
+function injectCloudflareSiteSlots(root = document) {
   root.querySelectorAll('[data-saobby-slot="site"]').forEach(el => {
     if (el.dataset.pvSiteDone === '1') {
       const buildPv = readBuildStat(el, 'buildPv');
@@ -112,13 +112,13 @@ function injectCloudBaseSiteSlots(root = document) {
 /** 仅挂载指定区域内的站点统计（Hero 重绘后补挂） */
 export function mountSitePvSlots(root = document) {
   const cfg = pvCfg();
-  if (cfg.enabled === false || !useCloudBase()) return;
-  injectCloudBaseSiteSlots(root);
+  if (cfg.enabled === false || !useCloudflare()) return;
+  injectCloudflareSiteSlots(root);
 }
 
 function ensureArticlePagePvPlaceholder(root = document) {
   const cfg = pvCfg();
-  if (cfg.enabled === false || cfg.showPostViews === false || !useCloudBase()) return;
+  if (cfg.enabled === false || cfg.showPostViews === false || !useCloudflare()) return;
   if (root.getElementById('gitblog_page_pv')) return;
   const meta = root.querySelector('#article .article-author .meta');
   if (!meta) return;
@@ -138,7 +138,7 @@ export async function trackAndRenderArticleView(meta = {}) {
 /** 文章页尽早拉阅读数（不阻塞图片与其它增强逻辑） */
 export function startArticlePageView(meta = {}) {
   ensureArticlePagePvPlaceholder(document);
-  if (!useCloudBase()) return Promise.resolve();
+  if (!useCloudflare()) return Promise.resolve();
   if (!STATE.articlePvTask) {
     STATE.articlePvTask = (async () => {
       const el = findPagePvEl(document);
@@ -159,7 +159,7 @@ export function startArticlePageView(meta = {}) {
 /** 构建期站点 PV：首屏可见，带 data-build-pv 供懒加载刷新 */
 export function buildSitePvStatHtml(pv, { compact = false } = {}) {
   const cfg = pvCfg();
-  if (cfg.enabled === false || !useCloudBase()) return '';
+  if (cfg.enabled === false || !useCloudflare()) return '';
   const prefix = siteSlotPrefix();
   const hasPv = pv != null && Number(pv) >= 0;
   const pvNum = hasPv ? Math.floor(Number(pv)) : null;
@@ -179,7 +179,7 @@ export function bszSiteStatsHtml({ compact = false } = {}) {
 
 export function bszPagePvHtml() {
   const cfg = pvCfg();
-  if (cfg.enabled === false || cfg.showPostViews === false || !useCloudBase()) return '';
+  if (cfg.enabled === false || cfg.showPostViews === false || !useCloudflare()) return '';
   const label = pagePvLabel();
   return `<span class="gitblog-pv-inline"><span class="gitblog-pv-prefix">${escapeHtml(label)} </span><span id="gitblog_page_pv">…</span><span class="gitblog-pv-suffix"> 次</span></span>`;
 }
@@ -223,19 +223,16 @@ function cachedListPv(pvPath, el = null) {
   const path = String(pvPath || '').trim();
   if (!path) return null;
   const fromBuild = el ? readBuildStat(el, 'buildPv') : null;
-  if (fromBuild != null) return fromBuild;
   const fromArticle = getCachedArticlePv(path);
   if (fromArticle != null) return fromArticle;
   const fromList = readListStatsCache()?.pv?.[path];
-  if (fromList != null && fromList > 0) return fromList;
-  return null;
+  if (fromList != null) return fromList;
+  return fromBuild;
 }
 
 function cachedListComments(commentPath, el = null) {
   const key = String(commentPath || '').trim();
   if (!key) return null;
-  const fromBuild = el ? readBuildStat(el, 'buildCm') : null;
-  if (fromBuild != null) return fromBuild;
   const v = readListStatsCache()?.comments?.[key];
   return v != null ? v : null;
 }
@@ -259,7 +256,7 @@ function listStatsHtml(pv, comments, { showPv, showCm }) {
   }
   if (showCm) {
     const cmText = comments == null ? '…' : escapeHtml(formatCount(comments));
-    parts.push(`<span class="post-stat-cm" title="评论">💬 ${cmText}</span>`);
+    parts.push(`<span class="post-stat-cm" title="新评论（旧评论尚未迁移）">💬 ${cmText}</span>`);
   }
   return parts.join(' ');
 }
@@ -282,7 +279,7 @@ export function syncArticleListStatsFromCache(root = document) {
   const list = root.querySelector ? root.querySelector('#postList') : null;
   if (!list || list.classList.contains('post-list--giscus')) return;
 
-  const showPv = useCloudBase() && pvCfg().showPostViews !== false;
+  const showPv = useCloudflare() && pvCfg().showPostViews !== false;
   const showCm = isCommentsReady() || !!list.querySelector('.post-list-stats[data-build-cm]');
   if (!showPv && !showCm) return;
 
@@ -312,7 +309,7 @@ export async function renderArticleListViews(root = document) {
   const list = root.querySelector ? root.querySelector('#postList') : null;
   if (!list || list.classList.contains('post-list--giscus')) return;
 
-  const showPv = useCloudBase() && pvCfg().showPostViews !== false;
+  const showPv = useCloudflare() && pvCfg().showPostViews !== false;
   syncArticleListStatsFromCache(root);
 
   const slots = [...list.querySelectorAll('.post-list-stats:not([data-list-stats-done="1"])')];
@@ -341,7 +338,7 @@ export async function renderArticleListViews(root = document) {
       const cm = showCm && row.commentPath ? cachedListComments(row.commentPath, row.el) : null;
       applyListStatsToSlot(row.el, pv, cm, { showPv, showCm }, { finalize: false });
 
-      if (showPv && row.pvPath && pv == null) {
+      if (showPv && row.pvPath && getCachedArticlePv(row.pvPath) == null && readListStatsCache()?.pv?.[row.pvPath] == null) {
         needPv.push({ path: row.pvPath, slug: row.slug || undefined });
       }
       if (showCm && row.commentPath && cm == null) {
@@ -409,9 +406,9 @@ export function initPageviews() {
 
   preloadPvBeacon();
 
-  if (!useCloudBase()) return;
+  if (!useCloudflare()) return;
 
-  injectCloudBaseSiteSlots(document);
+  injectCloudflareSiteSlots(document);
   ensureArticlePagePvPlaceholder(document);
 }
 

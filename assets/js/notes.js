@@ -1,5 +1,5 @@
 // ============================================================================
-// 留言板页：嵌入评论（CloudBase 或 giscus，与首页「留言板」Tab 共用 notesTerm）
+// 留言板页：嵌入评论（Twikoo，与首页「留言板」Tab 共用 notesTerm）
 // ============================================================================
 
 import { initSite } from './site.js';
@@ -21,7 +21,7 @@ const $ = sel => document.querySelector(sel);
   if (!isCommentsReady('notes')) {
     host.innerHTML = `
       <div class="comments-hint">
-        请先在 <a href="admin/settings.html">后台 · 站点设置</a> 中启用 CloudBase 评论并填写 envId。
+        请先在 <a href="admin/settings.html">后台 · 站点设置</a> 中启用 Twikoo 评论并配置 API 地址。
       </div>
     `;
     return;

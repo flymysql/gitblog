@@ -7,7 +7,7 @@ import { isPostPublicPathKey } from './site.js';
 
 /** 首页「留言板」与 notes.html 共用的讨论 path */
 export function notesFeedTerm() {
-  const c = CONFIG.cloudbase || {};
+  const c = CONFIG.twikoo || {};
   const t = String(c.notesTerm || '').trim();
   return t || 'gitblog-notes-feed';
 }

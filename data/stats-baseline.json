@@ -1,0 +1,611 @@
+{
+  "baselineAt": "2026-08-22T06:17:53.210Z",
+  "site": {
+    "pv": 5351,
+    "uv": 223
+  },
+  "pages": [
+    {
+      "path": "/",
+      "pv": 277,
+      "slug": "",
+      "title": "",
+      "lastAt": 1787379438910
+    },
+    {
+      "path": "/archives.html",
+      "pv": 10,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786948490770
+    },
+    {
+      "path": "/notes.html",
+      "pv": 11,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786948503398
+    },
+    {
+      "path": "/post/20170101",
+      "pv": 516,
+      "slug": "用python做一个C类编译器——语法翻译器-15995704",
+      "title": "用python做一个C类编译器——语法翻译器",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20170606",
+      "pv": 516,
+      "slug": "那些在苦难中艰难生活的人-0aaaaa22",
+      "title": "那些在苦难中艰难生活的人。",
+      "lastAt": 1782753211868
+    },
+    {
+      "path": "/post/20170607",
+      "pv": 515,
+      "slug": "人生在世如春梦-d95c37aa",
+      "title": "人生在世如春梦",
+      "lastAt": 1782753249166
+    },
+    {
+      "path": "/post/20170608",
+      "pv": 515,
+      "slug": "未来的年月希望可以让我来温暖你们-76ea918a",
+      "title": "未来的年月希望可以让我来温暖你们。",
+      "lastAt": 1786243894237
+    },
+    {
+      "path": "/post/20170609",
+      "pv": 512,
+      "slug": "所有的日子都是在等待一份久别的重逢-5ad87aa",
+      "title": "所有的日子，都是在等待一份久别的重逢。",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20170610",
+      "pv": 511,
+      "slug": "大学生你凭什么创业-560c5cce",
+      "title": "大学生，你凭什么创业？",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20170611",
+      "pv": 510,
+      "slug": "十月不远青海湖不远-427178b3",
+      "title": "十月不远，青海湖不远",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20170612",
+      "pv": 511,
+      "slug": "谙风-小城青旅-c54dc801",
+      "title": "谙风 | 小城青旅",
+      "lastAt": 1783307279991
+    },
+    {
+      "path": "/post/20170613",
+      "pv": 511,
+      "slug": "写给发小一个童年的长度-66e78132",
+      "title": "写给发小：一个童年的长度",
+      "lastAt": 1786695454499
+    },
+    {
+      "path": "/post/20170614",
+      "pv": 508,
+      "slug": "然而青春啊-却在最酣畅淋漓时戛然而止-f9280584",
+      "title": "然而青春啊 却在最酣畅淋漓时戛然而止",
+      "lastAt": 1782753260543
+    },
+    {
+      "path": "/post/20170617",
+      "pv": 508,
+      "slug": "爱而不得人那么多为什么非你不可-be4966e8",
+      "title": "爱而不得人那么多，为什么非你不可",
+      "lastAt": 1786537021141
+    },
+    {
+      "path": "/post/20170618",
+      "pv": 505,
+      "slug": "喜欢一个人就是想和她说好多好多话-f560a010",
+      "title": "喜欢一个人，就是想和她说好多好多话。",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20170622",
+      "pv": 504,
+      "slug": "青梅不在竹马老去从此我爱上的每一个人都很像你-2ed35e3b",
+      "title": "青梅不在，竹马老去，从此我爱上的每一个人都很像你",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20170705",
+      "pv": 503,
+      "slug": "兰州时间还长故事还很多-bb0e3aeb",
+      "title": "兰州，时间还长，故事还很多",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20180101",
+      "pv": 502,
+      "slug": "Flybook-用node.js从零开始搭一个简约而不简单的博客站点-15995676",
+      "title": "Flybook-用node.js从零开始搭一个简约而不简单的博客站点",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20180421",
+      "pv": 501,
+      "slug": "在阿里云服务器一键搭建web服务器wordprss安装-d438625",
+      "title": "在阿里云服务器一键搭建web服务器+wordprss安装",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20180423",
+      "pv": 500,
+      "slug": "pat乙级试题C算法题训练-dedc9755",
+      "title": "pat乙级试题，C++算法题训练",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20180423-2",
+      "pv": 500,
+      "slug": "wordpress建站可能遇到一些小问题-646aecb5",
+      "title": "wordpress建站可能遇到一些小问题",
+      "lastAt": 1786498619478
+    },
+    {
+      "path": "/post/20180426",
+      "pv": 499,
+      "slug": "2018刑侦推理题c暴力破解-83736cf7",
+      "title": "2018刑侦推理题c++暴力破解",
+      "lastAt": 1786800509987
+    },
+    {
+      "path": "/post/20180427",
+      "pv": 499,
+      "slug": "微信背单词小程序小鸡单词-66cf95f7",
+      "title": "微信背单词小程序/小鸡单词",
+      "lastAt": 1786522238099
+    },
+    {
+      "path": "/post/20180501",
+      "pv": 496,
+      "slug": "微信小程序小鸡单词单词测试功能-c24a6dbf",
+      "title": "微信小程序/小鸡单词/单词测试功能",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20180501-2",
+      "pv": 495,
+      "slug": "微信小程序小鸡单词单词书选择-7da2453f",
+      "title": "微信小程序/小鸡单词/单词书选择",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20180501-3",
+      "pv": 497,
+      "slug": "微信小程序加载游戏排名好友全球-6d6da729",
+      "title": "微信小程序加载游戏排名/好友/全球",
+      "lastAt": 1786235891296
+    },
+    {
+      "path": "/post/20180514",
+      "pv": 495,
+      "slug": "挣钱要比想象的难-79ade34d",
+      "title": "挣钱要比想象的难",
+      "lastAt": 1786592621943
+    },
+    {
+      "path": "/post/20180621",
+      "pv": 492,
+      "slug": "windows上的vim配置打造超级舒心又有逼格的编辑器-1a3fd97",
+      "title": "windows上的vim配置，打造超级舒心又有逼格的编辑器",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181006",
+      "pv": 492,
+      "slug": "MarkDown的用法学习笔记-93e22221",
+      "title": "MarkDown的用法学习笔记",
+      "lastAt": 1786501777416
+    },
+    {
+      "path": "/post/20181007",
+      "pv": 491,
+      "slug": "假期最后一天-1bde1150",
+      "title": "假期最后一天",
+      "lastAt": 1786790184570
+    },
+    {
+      "path": "/post/20181008",
+      "pv": 489,
+      "slug": "sql语言学习笔记-1406270f",
+      "title": "sql语言学习笔记",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181010",
+      "pv": 488,
+      "slug": "hexo博客搭建以及next美化教程-e8d13fc",
+      "title": "hexo博客搭建以及next美化教程",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181013",
+      "pv": 487,
+      "slug": "解决来必力评论系统加载慢的问题-3453c710",
+      "title": "解决来必力评论系统加载慢的问题",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181025",
+      "pv": 486,
+      "slug": "服务端搭建ssr教程-651cfd47",
+      "title": "服务端搭建ssr教程",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181029",
+      "pv": 486,
+      "slug": "手动修改博客css样式打造属于自己的博客样式-e17f6e4c",
+      "title": "手动修改博客css样式，打造属于自己的博客样式",
+      "lastAt": 1786944454541
+    },
+    {
+      "path": "/post/20181030",
+      "pv": 485,
+      "slug": "sql学习笔记2-5f5ec841",
+      "title": "sql学习笔记2",
+      "lastAt": 1786522162656
+    },
+    {
+      "path": "/post/20181101",
+      "pv": 484,
+      "slug": "用回valine评论系统valine评论框样式美化-2d5da13e",
+      "title": "用回valine评论系统,valine评论框样式美化",
+      "lastAt": 1786239800399
+    },
+    {
+      "path": "/post/20181107",
+      "pv": 482,
+      "slug": "hexo建站笔记之彩色标签云-d6caa003",
+      "title": "hexo建站笔记之彩色标签云",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181111",
+      "pv": 483,
+      "slug": "将公众号文章爬到hexo博客-fb598031",
+      "title": "将公众号文章爬到hexo博客",
+      "lastAt": 1786232066421
+    },
+    {
+      "path": "/post/20181114",
+      "pv": 480,
+      "slug": "hexo建站笔记之首页文章轮播图-6bf81741",
+      "title": "hexo建站笔记之首页文章轮播图",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20181122",
+      "pv": 480,
+      "slug": "使用腾讯云cdn加速博客-1609338289",
+      "title": "使用腾讯云cdn加速博客",
+      "lastAt": 1784747632436
+    },
+    {
+      "path": "/post/20181123",
+      "pv": 479,
+      "slug": "Dijkstra单源最短路径算法-15e41f53",
+      "title": "Dijkstra单源最短路径算法",
+      "lastAt": 1784343692698
+    },
+    {
+      "path": "/post/20181202",
+      "pv": 479,
+      "slug": "使用vue.js制作carousel跑马灯组件-456bc465",
+      "title": "使用vue.js制作carousel跑马灯组件",
+      "lastAt": 1784620176401
+    },
+    {
+      "path": "/post/20181203",
+      "pv": 477,
+      "slug": "小程序开发之接入Bmob后端云作为后端数据库-93621394",
+      "title": "小程序开发之接入Bmob后端云作为后端数据库",
+      "lastAt": 1784844506097
+    },
+    {
+      "path": "/post/20181206",
+      "pv": 476,
+      "slug": "12月6日杂谈-5027c817",
+      "title": "12月6日杂谈",
+      "lastAt": 1785983683978
+    },
+    {
+      "path": "/post/20181214",
+      "pv": 475,
+      "slug": "Windows下的终端折腾——弃坑msys2开始用wsl-d6b124c4",
+      "title": "Windows下的终端折腾——弃坑msys2，开始用wsl",
+      "lastAt": 1785221287322
+    },
+    {
+      "path": "/post/20181216",
+      "pv": 473,
+      "slug": "模仿知乎的链接卡片-a714f04b",
+      "title": "模仿知乎的链接卡片",
+      "lastAt": 1782386771939
+    },
+    {
+      "path": "/post/20190101",
+      "pv": 473,
+      "slug": "PCC一个用python写的ｃ语言编译器-15991910",
+      "title": "【PCC】一个用python写的ｃ语言编译器",
+      "lastAt": 1783050863842
+    },
+    {
+      "path": "/post/20190101-2",
+      "pv": 473,
+      "slug": "桃李春风一杯酒江湖夜雨十年灯-15995716",
+      "title": "桃李春风一杯酒，江湖夜雨十年灯",
+      "lastAt": 1782541205629
+    },
+    {
+      "path": "/post/20190605",
+      "pv": 476,
+      "slug": "生如夏花般绚烂死如秋叶般静美-bcd926d2",
+      "title": "生如夏花般绚烂 死如秋叶般静美",
+      "lastAt": 1787045501665
+    },
+    {
+      "path": "/post/20190605-2",
+      "pv": 481,
+      "slug": "记忆的种子·一-c315b081",
+      "title": "记忆的种子·一",
+      "lastAt": 1783305417834
+    },
+    {
+      "path": "/post/20190605-3",
+      "pv": 498,
+      "slug": "记忆的种子·二-29fe4821",
+      "title": "记忆的种子·二",
+      "lastAt": 1783324895600
+    },
+    {
+      "path": "/post/20190605-4",
+      "pv": 474,
+      "slug": "谙风-小城中学-7712d2d6",
+      "title": "谙风 | 小城中学",
+      "lastAt": 1783307281938
+    },
+    {
+      "path": "/post/20200101",
+      "pv": 471,
+      "slug": "随笔杂谈-15995658",
+      "title": "随笔杂谈",
+      "lastAt": 1785418604117
+    },
+    {
+      "path": "/post/20220309",
+      "pv": 467,
+      "slug": "推荐召回-向量召回之U2I学习总结-15986952",
+      "title": "推荐召回-向量召回之U2I学习总结",
+      "lastAt": 1784342388124
+    },
+    {
+      "path": "/post/20220310",
+      "pv": 469,
+      "slug": "nebula代码走读——从Validator到Executor-15988828",
+      "title": "nebula代码走读——从Validator到Executor",
+      "lastAt": 1787319775194
+    },
+    {
+      "path": "/post/20220311",
+      "pv": 466,
+      "slug": "置顶-nebula-graph-图计算数据库-15993772",
+      "title": "nebula graph 图计算数据库",
+      "lastAt": 1784912927948
+    },
+    {
+      "path": "/post/20220312",
+      "pv": 464,
+      "slug": "推荐系统——推荐引擎的架构-15996742",
+      "title": "推荐系统——推荐引擎的架构",
+      "lastAt": 1785071479270
+    },
+    {
+      "path": "/post/20220313",
+      "pv": 462,
+      "slug": "多维数组的索引方案与内存设计-16000038",
+      "title": "多维数组的索引方案与内存设计",
+      "lastAt": 1783223157202
+    },
+    {
+      "path": "/post/20260311",
+      "pv": 461,
+      "slug": "3fs-usrbio-zero-copy",
+      "title": "3FS 的零拷贝之路：USRBIO 是怎么把存储吞吐推到 6.6 TiB/s 的",
+      "lastAt": 1783223054969
+    },
+    {
+      "path": "/post/20260415",
+      "pv": 467,
+      "slug": "smallpond-source-walkthrough",
+      "title": "Smallpond 源码走读：DuckDB × 3FS × Ray 是如何拼成一台分布式数据处理机的",
+      "lastAt": 1787195107434
+    },
+    {
+      "path": "/post/20260514",
+      "pv": 467,
+      "slug": "cpti-love-personality-test-intro",
+      "title": "CPTI：手机上就能玩的恋爱人格小测验",
+      "lastAt": 1786947760887
+    },
+    {
+      "path": "/post/20260529",
+      "pv": 462,
+      "slug": "大模型推理的-pd-分离原理动机与-mooncake-的实现",
+      "title": "大模型推理的 PD 分离：原理、动机与 Mooncake 的实现",
+      "lastAt": 1786770519067
+    },
+    {
+      "path": "/post/20260601",
+      "pv": 467,
+      "slug": "peercache-decentralized-rdma-kv-cache",
+      "title": "PeerCache：一个去中心化的 RDMA 零拷贝 KV 缓存后端",
+      "lastAt": 1786973569698
+    },
+    {
+      "path": "/post/20260615",
+      "pv": 473,
+      "slug": "用-ai-做好软件项目上下文工程实践指南",
+      "title": "用 AI 做好软件项目：上下文工程实践指南",
+      "lastAt": 1786647648883
+    },
+    {
+      "path": "/post/20260616",
+      "pv": 500,
+      "slug": "海门回声-一个寂静的生日夜晚",
+      "title": "海门回声 | 静谧的生日夜晚",
+      "lastAt": 1787319788259
+    },
+    {
+      "path": "/post/20260617",
+      "pv": 584,
+      "slug": "qq-farm-assistant-经典农场辅助",
+      "title": "QQ 经典农场辅助：挂机收菜、种菜、偷菜的一键工具",
+      "lastAt": 1787370056430
+    },
+    {
+      "path": "/post/20260618",
+      "pv": 638,
+      "slug": "海门回声-黑鬼",
+      "title": "海门回声 | 黑鬼",
+      "lastAt": 1786687222881
+    },
+    {
+      "path": "/post/20260814",
+      "pv": 24,
+      "slug": "dsh-remote-multi-machine-remote-workspace",
+      "title": "dsh-remote——给 DeepSeek Harness 的多机远程工作区",
+      "lastAt": 1787235525406
+    },
+    {
+      "path": "/post/about",
+      "pv": 477,
+      "slug": "about",
+      "title": "关于小红鸡",
+      "lastAt": 1787003071856
+    },
+    {
+      "path": "/post/welcome",
+      "pv": 459,
+      "slug": "welcome",
+      "title": "GitBlog：一个带伪后台的博客站点",
+      "lastAt": 1786337957194
+    },
+    {
+      "path": "/series.html",
+      "pv": 15,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786948760917
+    },
+    {
+      "path": "/tags.html",
+      "pv": 7,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786277281388
+    },
+    {
+      "path": "/tools",
+      "pv": 15,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786948764429
+    },
+    {
+      "path": "/tools/tool-age.html",
+      "pv": 8,
+      "slug": "",
+      "title": "",
+      "lastAt": 1787309777771
+    },
+    {
+      "path": "/tools/tool-air-conditioner.html",
+      "pv": 8,
+      "slug": "",
+      "title": "",
+      "lastAt": 1787277392566
+    },
+    {
+      "path": "/tools/tool-codec.html",
+      "pv": 3,
+      "slug": "",
+      "title": "",
+      "lastAt": 1785111110593
+    },
+    {
+      "path": "/tools/tool-farm-seed.html",
+      "pv": 5,
+      "slug": "",
+      "title": "",
+      "lastAt": 1784821892392
+    },
+    {
+      "path": "/tools/tool-fortune.html",
+      "pv": 6,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786426677816
+    },
+    {
+      "path": "/tools/tool-image.html",
+      "pv": 2,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786303767697
+    },
+    {
+      "path": "/tools/tool-json.html",
+      "pv": 2,
+      "slug": "",
+      "title": "",
+      "lastAt": 1785576768964
+    },
+    {
+      "path": "/tools/tool-major.html",
+      "pv": 9,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786799815005
+    },
+    {
+      "path": "/tools/tool-network.html",
+      "pv": 2,
+      "slug": "",
+      "title": "",
+      "lastAt": 1787302862032
+    },
+    {
+      "path": "/tools/tool-qrcode.html",
+      "pv": 4,
+      "slug": "",
+      "title": "",
+      "lastAt": 1785634487440
+    },
+    {
+      "path": "/tools/tool-regex.html",
+      "pv": 2,
+      "slug": "",
+      "title": "",
+      "lastAt": 1786309732365
+    },
+    {
+      "path": "/tools/tool-timestamp.html",
+      "pv": 2,
+      "slug": "",
+      "title": "",
+      "lastAt": 1785831754339
+    }
+  ]
+}

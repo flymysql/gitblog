@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { sendEligibleReply, wrap } from './reply-logic.mjs';
+const sqlite=new DatabaseSync(':memory:');
+sqlite.exec(`CREATE TABLE comment (
+ _id TEXT PRIMARY KEY,url TEXT,pid TEXT,rid TEXT,mail TEXT,isSpam INT,extra TEXT
+)`);
+const db={prepare(sql){let args=[];return {bind(...a){args=a;return this},async run(){const r=sqlite.prepare(sql).run(...args);return{meta:{changes:r.changes}}},async first(){return sqlite.prepare(sql).get(...args)||null}}}};
+const id=n=>n.toString(16).padStart(32,'0'),root=id(1);
+const row=(n,{url='20261229',pid='',rid='',mail='',spam=0,optIn=false}={})=>sqlite.prepare('INSERT INTO comment VALUES(?,?,?,?,?,?,?)').run(id(n),url,pid,rid,mail,spam,JSON.stringify({gitblogReplyOptIn:optIn}));
+row(1,{mail:'visitor@example.invalid',optIn:true});
+const requests=[];
+const mock=async (url,opts)=>{requests.push({url,...opts,body:JSON.parse(opts.body)});return new Response(JSON.stringify({id:'fake-provider-id'}),{status:200})};
+const send=n=>sendEligibleReply(db,'test-fake-key',id(n),mock);
+row(2,{pid:root,rid:root,spam:1});
+assert.equal((await send(2)).status,'ineligible');
+assert.equal(requests.length,0);
+sqlite.prepare('UPDATE comment SET isSpam=0 WHERE _id=?').run(id(2));
+assert.equal((await send(2)).status,'sent');assert.equal(requests.length,1);
+assert.equal(requests[0].body.to[0],'visitor@example.invalid');
+assert.match(requests[0].body.text,/https:\/\/gitpull.cn\/post\/20261229\//);
+assert.equal((await send(2)).status,'duplicate');assert.equal(requests.length,1);
+row(3,{url:'20260814',pid:root,rid:root});assert.equal((await send(3)).status,'ineligible');
+row(4,{mail:'nomail@example.invalid',optIn:false});row(5,{pid:id(4),rid:id(4)});assert.equal((await send(5)).status,'ineligible');
+row(6,{pid:root,rid:root,mail:'VISITOR@EXAMPLE.INVALID'});assert.equal((await send(6)).status,'ineligible');
+row(7,{pid:root,rid:root});
+assert.deepEqual((await Promise.all([send(7),send(7)])).map(x=>x.status).sort(),['duplicate','sent']);assert.equal(requests.length,2);
+row(8,{pid:root,rid:root});assert.equal((await sendEligibleReply(db,'test-fake-key',id(8),async()=>new Response('error',{status:403}))).status,'failed');assert.equal((await send(8)).status,'duplicate');
+row(9,{pid:root,rid:root});row(10,{pid:root,rid:root});row(11,{pid:root,rid:root});assert.equal((await send(9)).status,'sent');assert.equal((await send(10)).status,'sent');assert.equal((await send(11)).status,'duplicate');
+assert.equal(sqlite.prepare('SELECT count(*) AS n FROM gitblog_reply_notifications').get().n,5);
+const fake={async fetch(req){const body=await req.json();return new Response(JSON.stringify(body.event==='COMMENT_SUBMIT'?{code:1,mail:body.mail}:{code:0,data:[{nick:'visitor',mail:'visitor@example.invalid',mailMd5:'privatehash',avatar:'https://qq.example.invalid/',ip:'private',replies:[{mail:'nested@example.invalid',comment:'hello'}]}]}),{headers:{'Content-Type':'application/json'}})}};
+const handler=wrap(fake);
+const request=body=>new Request('https://comments.gitpull.cn',{method:'POST',body:JSON.stringify(body)});
+assert.equal((await (await handler.fetch(request({event:'COMMENT_SUBMIT',mail:'visitor@example.invalid'}),{},{})).json()).mail,'');
+const result=await (await handler.fetch(request({event:'COMMENT_GET'}),{},{})).json();
+assert.deepEqual(result.data,[{nick:'visitor',replies:[{comment:'hello'}]}]);
+console.log('PASS pending gating, approval, isolation, opt-in, no self, concurrent dedup, failure handling, cap, privacy scrub and absent consent');
