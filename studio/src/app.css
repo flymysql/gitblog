@@ -55,6 +55,7 @@ html,body{margin:0;overflow:hidden;background:#19221f}
 #wall-status{position:absolute;left:50%;top:max(80px,calc(env(safe-area-inset-top) + 68px));transform:translateX(-50%);width:max-content;max-width:90%;background:#152c25ed;box-shadow:0 4px 20px #1114;border:1px solid #ffffff45;border-radius:16px;padding:10px 16px;pointer-events:none;z-index:4}
 #start .fallback{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(23px,env(safe-area-inset-top));display:flex;flex-wrap:wrap}
 #studio #start a:hover,#studio #retry{text-decoration:underline;text-underline-offset:5px}
+#studio #early-note{margin-top:10px;background:#203d36e8;color:#fff9dc;border:1px solid #fff5;min-height:42px}
 @media(max-width:660px){
   #start .entry{padding-inline:18px;background:linear-gradient(#0c181be8,transparent max(240px,32%))}
   #start .fallback{position:static;margin:10px 0 0 -10px}

@@ -85,8 +85,12 @@ export async function makeScene(canvas,schedule,onProgress){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const scene=new T.Scene();
   const jobs=new Map();
+  let full=false;
   const [model,[gi,coast,floor,oak]]=await Promise.all([
-    loadGeometry('geometry.bin',onProgress),materials(jobs)
+    loadGeometry('entry.bin',onProgress).catch(()=>{
+      full=true;
+      return loadGeometry('geometry.bin',onProgress);
+    }),materials(jobs)
   ]);
   gi.channel=1;
   const env=document.createElement('canvas');
@@ -127,14 +131,18 @@ export async function makeScene(canvas,schedule,onProgress){
     if(part.userData.spot==='letters')letter.attach(part);
   }
   const mats=new Map(),prints=[];
-  for(const group of [model,letter])group.traverse(obj=>{
+  function dress(obj){
     if(!obj.isMesh)return;
     let p=obj;while(p&&!p.userData.spot)p=p.parent;
     obj.userData.spot=p?.userData.spot||'shell';
     const baked=!!obj.geometry.attributes.uv1;
     const name=obj.material.name, key=name+(baked?'_gi':'');
     obj.castShadow=true;obj.receiveShadow=true;
-    if(mats.has(key)){obj.material=mats.get(key);return}
+    if(mats.has(key)){
+      obj.material=mats.get(key);
+      obj.castShadow=!obj.material.isMeshBasicMaterial&&!['keyAtlas','spineAtlas'].includes(name);
+      return;
+    }
     let m=obj.material.clone();
     const picture=name==='keyAtlas'?keyAtlas():printTexture(name);
     if(picture||scenery[name]){
@@ -166,7 +174,25 @@ export async function makeScene(canvas,schedule,onProgress){
     }
     m.name=name;
     obj.material=m;mats.set(key,m);
-  });
+  }
+  model.traverse(dress);
+  letter.traverse(dress);
+
+  async function detailRoom(){
+    const detailed=await loadGeometry('geometry.bin');
+    // The letter and all dynamic objects live outside the architecture. Keep
+    // them and their transforms intact even if a reader is mid-gesture.
+    for(const part of [...detailed.children]){
+      if(part.userData.spot==='letters')detailed.remove(part);
+    }
+    detailed.traverse(dress);
+    scene.add(detailed);scene.remove(model);
+    model.traverse(part=>part.geometry?.dispose());
+    model.clear();
+    oldDim=-1;
+    renderer.shadowMap.needsUpdate=true;
+    schedule();
+  }
   const monitor=mats.get('monitor')?.map, desktop=monitor?.image;
   let projects;
   function setDeskScreen(repos,selected){
@@ -208,8 +234,11 @@ export async function makeScene(canvas,schedule,onProgress){
     // Give hands and photos a head start without blocking other upgrades
     // indefinitely on an unreliable connection.
     const startFullMaps=Promise.race([personReady,new Promise(resolve=>setTimeout(resolve,1600))]);
+    const detailReady=full?startFullMaps:startFullMaps.then(detailRoom)
+      .catch(error=>console.warn('Full room unavailable',error));
+    const textures=Promise.race([detailReady,new Promise(resolve=>setTimeout(resolve,3600))]);
     for(const [name,load] of jobs){
-      const ready=regions[name]?startFullMaps:Promise.resolve();
+      const ready=regions[name]?textures:Promise.resolve();
       ready.then(load).then(schedule).catch(error=>console.warn('Detail unavailable',name,error));
     }
     jobs.clear();

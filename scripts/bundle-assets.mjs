@@ -3,6 +3,7 @@
 // 保留源码 assets/js|css 供开发/后台使用；读者页 HTML 指向 assets/dist/*.min.*
 // ============================================================================
 import esbuild from 'esbuild';
+import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import {
   readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, unlinkSync,
@@ -170,8 +171,22 @@ export async function bundleStudio() {
   });
   const entry = 'studio/index.html';
   const previous = readFileSync(entry, 'utf8');
+  // Give the visitor a view of the room and the shelves in the first HTML
+  // response, even on links where a single large transfer stalls its peers.
+  const poster = async (name, width) => {
+    const image = await sharp('studio/assets/' + name + '.webp').resize(width).webp({quality: 48}).toBuffer();
+    return 'data:image/webp;base64,' + image.toString('base64');
+  };
+  const [phone, desktop] = await Promise.all([poster('phone',300),poster('room',600)]);
+  const posts = JSON.parse(readFileSync('data/posts.json', 'utf8')).posts
+    .filter(p => p.urlKey && p.title && !p.draft)
+    .map(({urlKey,title,tags,author,date,updated,page}) => ({urlKey,title,tags,author,date,updated,page}));
   const html = previous.replace(/((?:dist\/room\.(?:css|js)|assets\/[\w.-]+\.(?:bin|webp)))(?:\?v=[\da-f]+)?/g,
-    (_, path) => path + '?v=' + digest(path));
+    (_, path) => path + '?v=' + digest(path))
+    .replace(/(data-poster="phone" srcset=")[^"]*/, (_, prefix) => prefix + phone)
+    .replace(/(data-poster="desktop" src=")[^"]*/, (_, prefix) => prefix + desktop)
+    .replace(/(<script id="shelf-index" type="application\/json">)[^<]*/,
+      (_, prefix) => prefix + JSON.stringify(posts).replaceAll('<', '\\u003c'));
   if (html !== previous) writeFileSync(entry, html);
 }
 

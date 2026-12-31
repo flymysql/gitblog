@@ -4,7 +4,7 @@ import {createWallEditor} from './wall-editor.js';
 import {listNotes,postNote,parseWallHash} from './wall-store.js';
 import {wallSlot,wallY,wallZ,width,height} from './wall-layout.js';
 
-export function createWall(scene,schedule){
+export function createWall(schedule){
   const bounds=new T.Box3(new T.Vector3(-width/2,wallY-height/2,wallZ-.15),
     new T.Vector3(width/2,wallY+height/2,wallZ));
   const frustum=new T.Frustum(),matrix=new T.Matrix4();
@@ -39,11 +39,14 @@ export function createWall(scene,schedule){
     }
   }
   // Defer the cork texture and public read until the board comes into view.
-  function update(camera){
+  function update(scene,camera){
     if(board&&Date.now()<nextCheck)return;
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     if(!frustum.setFromProjectionMatrix(matrix).intersectsBox(bounds))return;
-    board??=createBoard(scene);
+    if(!board){
+      board=createBoard(scene);
+      if(notes.length||pending.length)render();
+    }
     refresh();
   }
   async function publish({shape,ink}){

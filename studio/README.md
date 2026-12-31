@@ -18,7 +18,7 @@
 
 在仓库根目录运行 `npm ci` 和 `npm run bundle`。按博客既有流程构建文章即可更新书架。用仅监听本机的 HTTP 静态服务器预览，直接双击 HTML 无法读取模型和文章。不要把工作目录或管理配置发布到其他服务器。
 
-`src/volumes.js` 将每篇公开文章排成带封面、弧形书脊和纸页的独立网格。`data/posts.json` 是索引，正文读取 `post/<urlKey>/index.html`。书架每批最多 90 本，搜索和逐本浏览可以跨批。发布新文章不需要重新运行 Blender。脚本、样式和每份静态资产各自使用内容哈希。首屏预加载模型、索引和小纹理图集，房间可操作后再加载人物、相框照片和完整材质。已有博客服务工作线程的浏览器可以直接复用未变化的工作室资源。
+`src/volumes.js` 将每篇公开文章排成带封面、弧形书脊和纸页的独立网格。`data/posts.json` 是索引，正文读取 `post/<urlKey>/index.html`。书架每批最多 90 本，搜索和逐本浏览可以跨批。发布新文章不需要重新运行 Blender。脚本、样式和每份静态资产各自使用内容哈希。首屏 HTML 内嵌横竖屏预览和书架所需的索引，浏览器同时预加载轻量模型和小纹理图集。脚本就绪即可写便签，第一帧后再加载人物、相框照片、完整模型和高清材质。已有博客服务工作线程的浏览器可以直接复用未变化的工作室资源。
 
 `src/walker.js` 的手动行走、点击寻路和沿柜移动共用家具轮廓与观看距离。书柜前默认留出 1.30 米，最近 1.03 米。机柜和展示柜至少留出 0.65 米，桌椅留出约 0.43 至 0.46 米。调整房间布局时同步更新这些范围和 `src/camera-controls.js` 中的通道位置。取书时由 `src/person.js` 驱动 Blender 双手，阅读时 `src/paper-hands.js` 将同一模型渲染到两张透明画布并随信纸折叠，正文仍可选择和复制。运行 `node --test studio/test/*.mjs` 检查移动、避障、手势与手写留言。
 
@@ -35,6 +35,7 @@ out="$(mktemp -d)"
 blender -b --factory-startup -t 8 --python-exit-code 1 -P studio/model/studio.py -- "$out" --cpu
 blender -b --factory-startup -t 8 --python-exit-code 1 -P studio/model/studio.py -- "$out" --person --cpu
 node studio/model/pack.mjs "$out"
+node studio/model/entry.mjs
 node studio/model/preview.mjs
 npm run bundle
 ```

@@ -215,7 +215,7 @@ function tick(t){
     camera.setViewOffset(w,h,isNarrow()?0:shift,isNarrow()?shift:0,w,h);
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
-  wall.update(camera);
+  wall.update(scene,camera);
   library?.animate(t,dt,camera);
   lift(current.lift);lighting(current.dim);renderer.render(scene,camera);
   if(!view&&!roaming&&!library.show()&&!pins.hidden)positionPins();
@@ -636,15 +636,19 @@ async function init(){
     const message=value===1?'正在准备房间…':'正在下载模型 · '+Math.floor(value*100)+'%';
     if(status.textContent!==message)status.textContent=message;
   }
-  const [world,index]=await Promise.all([
-    makeScene(canvas,schedule,report),
-    fetch(new URL('data/posts.json',base),{cache:'no-cache'}).then(r=>r.json())
-  ]);
+  wall=createWall(schedule);
+  const note=q('#early-note');
+  note.hidden=false;
+  note.onclick=()=>{
+    if(loaded)route('wall');
+    else history.replaceState(null,'','#wall');
+    wall.open(null);
+  };
+  const world=await makeScene(canvas,schedule,report);
   ({scene,renderer,lighting,lift,letterCenter,walk:walkBody}=world);
-  posts=index.posts.filter(p=>p.urlKey&&p.title&&!p.draft);
+  posts=JSON.parse(q('#shelf-index').textContent);
   visible=posts.filter(p=>!['about','welcome'].includes(p.urlKey)&&!p.page).sort((a,b)=>b.date.localeCompare(a.date));
   scene.add(marker);
-  wall=createWall(scene,schedule);
   desk=createProjectDesk(catalog,{
     back,select:name=>navigate('desk/'+name),
     display:(items,item)=>{world.setDeskScreen(items,item);schedule()}
