@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Box3,PerspectiveCamera,Scene,Vector3} from 'three';
 import {createAnimals} from '../src/animals.js';
 import {catMotion} from '../src/cat-motion.js';
+import {makeCat} from '../src/cat.js';
 import {phoneHome,portraitFov} from '../src/phone-layout.js';
 import {clearFloorRun,visibleFloor} from '../src/walker.js';
 
@@ -14,6 +15,29 @@ function phoneCamera(aspect){
   camera.updateMatrixWorld();
   return camera;
 }
+
+test('the crown keeps long strands at room distance and fills in up close',()=>{
+  const {root,coat}=makeCat();
+  const head=root.children[1].children[0];
+  const layer=head.children.find(o=>o.geometry?.isInstancedBufferGeometry).geometry;
+  const {follicle,comb}=layer.attributes;
+  function longHairs(){
+    let total=0;
+    for(let i=0;i<layer.instanceCount;i++){
+      if(follicle.getY(i)>.082&&Math.abs(follicle.getZ(i))<.05&&comb.getW(i)>.016)total++;
+    }
+    return total;
+  }
+  const far=longHairs();
+  assert.ok(far>500);
+  coat.detail(false,1.4);
+  const near=longHairs();
+  assert.ok(near>2*far);
+  coat.detail(true);
+  assert.ok(longHairs()>near);
+  coat.detail(false);
+  assert.equal(longHairs(),far);
+});
 
 test('portrait opening keeps the whole kitten in frame, clear of the chair',()=>{
   const scene=new Scene();

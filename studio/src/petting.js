@@ -43,7 +43,7 @@ export function petting(scene,cat,s){
     const fixed=p.still;
     if(t>=(fixed?2.7:5.8)){cancel();return false}
     const zoom=fixed?1:curve(.16,1.14,t)*(1-curve(4.86,5.8,t));
-    cat.coat.detail(zoom>.58);
+    cat.coat.detail(zoom>.58,p.origin.distanceTo(cat.root.position));
     const down=fixed?1:curve(.57,1.38,t)*(1-curve(4.64,5.44,t));
     p.down=down;
     const rock=fixed?1:curve(1.17,2.23,t)*(1-curve(3.97,4.96,t));

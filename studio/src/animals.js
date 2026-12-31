@@ -29,21 +29,29 @@ function shadow(scene){
     return mesh;
   }
   const contact=patch(),cast=patch(),head=patch();
-  return ({x,z,y,yaw},lying=0)=>{
-    head.visible=lying>0;
-    if(head.visible){
+  return ({x,z,y,yaw},lying=0,surface)=>{
+    const top=surface?1-smoothstep(Math.hypot(surface.x-x,surface.z-z),.02,.24):0;
+    head.visible=lying>0||top>0;
+    if(lying){
       head.position.set(x+.244*Math.cos(yaw),.005,z-.244*sin(yaw));
+      head.rotation.z=0;
       head.scale.set(.44,.36,1);
       head.material.opacity=.59*lying;
+    }else if(top){
+      head.position.set(surface.x,surface.y+.004,surface.z);
+      head.rotation.z=yaw;
+      head.scale.set(.46,.26,1);
+      head.material.opacity=.65*top/(1+7*Math.max(0,y-surface.y));
     }
     contact.position.set(x,.004,z);
     contact.rotation.z=yaw;
     contact.scale.set(.74+y*.19+lying*.17,.34+y*.26+.19*lying,1);
-    contact.material.opacity=(.58+.23*lying)/(1+7*y);
+    contact.material.opacity=(.58+.23*lying)*(1-top)/(1+7*y);
+    cast.visible=contact.visible=top<1;
     cast.position.set(x-.105-y*.22,.003,z+.11+y*.23);
     cast.rotation.z=.78;
     cast.scale.set(.96+y*.33,.51+y*.24,1);
-    cast.material.opacity=.4/(1+3*y);
+    cast.material.opacity=.4*(1-top)/(1+3*y);
   };
 }
 
@@ -58,15 +66,22 @@ function character(scene,model,name){
   return model;
 }
 
-export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performance.now()/1000){
+export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performance.now()/1000,random=Math.random){
   const cat=character(scene,makeCat(),'cat');
   const bird=character(scene,makeSongbird(),'bird');
   scene.add(makePerch());
-  const motion=catMotion(portrait),s=motion.state;
+  const motion=catMotion(portrait,random),s=motion.state;
   const shade=shadow(scene),sound=animalSounds();
   const pet=petting(scene,cat,s);
-  let taps=0;
+  let taps=0,petOnLanding=false;
+  function startPet(camera){
+    motion.settle();taps=1;petOnLanding=false;
+    pet.start(camera,reduced.matches);
+    sound('meow');
+  }
   function endPet(){
+    if(petOnLanding)schedule();
+    petOnLanding=false;
     if(!pet.active())return;
     pet.cancel();
     rest=clock();nextWalk=rest+4;
@@ -83,7 +98,7 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
     motion.place(narrow);
     cat.root.position.set(s.x,s.y,s.z);
     cat.root.rotation.set(0,s.yaw,s.pitch,'YXZ');
-    shade(s);
+    shade(s,0,motion.surface());
     gaze=null;
   }
   place(portrait);
@@ -108,18 +123,19 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
     // when it calls. Ease back to facing forward before the first stride.
     if(!gaze){
       const eye=camera.position;
-      gaze={turn:bearing(eye),lift:clamp(Math.atan2(eye.y-.33,Math.hypot(s.x-eye.x,s.z-eye.z)),0,.61)};
+      gaze={turn:bearing(eye),lift:clamp(Math.atan2(eye.y-s.y-.33,Math.hypot(s.x-eye.x,s.z-eye.z)),0,.61)};
     }
     if(moving&&!departed)departed=now;
     const watch=smoothstep(p,0,.48)*(moving?1-smoothstep(now-departed,0,.21):1);
     const listen=still?0:wave((now-curious)/1.52);
     const swish=still?0:wave(p/1.85);
     cat.root.position.set(s.x,s.y,s.z);
+    cat.coat.detail(false,camera.position.distanceTo(cat.root.position));
     cat.root.rotation.set(0,s.yaw,s.pitch,'YXZ');
     cat.pose({...s,look:lerp(gaze.turn*watch,bearing(bird.root.position),listen),
       lift:lerp(gaze.lift*watch,.38,listen),tilt:.2*listen,
       flick:.82*swish*sin(p*4.6)-.45*listen,blink:still?0:wave((p-1.1)/.13)});
-    shade(s);
+    shade(s,0,motion.surface());
   }
   function poseBird(now){
     const a=perches[perch],b=perches[1-perch];
@@ -132,12 +148,14 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
       look:.38*gaze,tilt:-.21*gaze,blink:wave((now-look-.5)/.1)});
   }
   poseBird(clock());
-  function animate(dt,camera,live){
+  function animate(dt,camera,live,destination){
     const now=clock(),still=reduced.matches;
     if(!live){
       endPet();
       clearTimeout(timer);timer=0;wakeAt=Infinity;lastStep=0;
-      return;
+      // Finish an airborne arc even when the visitor opens the desk.
+      // The room is still visible behind the project panel.
+      if(!motion.surface()||!motion.active())return;
     }
     if(pet.active()){
       if(pet.animate(dt,camera)){
@@ -150,7 +168,10 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
       schedule();
     }
     const wasMoving=motion.active();
-    if(!still){
+    if(motion.surface()){
+      if(petOnLanding||now>=nextWalk||still)motion.leave(camera);
+    }else if(!still){
+      motion.approach(camera,destination);
       motion.avoid(camera,still);
       if(!motion.active()&&now>=nextWalk){
         motion.wander(camera,still);
@@ -159,7 +180,7 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
     }
     if(motion.active()){
       const delta=lastStep&&motion.strolling()?Math.min(.22,now-lastStep):dt;
-      if(motion.step(delta,camera,still)==='jump')sound('jump');
+      if(motion.step(delta,camera,still)==='jump'&&live)sound('jump');
     }
     lastStep=motion.active()?now:0;
     const arrived=wasMoving&&!motion.active();
@@ -167,7 +188,15 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
     poseBird(now);
     poseCat(now,camera,still);
     const seeCat=visible(cat.root,.25,camera);
-    if(arrived)nextWalk=now+(seeCat?3.5+Math.random()*4.5:1.3);
+    if(arrived){
+      nextWalk=now+(motion.surface()?3+random()*3:seeCat?3.5+random()*4.5:1.3);
+      if(petOnLanding&&!motion.surface())startPet(camera);
+      if(petOnLanding||pet.active()||still&&motion.surface())schedule();
+    }
+    if(!live){
+      if(motion.active())schedule();
+      return;
+    }
     const seeBird=visible(bird.root,.15,camera);
     if(seeBird&&!still&&now>=nextLook){
       look=now;nextLook=now+5+Math.random()*6;
@@ -197,10 +226,11 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
       if(!reduced.matches){curious=now;look=now}
     }else{
       curious=-10;
-      if(!pet.active()&&!motion.jumping()){
-        motion.settle();taps=1;
-        pet.start(camera,reduced.matches);
-        sound('meow');
+      if(motion.surface()){
+        // A roll and the close-up hand need clear floor on both sides.
+        petOnLanding=true;
+      }else if(!pet.active()&&!motion.jumping()){
+        startPet(camera);
       }else if(!reduced.matches&&(motion.jumping()||pet.approaching()&&++taps>=3)){
         endPet();
         motion.pounce(camera);
@@ -223,5 +253,5 @@ export function createAnimals(scene,schedule,reduced,portrait,clock=()=>performa
     if(previousClick?.name===name&&clock()-previousClick.at<.45&&
         Math.hypot(previousClick.x-x,previousClick.y-y)<22&&Math.hypot(dx,dy)<86)return name;
   }
-  return {animate,touch,pick,place,petting:pet.active,stroke:pet.stroke,endPet};
+  return {animate,touch,pick,place,petting:()=>petOnLanding||pet.active(),stroke:pet.stroke,endPet};
 }

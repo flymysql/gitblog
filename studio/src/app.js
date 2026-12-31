@@ -222,7 +222,7 @@ function tick(t){
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
   wall.update(scene,camera);
   library?.animate(t,dt,camera);
-  animals?.animate(dt,camera,!view&&!anim&&!wall.isOpen());
+  animals?.animate(dt,camera,!view&&!anim&&!wall.isOpen(),walker.destination());
   lift(current.lift);lighting(current.dim);renderer.render(scene,camera);
   if(!petting&&!view&&!roaming&&!library.show()&&!pins.hidden)positionPins();
   if(afterFirstFrame){

@@ -3,6 +3,10 @@ import * as T from 'three';
 const {sin,cos,PI}=Math;
 const {smoothstep}=T.MathUtils;
 
+// The crown is the narrow patch between the ear rims. Weight the surface
+// sampler as well as the length so the down stays dense at room distance.
+const crown=(y,z)=>smoothstep(y,.009,.094)*(1-smoothstep(Math.abs(z),.047,.095));
+
 // Tapered strands grow out of the mesh itself. Each instance supplies a
 // follicle, direction and length. Only the small joint arrays change as the
 // cat moves. Ribbons face the viewer, keeping fine tips visible in profile.
@@ -41,7 +45,7 @@ const strandPosition=`
   // Keep the underside tucked against the floor when the cat rolls over.
   vec3 world=(modelMatrix*vec4(transformed,1.)).xyz;
   transformed+=max(.0007-world.y,0.)*(vec3(0.,1.,0.)*mat3(modelMatrix));
-  brightness=(.69+.41*t)*(.9+.15*fract(len*7133.));
+  brightness=(.79+.33*t)*(.91+.15*fract(len*7133.));
 `;
 const common=`
   uniform vec3 finger;
@@ -70,7 +74,7 @@ export function kittenCoat(){
       let vs=shader.vertexShader;
       if(!base)vs=vs.replace('#include <beginnormal_vertex>',joints?movingNormal:fixedNormal);
       shader.vertexShader=common+(base?'':strandHeader)+vs.replace('#include <begin_vertex>',
-        (base?'#include <begin_vertex>\n brightness=.84;':strandPosition)+`
+        (base?'#include <begin_vertex>\n brightness=.775;':strandPosition)+`
           vec3 coatPoint=(modelMatrix*vec4(transformed,1.)).xyz;
           contactShade=handShade(coatPoint);
           brightness*=.78+.22*smoothstep(0.,.077,coatPoint.y);
@@ -84,7 +88,7 @@ export function kittenCoat(){
     return m;
   }
   const skin=material(null,true),strands=material(null);
-  function layer(mesh,n,joints,sample){
+  function layer(mesh,n,joints,sample,face=false){
     const g=new T.InstancedBufferGeometry();
     const roots=new Float32Array(n*3),normals=new Float32Array(n*3),combs=new Float32Array(n*4);
     const root=new T.Vector3(),normal=new T.Vector3(),flow=new T.Vector3();
@@ -110,7 +114,7 @@ export function kittenCoat(){
     hairs.receiveShadow=true;
     hairs.raycast=()=>{};
     g.instanceCount=count;
-    layers.push({g,count});
+    layers.push({g,count,face});
     mesh.add(hairs);
   }
   function brush(mesh,face){
@@ -120,7 +124,8 @@ export function kittenCoat(){
     let area=0;
     for(let i=0;i<ids.length;i+=3){
       tri.setFromAttributeAndIndices(position,ids[i],ids[i+1],ids[i+2]);
-      area+=tri.getArea();
+      const tuft=face?crown((a.y+b.y+c.y)/3,(a.z+b.z+c.z)/3):0;
+      area+=tri.getArea()*(1+3.5*tuft);
       sum.push(area);
     }
     function interpolate(attribute,k,u,v,result){
@@ -129,7 +134,7 @@ export function kittenCoat(){
       c.fromBufferAttribute(attribute,ids[k+2]);
       result.copy(a).multiplyScalar(1-u-v).addScaledVector(b,u).addScaledVector(c,v);
     }
-    layer(mesh,face?22500:31500,null,(p,n,f)=>{
+    layer(mesh,31500,null,(p,n,f)=>{
       const r=area*random();
       let lo=0,hi=sum.length-1;
       while(lo<hi){
@@ -143,18 +148,26 @@ export function kittenCoat(){
       if(face){
         // Exclude the inner ears, eyes, nose, and whisker pads. Comb the
         // cheeks outwards and the short fur on the brow towards the ears.
-        if(color.getY(ids[k])<.84)return 0;
-        const cheek=smoothstep(Math.abs(z),.056,.107);
-        const brow=smoothstep(y,.012,.076);
-        const open=x<.025?1:Math.max(cheek,brow,.36*smoothstep(y,.018,.036));
+        const w=Math.abs(z);
+        if(color.getY(ids[k])<.84&&x<.04)return 0;
+        const cheek=smoothstep(w,.05,.107);
+        const brow=smoothstep(y,-.006,.061);
+        const socket=Math.hypot(w-.048,y+.003);
+        const open=x<.025?1:Math.max(cheek,brow)*smoothstep(socket,.026,.044);
         if(!open)return 0;
-        f.set(-.69+jitter()*.62,y>.032 ? .69 : -.83,9*z+jitter()*.77);
-        return (.011+.013*cheek)*(1-.63*smoothstep(y,.085,.113))*open;
+        const tuft=crown(y,z);
+        // Neighbouring locks sweep back together, with a few longer tips
+        // along the centre line. Keep wisps out of the pink ear bowls.
+        const wave=sin(193*z+4*sin(37*x))+sin(147*x-90*z);
+        f.set(-.69+jitter()*.62-.27*tuft,y>.006 ? .69+.18*tuft*wave : -.83,
+          9*z+jitter()*.77+tuft*(.18*wave-5*z));
+        const short=(.011+.013*cheek)*(1-.63*smoothstep(y,.085,.113));
+        return T.MathUtils.lerp(short,.025+.003*wave,tuft)*open;
       }
       const ruff=smoothstep(x,.053,.16);
       f.set(-.94+ruff*.85+jitter()*.65,-.24-.94*ruff+jitter()*.73,z*3+jitter()*.65);
       return .022+.009*ruff+.003*sin(112*x+51*z);
-    });
+    },face);
   }
   function tube(mesh,rows){
     const tail=rows.length===29;
@@ -175,7 +188,8 @@ export function kittenCoat(){
       finger.set(0,.006,.012).applyMatrix4(arm.matrixWorld);
       palm.set(0,.026,.125).applyMatrix4(arm.matrixWorld);
     },
-    detail(close){
-      for(const {g,count} of layers)g.instanceCount=close?count:Math.ceil(count*.23);
+    detail(close,distance=Infinity){
+      const head=.23+.59*(1-smoothstep(distance,1.1,2.6));
+      for(const {g,count,face} of layers)g.instanceCount=close?count:Math.ceil(count*(face?head:.23));
     }};
 }

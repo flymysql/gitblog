@@ -1,5 +1,6 @@
 import {Vector3,MathUtils} from 'three';
 import {clearFloorRun,visibleFloor} from './walker.js';
+import {furnitureVisit,returnSpot} from './cat-furniture.js';
 
 const ease=t=>MathUtils.smoothstep(t,0,1);
 const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -53,7 +54,8 @@ function groundProgress(t){
 
 export function catMotion(portrait,random=Math.random){
   const state={x:0,z:0,y:0,yaw:0,pitch:0,stride:0,run:0,air:0,crouch:0,speed:0,jumpPhase:0};
-  let leg,again=0,untouched=true;
+  const chooseSpot=furnitureVisit(random);
+  let leg,surface,again=0,untouched=true;
   function place(narrow){
     if(!untouched)return;
     // Portrait looks past the chair. Stand on its far side, just clear of
@@ -63,6 +65,7 @@ export function catMotion(portrait,random=Math.random){
   place(portrait);
   function settle(){
     leg=null;
+    surface=null;
     again=0;
     untouched=false;
     Object.assign(state,{y:0,pitch:0,run:0,air:0,crouch:0,speed:0,jumpPhase:0});
@@ -72,15 +75,36 @@ export function catMotion(portrait,random=Math.random){
     const length=reduced ? .68 : jump ? 1.52+random()*.48 : level===2 ? 2.1 : level===1 ? 1.35 : .65+random()*.91;
     const goal=destination(state,camera,length,level,random);
     if(!goal)return false;
+    return travel(goal,level,reduced);
+  }
+  function travel(goal,level,reduced=false){
+    const jump=level===3&&!reduced;
     untouched=false;
-    const rotation=turn(state.yaw,goal.yaw);
+    let rotation=turn(state.yaw,goal.yaw);
+    // On the chair, turn towards its open edge rather than the backrest.
+    if(state.y&&rotation< -Math.PI/2)rotation+=Math.PI*2;
     const speed=reduced ? .8 : level===0 ? .56 : level===2 ? 2.2 : 1.35;
-    const windup=(jump ? .16 : .065)+Math.abs(rotation)*(level===0 ? .13 : .072);
-    const height=jump ? Math.min(.36+random()*.16,.1+goal.distance*.2) : 0;
+    const windup=(jump ? .16 : .065)+Math.abs(rotation)*(surface ? .18 : level===0 ? .13 : .072);
+    const height=jump ? surface?.arc??Math.min(.36+random()*.16,.1+goal.distance*.2) : 0;
     // Horizontal velocity is constant between takeoff and contact.
     const duration=jump ? Math.sqrt(8*height/9.81) : Math.max(.38,goal.distance/(speed*.85));
-    leg={x:state.x,z:state.z,yaw:state.yaw,rotation,goal,windup,age:0,level,
-      duration,height,settle:jump ? .15 : 0};
+    leg={x:state.x,y:state.y,z:state.z,yaw:state.yaw,stride:state.stride,rotation,goal,windup,age:0,level,
+      duration,height,settle:goal.turnOnArrival ? .85 : jump ? .15 : 0};
+    return true;
+  }
+  function approach(camera,destination){
+    if(surface||leg&&leg.level!==0)return;
+    const spot=chooseSpot(state,camera,destination);
+    if(!spot)return;
+    const {x,z}=spot.floor[0],dx=x-state.x,dz=z-state.z;
+    const distance=Math.hypot(dx,dz);
+    travel({x,z,distance,yaw:distance<.08?state.yaw:Math.atan2(-dz,dx)},'approach');
+    leg.spot=spot;
+  }
+  function leave(camera){
+    if(!surface||leg)return false;
+    const floor=returnSpot(surface,camera.position);
+    travel({...floor,yaw:Math.atan2(surface.z-floor.z,floor.x-surface.x)},3);
     return true;
   }
   function pounce(camera){
@@ -93,12 +117,18 @@ export function catMotion(portrait,random=Math.random){
   function step(dt,camera,reduced){
     if(!leg||dt<=0)return;
     const l=leg;
+    if(l.spot&&(reduced||Math.hypot(camera.position.x-l.spot.x,camera.position.z-l.spot.z)>l.spot.range+.75||
+      Math.hypot(camera.position.x-state.x,camera.position.z-state.z)<.45)){
+      settle();
+      return;
+    }
     l.age+=dt;
     const t=MathUtils.clamp((l.age-l.windup)/l.duration,0,1);
     const u=l.height?t:groundProgress(t);
     const arc=4*t*(1-t);
     const x=MathUtils.lerp(l.x,l.goal.x,u),z=MathUtils.lerp(l.z,l.goal.z,u);
-    state.yaw=l.yaw+l.rotation*ease(l.age/l.windup);
+    const turning=surface?Math.max(.001,l.windup-.16):l.windup;
+    state.yaw=l.yaw+l.rotation*ease(l.age/turning);
     const travelled=Math.hypot(x-state.x,z-state.z);
     state.speed=t===1?0:travelled/dt;
     if(!l.height)state.stride+=travelled*2*Math.PI/.42;
@@ -106,31 +136,55 @@ export function catMotion(portrait,random=Math.random){
     state.air=l.height?ease(arc*2.4):0;
     state.jumpPhase=l.height?t:0;
     state.pitch=state.air*(.32-.64*t);
+    // Keep legs gathered and the tail upright until clear of the screen
+    // or armrest. Extend fully in the open part of the arc.
+    if(surface)state.air*=Math.min(1,(l.y?t:1-t)/.2);
     // Gather onto the hind legs, spring, then absorb the landing.
     const elapsed=l.age-l.windup;
     const load=ease((elapsed+.16)/.10)*(1-ease((elapsed+.06)/.06));
     const land=elapsed-l.duration;
     const cushion=ease(land/.045)*(1-ease((land-.045)/.105));
-    state.crouch=l.height?load+.8*cushion:0;
-    state.y=l.height*arc;
+    state.crouch=l.height?(l.y ? .4 : 1)*load+(l.goal.y ? .4 : .8)*cushion:0;
+    state.y=MathUtils.lerp(l.y,l.goal.y||0,t)+l.height*arc;
+    // Pivot in small steps to look back at the visitor from the mat.
+    if(l.goal.turnOnArrival&&land>.23){
+      const u=MathUtils.clamp((land-.23)/.62,0,1);
+      state.yaw+=Math.PI*ease(u);
+      state.stride=l.stride+ease(u)*4*Math.PI;
+      state.run=u<1 ? .23*Math.sin(u*Math.PI) : 0;
+    }
+    if(l.y&&l.age<turning){
+      state.run=.18*Math.abs(l.rotation)/Math.PI*Math.sin(Math.PI*l.age/turning);
+      state.stride=l.stride+ease(l.age/turning)*4*Math.abs(l.rotation);
+    }
     state.x=x;state.z=z;
     if(elapsed>=l.duration+l.settle){
       leg=null;
       state.crouch=state.jumpPhase=0;
       state.yaw=Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw));
+      if(l.spot){
+        surface=l.spot;
+        travel(surface,3);
+        return;
+      }
+      if(l.y)surface=null;
       if(again&&!reduced){
         again--;
         if(begin(camera,3,false))return 'jump';
       }
       again=0;
     }
+    // The short paw sound has a .1 s lead. Sync it with contact, after
+    // the turn, even when the visitor chooses another landing spot.
+    if(surface&&land>=-.1&&land-dt<-.1)return 'jump';
   }
-  return {state,place,step,pounce,settle,jumping:()=>!!leg?.height,active:()=>!!leg,strolling:()=>leg?.level===0,
+  return {state,place,step,pounce,settle,approach,leave,surface:()=>surface,
+    jumping:()=>!!leg?.height,active:()=>!!leg,strolling:()=>leg?.level===0,
     wander(camera,reduced){
-      if(!leg&&!reduced)begin(camera,0,false);
+      if(!surface&&!leg&&!reduced)begin(camera,0,false);
     },
     avoid(camera,reduced){
       const distance=Math.hypot(camera.position.x-state.x,camera.position.z-state.z);
-      if((!leg||leg.level===0)&&!reduced&&distance<.85)begin(camera,distance<.45?2:1,false);
+      if(!surface&&(!leg||leg.level===0)&&!reduced&&distance<.85)begin(camera,distance<.45?2:1,false);
     }};
 }
