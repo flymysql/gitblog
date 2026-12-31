@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {Vector3} from 'three';
 import {createWalker} from '../src/walker.js';
 import {phoneHome} from '../src/phone-layout.js';
-import {retreatAim} from '../src/camera-controls.js';
+import {desktopHome,retreatAim} from '../src/camera-controls.js';
 
-function camera(x=3.32,z=5.12) {
+function camera(x=desktopHome.eye[0],z=desktopHome.eye[2]) {
   const eye=new Vector3(x,1.73,z);
   return {eye,aim:eye.clone().add(new Vector3(-2,-.15,-3)),walker:createWalker()};
 }
@@ -26,6 +26,7 @@ function checkClearance({x,z}) {
 }
 
 function arrive({eye,aim,walker},point,hz=60,reduced=false) {
+  const height=eye.y;
   const end=walker.go(eye,point);
   assert.ok(end);
   let frame=0;
@@ -37,11 +38,11 @@ function arrive({eye,aim,walker},point,hz=60,reduced=false) {
     const moving=walker.step(eye,aim,0,0,1/hz,reduced);
     assert.equal(moving,!!walker.destination());
     near(aim.clone().sub(eye).distanceTo(look),0);
-    if (reduced) near(eye.y,1.73);
+    if (reduced) near(eye.y,height);
     assert.ok(Math.hypot(eye.x-before.x,eye.z-before.z)<=2.25/hz+.0001,'position jumped');
     checkClearance(eye);
   }
-  near(eye.x,end.x); near(eye.z,end.z); near(eye.y,1.73);
+  near(eye.x,end.x); near(eye.z,end.z); near(eye.y,height);
   assert.equal(walker.step(eye,aim,0,0,1/hz,reduced),false);
   return end;
 }
@@ -134,12 +135,12 @@ test('hold forward against each shelf bay, then walk the entire aisle sideways',
 });
 
 test('keep desktop and mobile spawn points and navigate to each interaction',()=>{
-  for (const start of [[3.32,5.12],[phoneHome.eye[0],phoneHome.eye[2]]]) {
-    const rig=camera(...start);
+  for (const start of [desktopHome,phoneHome]) {
+    const rig={eye:new Vector3(...start.eye),aim:new Vector3(...start.aim),walker:createWalker()};
     const {eye,aim,walker}=rig;
     walker.step(eye,aim,0,0,1/60,true);
-    near(eye.x,start[0]);
-    near(eye.z,start[1]);
+    assert.deepEqual(eye.toArray(),start.eye);
+    assert.deepEqual(aim.toArray(),start.aim);
     for (const [key,x,z,tx,ty,tz] of [
       ['books',-2.86,.60,-4.16,1.6,.60],
       ['notes',-1.35,2.06,-1.24,.82,.97],

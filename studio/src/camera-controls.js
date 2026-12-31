@@ -3,6 +3,12 @@ import {MathUtils} from 'three';
 const {clamp}=MathUtils;
 export const aisleX=-2.86;
 
+// Look across the corkboard towards the bookcase, with the desk on the right.
+export const desktopHome={eye:[4.02,1.683,4.87],aim:[.501,1.085,3.065],fov:48,lens:.9};
+export function landscapeFov(aspect){
+  return clamp(360*Math.atan(1.033/aspect)/Math.PI,40,86);
+}
+
 // A little travel below the normal lens separates a small adjustment
 // from an intentional pull back. Re-arm only after a new interaction.
 export function zoomControl(){

@@ -2,7 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
 import {createWalker} from '../src/walker.js';
-import {aisleX,fieldOfView,retreatAim,shelfScale,shelfWalk,zoomControl,zoomLens} from '../src/camera-controls.js';
+import {aisleX,desktopHome,fieldOfView,landscapeFov,retreatAim,shelfScale,shelfWalk,zoomControl,zoomLens} from '../src/camera-controls.js';
+import {width as wallWidth,wallZ,wallY} from '../src/wall-layout.js';
+
+test('desktop opening frames the note wall, bookcase and desk from left to right',()=>{
+  for(const [w,h] of [[1920,838],[1366,768],[1280,800],[1024,768]]){
+    const lens=fieldOfView(landscapeFov(w/h),desktopHome.lens);
+    const camera=new PerspectiveCamera(lens,w/h,.041,150);
+    camera.position.set(...desktopHome.eye);
+    camera.lookAt(...desktopHome.aim);
+    camera.updateMatrixWorld();
+    function project(x,y,z){
+      const p=new Vector3(x,y,z).project(camera);
+      assert.ok(p.z>0&&p.z<1);
+      return [(1+p.x)*w/2,(1-p.y)*h/2];
+    }
+    const [edge]=project(-wallWidth/2,wallY,wallZ-.08);
+    assert.ok(edge>.20*w&&edge<.26*w);
+    // Anchor positions in the 1920 × 838 reference, relative to the optical centre.
+    for(const [x,y,z,u,v] of [
+      [-4.16,1.69,1.83,860,292],[-1.22,.827,1.01,1095,404],[-2.73,1.32,-1.90,1232,326],
+      [-1.67,2.33,-3.27,1413,229],[.08,1.6,-1.31,1454,304],[1.09,1.34,-1.38,1608,346],
+      [2.26,1.01,-.92,1814,426]
+    ]){
+      const [px,py]=project(x,y,z);
+      assert.ok(Math.abs(px-u*w/1920)<2);
+      assert.ok(Math.abs(py-h/2-(v-419)*w/1920)<2);
+    }
+  }
+});
 
 function rig(x=aisleX){
   const walker=createWalker(),motion=shelfWalk(walker);

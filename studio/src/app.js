@@ -2,7 +2,7 @@ import './app.css';
 import {createProjectDesk} from './project-desk.js';
 import {phoneHome as portrait,portraitFov,placeLabels} from './phone-layout.js';
 import {createWalker} from './walker.js';
-import {aisleX,fieldOfView,retreatAim,shelfScale,shelfWalk,zoomControl} from './camera-controls.js';
+import {aisleX,desktopHome,fieldOfView,landscapeFov,retreatAim,shelfScale,shelfWalk,zoomControl} from './camera-controls.js';
 import './library.css';
 import * as T from 'three';
 import {makeScene} from './scene.js';
@@ -31,7 +31,6 @@ const stops={
   wall:{label:'便签墙',pin:[0,3.14,5.43]},
   notes:{label:'留言板',pin:[-1.22,.827,1.01],eye:[-1.1,1.58,2.28],aim:[-1.28,.77,.9],fov:48}
 };
-const free={eye:[3.32,1.73,5.12],aim:[-1.46,1.36,-.56],fov:48};
 const paper={eye:[.18,1.47,.02],aim:[-.123,.85,-1.033],fov:48};
 const keys=new Set(),places=Object.keys(stops),dots=new Map(),named=k=>Object.hasOwn(stops,k);
 const letter=createLetter({host:q('#letter'),base,onClose:back,onOutside:outside,onRead:key=>navigate('read/'+key),
@@ -41,16 +40,16 @@ let renderer,scene,lighting,lift,letterCenter,library,desk,wall,posts=[],visible
 let w=0,h=0,raf=0,last=0,active=true,loaded=false,selected='',epoch=0;
 let afterFirstFrame;
 const camera=new T.PerspectiveCamera(46,1,.041,150);
-const current={eye:vec(free.eye),aim:vec(free.aim),fov:45,side:0,dim:0,zoom:0,lift:0,lens:1};
+const current=pose(desktopHome,0,0);
 const ray=new T.Raycaster(),point=new T.Vector3();
 let input;
 const phone=matchMedia('(max-width:720px),(pointer:coarse),(max-height:500px) and (max-width:960px)');
 const isNarrow=()=>w<=720&&h>500;
-const front=()=>w/h<.86?portrait:free;
+const front=()=>w/h<.86?portrait:desktopHome;
 const snapshot=()=>({...current,eye:current.eye.clone(),aim:current.aim.clone()});
 const postFor=key=>posts.find(p=>p.urlKey===key);
 function pose(value,side=0,zoom=1,dim=0){
-  return {eye:vec(value.eye),aim:vec(value.aim),fov:value.fov,side,dim,zoom,lift:0,lens:1};
+  return {eye:vec(value.eye),aim:vec(value.aim),fov:value.fov,side,dim,zoom,lift:0,lens:value.lens??1};
 }
 function schedule(){
   if(!raf&&active&&!document.hidden&&renderer)raf=requestAnimationFrame(tick);
@@ -205,7 +204,7 @@ function tick(t){
   proximity();
   walkBody(current.eye,current.aim,!view&&!anim,dt,reduced.matches);
   const ratio=w/h;
-  const wide=ratio<.86?portraitFov(ratio,current.eye,current.aim):clamp(360*Math.atan(1.033/ratio)/Math.PI,40,86);
+  const wide=ratio<.86?portraitFov(ratio,current.eye,current.aim):landscapeFov(ratio);
   const close=isNarrow()?clamp(360*Math.atan(Math.tan(current.fov*Math.PI/360)*1.72)/Math.PI,51,86):current.fov;
   camera.clearViewOffset();camera.aspect=ratio;camera.fov=lerp(roaming?clamp(75/Math.sqrt(ratio),53,74):wide,close,current.zoom);
   camera.fov=fieldOfView(camera.fov,current.lens,Math.max(94,camera.fov));
