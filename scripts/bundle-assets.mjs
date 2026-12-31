@@ -161,11 +161,15 @@ export async function bundleStudio() {
   const digest = path => createHash('sha256').update(readFileSync(join('studio', path))).digest('hex').slice(0, 12);
   const versions = Object.fromEntries(readdirSync('studio/assets').sort()
     .filter(name => /\.(webp|bin)$/.test(name)).map(name => [name, digest('assets/' + name)]));
+  const tracks = existsSync('studio/music') ? readdirSync('studio/music', { withFileTypes: true })
+    .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(mp3|m4a|ogg|opus|wav)$/i.test(file.name))
+    .map(file => file.name).sort()
+    .map(name => 'music/' + encodeURIComponent(name) + '?v=' + digest('music/' + name)) : [];
   await esbuild.build({
     entryPoints: { room: 'studio/src/app.js' },
     outdir: 'studio/dist', bundle: true, format: 'esm', minify: true,
     target: 'es2022', legalComments: 'inline',
-    define: { STUDIO_ASSETS: JSON.stringify(versions) },
+    define: { STUDIO_ASSETS: JSON.stringify(versions), STUDIO_MUSIC: JSON.stringify(tracks) },
     // Keep Three's multiline GLSL sources escaped in the generated script.
     supported: { 'template-literal': false },
   });

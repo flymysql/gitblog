@@ -5,6 +5,7 @@ import { mountAdminShell } from './admin-shell.js';
 import { getToken } from './auth.js';
 import { isTwikooReady, mountTwikoo } from './twikoo-comments.js';
 import { CONFIG } from './config.js';
+import { renderCommentText } from './comment-ink-preview.js';
 
 const OWNER_ORIGIN = 'https://gitpull.cn';
 const ENDPOINT = 'https://comments.gitpull.cn/admin';
@@ -74,7 +75,9 @@ const btn=(text,fn,cls='btn btn-secondary')=>{const b=el('button',text,cls);b.ty
       card.append(meta);
       if(c.href && c.href.startsWith(OWNER_ORIGIN+'/')){const a=el('a',c.term,'comment-admin-link');a.href=c.href;a.target='_blank';a.rel='noopener noreferrer';card.append(a)}
       else card.append(el('span',c.term||'未知位置','comment-admin-link'));
-      card.append(el('p',c.text||'（无文本）','comment-admin-text'));
+      const content=el('p','','comment-admin-text');
+      renderCommentText(content,c);
+      card.append(content);
       const actions=el('div','','comment-admin-actions');
       actions.append(btn(c.visible?'隐藏':'通过审核',()=>action({action:'moderate',id:c.id,value:!c.visible},c.visible?'已隐藏':'已通过审核'),c.visible?'btn btn-secondary':'btn btn-primary'));
       actions.append(btn(c.top?'取消置顶':'置顶',()=>action({action:'pin',id:c.id,value:!c.top},'置顶状态已更新')));

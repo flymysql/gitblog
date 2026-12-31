@@ -7,10 +7,10 @@
   <meta name="description" content="走进 Jimmy 的三维工作室，在书架翻读技术笔记和生活随笔，打开工具箱，或在访客簿上留言。">
   <meta name="theme-color" content="#1e2726">
   <link rel="icon" href="../assets/brand-plane.svg">
-  <link rel="modulepreload" href="dist/room.js?v=cc21941fdcaf">
+  <link rel="modulepreload" href="dist/room.js?v=4d4b1e547597">
   <link rel="preload" href="assets/entry.bin?v=896cae65022d" as="fetch" crossorigin>
   <link rel="preload" href="assets/preview.webp?v=951f89193a6d" as="image" crossorigin>
-  <link rel="stylesheet" href="dist/room.css?v=d278e9f6ceac">
+  <link rel="stylesheet" href="dist/room.css?v=d581f4950950">
 </head>
 <body>
   <main id="studio">
@@ -20,6 +20,10 @@
     <nav aria-label="工作室导航">
       <button id="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H14v-6h-4v6H3Z"/></svg>全景</button>
       <button data-go="books">文章</button><button data-go="tools">工具</button><button data-go="notes">留言板</button>
+      <button id="music" type="button" hidden aria-label="播放背景音乐" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>
+      </button>
       <a href="../">博客首页 ↗</a>
     </nav>
     <div class="pins"></div>
@@ -90,6 +94,6 @@
     retry.onclick = () => location.reload();
     setTimeout(() => { if (!document.getElementById('start').hidden) retry.hidden = false; }, 12000);
   </script>
-  <script type="module" src="dist/room.js?v=cc21941fdcaf"></script>
+  <script type="module" src="dist/room.js?v=4d4b1e547597"></script>
 </body>
 </html>

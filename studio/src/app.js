@@ -13,6 +13,7 @@ import {createExtras} from './extras.js';
 import {createLibrary} from './library.js';
 import {mountPaperHands} from './paper-hands.js';
 import {roomGestures,pinchToLeave} from './shelf-gestures.js';
+import {setupMusic} from './music.js';
 
 const q=sel=>document.querySelector(sel);
 const el=q('#studio'),canvas=q('canvas'),pins=q('.pins'),catalog=q('#catalog'),start=q('#start');
@@ -71,7 +72,7 @@ marker.rotation.x=-Math.PI/2;
 marker.visible=false;
 marker.raycast=()=>{};
 function stopWalking(){
-  alongShelf.cancel();walker.reset();resetStick();keys.clear();approach=null;marker.visible=false;
+  input?.stop();alongShelf.cancel();walker.reset();resetStick();keys.clear();approach=null;marker.visible=false;
 }
 function freeCamera(){
   if(!anim)return;
@@ -150,6 +151,8 @@ function look(yaw,pitch){
   current.aim.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(4).add(current.eye);
 }
 function locomotion(dt){
+  if(keys.size||axis.id!==null||approach||wall.isOpen())input.stop();
+  else input.step(dt);
   const k=n=>Number(keys.has(n));
   if(keys.has('ArrowRight')||keys.has('ArrowLeft')){
     const v=current.aim.clone().sub(current.eye).normalize();
@@ -228,6 +231,7 @@ function tick(t){
   if(anim||keys.size)schedule();
 }
 function resize(){
+  input.stop();
   const prev=w/h;w=el.clientWidth;h=el.clientHeight;if(!w||!h)return;
   if(phone.matches){
     if(roaming)setRoaming(false);
@@ -346,14 +350,15 @@ function tap(e){
   if(key){enter(key);return}
   leave({home:true});
 }
-function begin(_,event){
+function begin(contact,event){
   const v=current.aim.clone().sub(current.eye).normalize();
   // Track along the entire wall while browsing, including the empty
   // margins. Shift or the walk stick keeps free look available in the aisle.
-  const slide=library.show()&&!event?.shiftKey&&axis.id===null;
+  const slide=!contact?.span&&library.show()&&!event?.shiftKey&&axis.id===null;
+  const gain=event?.pointerType==='touch'&&!slide?1.15:1;
   return {yaw:Math.atan2(v.x,-v.z),pitch:Math.asin(v.y),z:alongShelf.origin(current.eye),slide,
     ...shelfScale(current.eye.x,w,h,camera.fov),
-    scale:2*Math.tan(camera.fov*Math.PI/360)/h};
+    scale:gain*2*Math.tan(camera.fov*Math.PI/360)/h};
 }
 function drag(start,dx,dy){
   if(view)return;
@@ -399,6 +404,7 @@ function zoom(factor){
   schedule();
 }
 function wheel(e){
+  input.stop();
   if(wall.isOpen())return;
   if(e.target.closest('.sl-sheet,.sx-surface,#catalog,input')&&
     !(e.ctrlKey&&e.deltaY>0&&window.visualViewport?.scale===1))return;
@@ -423,8 +429,11 @@ function togglePins(){
   q('#toggle').setAttribute('aria-pressed',String(!pins.hidden));schedule();
 }
 function events(){
+  setupMusic(q('#music'),STUDIO_MUSIC);
   const turn=(start,dx,dy)=>drag({...start,slide:false},dx,dy);
-  input=roomGestures(canvas,{begin,drag,turn,zoom,tap,hover:hoverAt,pins,activate:enter});
+  input=roomGestures(canvas,{begin,drag,turn,zoom,tap,hover:hoverAt,pins,activate:enter,schedule,reduced});
+  // Also brake when a finger lands on a control outside the scene canvas.
+  window.addEventListener('pointerdown',input.stop,true);
   for(const surface of [q('#letter'),q('#extras'),catalog]){
     pinchToLeave(surface,leaveCloseUp);
   }
@@ -448,6 +457,7 @@ function events(){
   q('#next').onclick=()=>navigate(places[(places.indexOf(selected)+1)%places.length],true);
   window.addEventListener('wheel',wheel,{passive:false});
   window.addEventListener('keydown',e=>{
+    input.stop();
     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||wall.isOpen()||letter.isOpen()||extras.isOpen())return;
     if(library.keyboard(e))return;
     if(e.key==='Escape'&&view){if(view!=='returning')back();return}
@@ -462,7 +472,7 @@ function events(){
   });
   window.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{keys.clear();resetStick();input.clear()});
-  document.addEventListener('visibilitychange',()=>{keys.clear();schedule()});
+  document.addEventListener('visibilitychange',()=>{keys.clear();input.clear();schedule()});
   window.addEventListener('popstate',()=>{
     wall.close();
     const path=location.hash.slice(1);
@@ -472,7 +482,7 @@ function events(){
   });
   new ResizeObserver(resize).observe(el);
   new ResizeObserver(schedule).observe(catalog);
-  new IntersectionObserver(([e])=>{active=e.isIntersecting;if(active)schedule()}).observe(el);
+  new IntersectionObserver(([e])=>{active=e.isIntersecting;if(active)schedule();else input.clear()}).observe(el);
 }
 function list(key){
   const filtered=visible.filter(stops[key].filter);

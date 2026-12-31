@@ -12,12 +12,12 @@ function simulate(callbacks={}){
   const canvas={style:{},setPointerCapture(){},ownerDocument:{defaultView:win}};
   const pins={};
   const input={taps:0,zoom:1,drag:0};
-  const {clear}=roomGestures(canvas,{
+  const {clear,stop,step}=roomGestures(canvas,{
     begin:pos=>pos, tap:()=>input.taps++, zoom:scale=>input.zoom*=scale,
     drag:(_,dx)=>input.drag=dx,pins,...callbacks
   });
-  function send(type,id,x,y=50){
-    canvas['on'+type]({type,pointerId:id,pointerType:'touch',clientX:x,clientY:y,button:0});
+  function send(type,id,x,y=50,timeStamp=0,pointerType='touch'){
+    canvas['on'+type]({type,pointerId:id,pointerType,clientX:x,clientY:y,button:0,timeStamp});
   }
   function flush(){
     for(const [id,fn] of [...frames])if(frames.delete(id))fn();
@@ -25,8 +25,91 @@ function simulate(callbacks={}){
   const target={closest:()=>({dataset:{go:'books'}})};
   const pinDown=(id,x)=>pins.onpointerdown({target,pointerId:id,pointerType:'touch',clientX:x,clientY:50,button:0});
   const pinClick=detail=>pins.onclick({target,detail});
-  return {send,input,clear,flush,pinDown,pinClick};
+  return {send,input,clear,stop,step,flush,pinDown,pinClick};
 }
+
+function swipe({slide=false,pointer='touch',reduced={matches:false},end='pointerup',release=64}={}){
+  const turns=[];
+  let requests=0;
+  const rig=simulate({
+    begin:()=>({slide,scale:.004}),
+    turn:(_,x,y)=>turns.push([x,y]),schedule:()=>requests++,reduced
+  });
+  rig.send('pointerdown',1,120,100,0,pointer);
+  rig.send('pointermove',1,75,120,30,pointer);
+  rig.send('pointermove',1,30,140,60,pointer);
+  rig.send(end,1,30,140,release,pointer);
+  return {...rig,turns,requests};
+}
+
+test('touch look coasts in the release direction, eases to rest and caps angular travel',()=>{
+  const destinations=[];
+  for(const hz of [30,60,120]){
+    const {step,turns,requests}=swipe();
+    assert.equal(requests,1);
+    for(let i=0;i<hz;i++)step(1/hz);
+    assert.ok(turns.length<=Math.ceil(hz*.25)+1);
+    let prev=0,increment=Infinity;
+    for(const [x,y] of turns){
+      assert.ok(x< -90&&y>40);
+      const angle=Math.hypot(x+90,y-40)*.004;
+      assert.ok(angle>prev&&angle-prev<increment&&angle<=.19001);
+      increment=angle-prev;prev=angle;
+    }
+    destinations.push(turns.at(-1));
+  }
+  assert.deepEqual(destinations[0],destinations[1]);
+  assert.deepEqual(destinations[0],destinations[2]);
+});
+
+test('touch inertia excludes shelves, mouse, holds, cancellations and reduced motion',()=>{
+  for(const options of [{slide:true},{pointer:'mouse'},{pointer:'pen'},{release:120},
+    {end:'pointercancel'},{end:'lostpointercapture'},{reduced:{matches:true}}]){
+    const {turns,requests,step}=swipe(options);
+    step(1/60);
+    assert.equal(requests,0);
+    assert.equal(turns.length,0);
+  }
+  for(const cancel of ['clear','stop','pointerdown','motion']){
+    const reduced={matches:false},rig=swipe({reduced});
+    rig.step(1/60);
+    if(cancel==='motion')reduced.matches=true;
+    else if(cancel==='pointerdown')rig.send('pointerdown',3,190,70,83);
+    else rig[cancel]();
+    rig.step(1/60);
+    assert.equal(rig.turns.length,1);
+  }
+});
+
+test('a quick correction carries the last direction instead of the first swipe',()=>{
+  const turns=[];
+  const {send,step}=simulate({begin:()=>({scale:.003}),schedule(){},turn:(_,x)=>turns.push(x)});
+  send('pointerdown',1,40,50,0);
+  send('pointermove',1,160,50,30);
+  send('pointermove',1,140,50,58);
+  send('pointerup',1,140,50,60);
+  step(1/60);
+  assert.ok(turns[0]<100);
+});
+
+test('only a two-finger turn can carry through the shelf, a pinch cancels the first flick',()=>{
+  for(const pinch of [true,false]){
+    const turns=[];
+    const {send,step}=simulate({begin:()=>({slide:true,scale:.003}),schedule(){},turn:(_,x)=>turns.push(x)});
+    send('pointerdown',1,60,50,0);
+    send('pointermove',1,90,50,15);
+    send('pointerdown',2,220,50,16);
+    send('pointermove',1,120,50,39);
+    send('pointermove',2,pinch?190:250,50,40);
+    send('pointerup',2,pinch?190:250,50,47);
+    step(1/60);
+    assert.deepEqual(turns,pinch?[]:[30]);
+    send('pointerup',1,120,50,49);
+    step(1/60);
+    if(pinch)assert.deepEqual(turns,[]);
+    else assert.ok(turns.at(-1)>30);
+  }
+});
 
 test('a label supports drag and one activation per tap or keyboard click',()=>{
   const keys=[];

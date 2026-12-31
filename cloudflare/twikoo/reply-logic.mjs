@@ -34,22 +34,52 @@ export async function sendEligibleReply(db, key, id, fetcher = fetch) {
   if (!row || !safeMail(row.recipient) || row.recipient.toLowerCase()===String(row.reply_mail||'').toLowerCase()) return {status:'ineligible'};
   const link=canonicalLink(row.term);
   if (!link) return {status:'ineligible'};
+  return deliver(db,key,fetcher,{
+    id, group:row.parent_id, limit:5, token:'gitblog-reply/'+id, to:row.recipient,
+    subject:'小红鸡博客：你的评论收到新回复',
+    text:'你在小红鸡博客的评论收到了一条新回复。点击以下文章地址查看：'+link+'\n此邮件由填写邮箱并选择回复通知的评论自动触发，不用于营销。'
+  });
+}
+
+// Only the stored moderation decision counts. Never echo a visitor's text,
+// address, title, link or drawing in an email to the owner.
+export async function notifySubmission(env,id,fetcher=fetch) {
+  const {DB:db,RESEND_API_KEY:key,MODERATION_EMAIL:owner}=env;
+  if (!key || !safeId(id)) return {status:'disabled'};
+  // Twikoo's post-submit spam check can update the timestamp immediately.
+  const row=await db.prepare('SELECT url,pid,isSpam,master,created FROM comment WHERE _id=?').bind(id).first();
+  if (!row) return {status:'ineligible'};
+  if (row.isSpam===0) return row.pid ? sendEligibleReply(db,key,id,fetcher) : {status:'ineligible'};
+  if (row.isSpam!==1 || row.master) return {status:'ineligible'};
+  if (!safeMail(owner)) return {status:'disabled'};
+  const label=row.pid?'评论回复':row.url==='/studio/wall'?'手写便签':
+    row.url==='gitblog-notes-feed'?'访客留言':row.url?.startsWith('tool-')?'工具页评论':'文章评论';
+  const time=new Date(row.created+8*3600000).toISOString().slice(0,16).replace('T',' ');
+  await ensureNoticeSchema(db);
+  return deliver(db,key,fetcher,{
+    id:'review-'+id, group:'moderation', limit:45, token:'gitblog-review/'+id, to:owner,
+    subject:'小红鸡博客 · 有一条'+label+'待审核',
+    text:'北京时间 '+time+'，收到一条新的'+label+'。\n\n登录博客后台，在「待审核」列表中查看并处理。\n'+BLOG+'/admin/comments.html'
+  });
+}
+
+async function deliver(db,key,fetcher,{id,group,limit,token,to,subject,text}) {
   const now=Date.now();
-  // Atomic quota, at most 90 notices globally and 5 per parent in a rolling day.
+  // The same atomic claim caps total sends while reserving room for replies.
   const since=now-86400000;
   const claim=await db.prepare(`INSERT OR IGNORE INTO gitblog_reply_notifications(reply_id,parent_id,state,created,updated)
     SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM gitblog_reply_notifications WHERE created>=?)<90
-    AND (SELECT count(*) FROM gitblog_reply_notifications WHERE parent_id=? AND created>=?)<5`)
-    .bind(id,row.parent_id,'claimed',now,now,since,row.parent_id,since).run();
+    AND (SELECT count(*) FROM gitblog_reply_notifications WHERE parent_id=? AND created>=?)<?`)
+    .bind(id,group,'claimed',now,now,since,group,since,limit).run();
   if (claim.meta?.changes!==1) return {status:'duplicate'};
   // Only minimal notification, no comment bodies, nicknames or author-controlled links.
   // Idempotency key protects uncertain retries made by the provider.
   let status='failed',providerId=null;
   try {
     const response=await fetcher('https://api.resend.com/emails',{
-      method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':'gitblog-reply/'+id},
-      body:JSON.stringify({from:SENDER,to:[row.recipient],subject:'小红鸡博客：你的评论收到新回复',
-        text:'你在小红鸡博客的评论收到了一条新回复。点击以下文章地址查看：'+link+'\n此邮件由填写邮箱并选择回复通知的评论自动触发，不用于营销。'})
+      method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':token},
+      signal:AbortSignal.timeout(10000),redirect:'manual',
+      body:JSON.stringify({from:SENDER,to:[to],subject,text})
     });
     if(response.ok) {
       const result=await response.json();
@@ -66,7 +96,7 @@ function hidePrivateFields(value) {
   if(!value||typeof value!=='object')return value;
   return Object.fromEntries(Object.entries(value).filter(([k])=>!['mail','mailMd5','avatar','ip','ipRegion','uid'].includes(k)).map(([k,v])=>[k,hidePrivateFields(v)]));
 }
-export function wrap(handler) {
+export function wrap(handler,fetcher=fetch) {
   return {async fetch(request,env,ctx) {
     let body;
     if(request.method==='POST') {
@@ -111,13 +141,13 @@ export function wrap(handler) {
     if(!['COMMENT_SUBMIT','COMMENT_SET_FOR_ADMIN','COMMENT_GET','GET_RECENT_COMMENTS'].includes(event))return response;
     let result;
     try{result=await response.clone().json()}catch{return response}
-    // Record the opted-in flag only after a valid comment was saved. No raw mail
-    // in this wrapper's log/notice table; original Twikoo D1 holds it privately.
+    // Only new submissions can open an owner alert. Administrative retries
+    // and manual hides never re-notify the owner.
     if(event==='COMMENT_SUBMIT' && result.code===0 && safeId(result.id)) {
-      const task=sendEligibleReply(env.DB,env.RESEND_API_KEY,result.id).catch(()=>{});
+      const task=notifySubmission(env,result.id,fetcher).catch(()=>{});
       ctx?.waitUntil(task);
     } else if(event==='COMMENT_SET_FOR_ADMIN' && result.code===0 && body?.set?.isSpam===false && safeId(body.id)) {
-      const task=sendEligibleReply(env.DB,env.RESEND_API_KEY,body.id).catch(()=>{});
+      const task=sendEligibleReply(env.DB,env.RESEND_API_KEY,body.id,fetcher).catch(()=>{});
       ctx?.waitUntil(task);
     }
     if(event==='COMMENT_GET'||event==='GET_RECENT_COMMENTS') {

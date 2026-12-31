@@ -17,6 +17,13 @@ html,body{margin:0;overflow:hidden;background:#19221f}
 #studio nav,#studio footer{position:absolute;display:flex;gap:1px;align-items:center;z-index:2}
 #studio nav,#studio footer button,#studio .hint,#studio .pins span{background:#152422af;backdrop-filter:blur(14px);border:1px solid #ffffff3b;box-shadow:0 3px 19px #1b170d1f;border-radius:32px}
 #studio nav{top:max(23px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));padding:4px}
+#studio #music{min-width:38px;padding:0}
+#studio #music[aria-pressed=true]{color:#f9ca8a}
+#studio #music[aria-pressed=true] svg:first-child,#studio #music[aria-pressed=false] svg:last-child{display:none}
+@media(max-width:360px){
+ #studio nav:has(#music:not([hidden])) :is(#home,a){padding:0 7px}
+ #studio nav:has(#music:not([hidden])) #home svg{display:none}
+}
 #studio footer{left:24px;right:24px;bottom:max(22px,env(safe-area-inset-bottom));justify-content:space-between;pointer-events:none}
 #studio footer button{pointer-events:auto;padding:0 18px;min-height:42px}
 #studio .hint{position:absolute;left:50%;transform:translateX(-50%);padding:8px 16px;font-size:12px;white-space:nowrap}
