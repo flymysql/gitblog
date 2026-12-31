@@ -13,3 +13,6 @@ cloudbase/.deploy-static/
 # 诊断时残留的写入测试文件
 .diagnose-*
 .diagnose/
+
+# Legacy raw comment snapshots must never return to public Pages.
+/data/cloudbase-backup/*.json

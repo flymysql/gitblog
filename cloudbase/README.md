@@ -319,24 +319,9 @@ cloudbase: {
 
 若需恢复浏览器 PAT 模式，将 `auth.editorMode` 改为 `"pat"`。
 
-## 11. 每日自动备份
+## 11. 历史备份已退役
 
-评论与访问统计可每天自动快照到仓库 `data/cloudbase-backup/latest.json`（仅保留最新一份）：
-
-```bash
-# 本地手动备份
-COMMENT_ADMIN_SECRET=xxx npm run backup:cloudbase
-```
-
-GitHub Actions 工作流 `.github/workflows/backup-cloudbase.yml` 会在 **北京时间 0:00** 执行并 commit。需在仓库 Secrets 配置：
-
-- `COMMENT_ADMIN_SECRET`（必填）
-- `TENCENTCLOUD_SECRETID` + `TENCENTCLOUD_SECRETKEY`（推荐；须与本地 `tcb login` 同一腾讯云账号，CI 走 Node SDK 调用）
-- 或 `CLOUDBASE_HTTP_URL`（云函数 HTTP 网关地址）
-
-首次使用前部署含导出接口的云函数：`npm run cloudbase:deploy-comments`
-
-详见 `data/cloudbase-backup/README.md`。
+博客已迁至 Cloudflare，旧公开原始快照和定时备份流程已退役，不要重新执行原始评论导出或提交 JSON。历史访问量来自仅含聚合数字的 `data/stats-baseline.json`。当前两套 D1 的灾备必须保存在公开仓库之外。详见 `data/cloudbase-backup/README.md`。
 
 ## 12. 故障排查
 
