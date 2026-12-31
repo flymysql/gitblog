@@ -16,7 +16,7 @@
       "path": "posts/ultracache-kv-cache-architecture.md",
       "urlKey": "20261229",
       "thumbnail": "../assets/uploads/2026/12/ultracache-architecture/figure-01.thumb.webp",
-      "buildPv": 1,
+      "buildPv": 2,
       "buildCm": 0
     },
     {
@@ -91,7 +91,7 @@
       "path": "posts/海门回声-黑鬼.md",
       "urlKey": "20260618",
       "thumbnail": "../assets/uploads/2026/06/heigui-cover.thumb.webp",
-      "buildPv": 638,
+      "buildPv": 639,
       "buildCm": 0
     },
     {
@@ -109,7 +109,7 @@
       "path": "posts/qq-farm-assistant-经典农场辅助.md",
       "urlKey": "20260617",
       "thumbnail": "../assets/uploads/2026/06/covers/qq-farm-assistant-经典农场辅助.thumb.webp",
-      "buildPv": 593,
+      "buildPv": 600,
       "buildCm": 0
     },
     {
@@ -167,7 +167,7 @@
       "path": "posts/peercache-decentralized-rdma-kv-cache.md",
       "urlKey": "20260601",
       "thumbnail": "../assets/uploads/2026/06/peercache_scaling_ladder.thumb.webp",
-      "buildPv": 467,
+      "buildPv": 468,
       "buildCm": 0
     },
     {
@@ -205,7 +205,7 @@
       "path": "posts/cpti-love-personality-test-intro.md",
       "urlKey": "20260514",
       "thumbnail": "assets/uploads/2026/05/cptijietu1.thumb.webp",
-      "buildPv": 467,
+      "buildPv": 468,
       "buildCm": 0
     },
     {
