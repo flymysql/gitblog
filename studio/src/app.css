@@ -20,6 +20,12 @@ html,body{margin:0;overflow:hidden;background:#19221f}
 #studio #music{min-width:38px;padding:0}
 #studio #music[aria-pressed=true]{color:#f9ca8a}
 #studio #music[aria-pressed=true] svg:first-child,#studio #music[aria-pressed=false] svg:last-child{display:none}
+#studio #music[aria-busy=true] svg{display:none}
+#studio #music[aria-busy=true]::after{content:"";width:14px;height:14px;border:2px solid #fff6;border-top-color:currentColor;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ #studio #music[aria-busy=true]::after{animation:music-loading .85s linear infinite}
+}
+@keyframes music-loading{to{transform:rotate(360deg)}}
 @media(max-width:360px){
  #studio nav:has(#music:not([hidden])) :is(#home,a){padding:0 7px}
  #studio nav:has(#music:not([hidden])) #home svg{display:none}

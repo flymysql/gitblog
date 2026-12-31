@@ -7,7 +7,7 @@ function player(tracks){
   let instances=0;
   const fake={
     paused:true,history:[],
-    play(){this.history.push(this.src);this.paused=false;this.onplay();return Promise.resolve()},
+    play(){this.history.push(this.src);this.paused=false;this.onplaying();return Promise.resolve()},
     pause(){this.paused=true;this.onpause()},
     removeAttribute(k){delete this[k]}
   };
@@ -26,7 +26,9 @@ test('a click starts quiet music, another pauses and the playlist wraps',()=>{
   const {button,fake}=player(['a','b']);
   assert.equal(button.hidden,false);
   assert.equal(button['aria-pressed'],'false');
+  assert.equal(fake.src,undefined);
   button.onclick();
+  assert.equal(fake.preload,'none');
   assert.equal(button['aria-pressed'],'true');
   assert.ok(fake.volume>0&&fake.volume<.3);
   button.onclick();
@@ -38,6 +40,27 @@ test('a click starts quiet music, another pauses and the playlist wraps',()=>{
   assert.deepEqual(fake.history,['a','a','b','a']);
   fake.pause();
   assert.equal(button['aria-pressed'],'false');
+});
+
+test('a slow audio request can be cancelled without a late rejection breaking the next click',async()=>{
+  const {button,fake}=player(['a']);
+  let rejectFirst,aborted=false;
+  const play=fake.play;
+  fake.play=()=>new Promise((_,reject)=>{rejectFirst=reject});
+  fake.load=()=>{aborted=true};
+  button.onclick();
+  assert.equal(button['aria-busy'],'true');
+  assert.match(button.title,/取消/);
+  button.onclick();
+  assert.ok(aborted);
+  assert.equal(fake.src,undefined);
+  assert.equal(button['aria-busy'],'false');
+  fake.play=play;
+  button.onclick();
+  rejectFirst(new Error('cancelled'));
+  await Promise.resolve();
+  assert.equal(button.title,'暂停背景音乐');
+  assert.equal(fake.src,'a');
 });
 
 test('a single track loops and rejected playback can be retried by hand',async()=>{
