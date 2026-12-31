@@ -3,6 +3,7 @@
 // 保留源码 assets/js|css 供开发/后台使用；读者页 HTML 指向 assets/dist/*.min.*
 // ============================================================================
 import esbuild from 'esbuild';
+import { createHash } from 'node:crypto';
 import {
   readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSync, unlinkSync,
 } from 'node:fs';
@@ -152,9 +153,33 @@ function inlineCssImports(entryPath, seen = new Set()) {
   return css;
 }
 
+// The optional WebGL room stays out of the homepage bundle and SW precache.
+// Its shader, meshes and baked lightmap need to come from the same build.
+export async function bundleStudio() {
+  if (!existsSync('studio/src/app.js')) return;
+  await esbuild.build({
+    entryPoints: { room: 'studio/src/app.js' },
+    outdir: 'studio/dist', bundle: true, format: 'esm', minify: true,
+    target: 'es2022', legalComments: 'inline',
+    // Keep Three's multiline GLSL sources escaped in the generated script.
+    supported: { 'template-literal': false },
+  });
+  const hash = createHash('sha256');
+  const files = ['dist/room.js', 'dist/room.css', ...readdirSync('studio/assets')
+    .filter(f => /\.(webp|bin)$/.test(f)).sort().map(f => 'assets/' + f)];
+  for (const name of files) hash.update(name).update(readFileSync(join('studio', name)));
+  const version = hash.digest('hex').slice(0, 12);
+  const entry = 'studio/index.html';
+  const previous = readFileSync(entry, 'utf8');
+  const html = previous.replace(/(dist\/room\.(?:css|js))(?:\?v=[\da-f]+)?/g, '$1?v=' + version);
+  if (html !== previous) writeFileSync(entry, html);
+}
+
 export async function bundleAssets() {
   mkdirSync(DIST, { recursive: true });
   const version = readVersion();
+
+  await bundleStudio();
 
   for (const [out, src] of Object.entries(JS_ENTRIES)) {
     await esbuild.build({

@@ -12,6 +12,15 @@ on:
       - 'assets/js/post.js'
       - 'assets/js/archives.js'
       - 'assets/js/home.js'
+      - 'assets/js/notes.js'
+      - 'assets/js/ink-*.js'
+      - 'assets/css/ink-guestbook.css'
+      - 'assets/css/home.css'
+      - 'notes.html'
+      - 'assets/js/editorial-home.js'
+      - 'studio/**'
+      - 'scripts/bundle-assets.mjs'
+      - 'scripts/home-shell-html.mjs'
       - 'assets/js/tags.js'
       - 'assets/js/series.js'
       - 'assets/js/article-groups.js'
@@ -77,8 +86,9 @@ jobs:
           BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
         run: npm run build
 
-      - name: Verify static article discovery
+      - name: Verify studio and static article discovery
         run: |
+          node --test studio/test/*.mjs
           node scripts/verify-seo-push.mjs
           node scripts/verify-static-discovery.mjs
           node scripts/verify-archive-client.mjs
@@ -87,7 +97,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json data/stats-public.json assets/og post post.html tools sw.js assets/dist index.html archives.html tags.html series.html
+          git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json data/stats-public.json assets/og post post.html tools sw.js assets/dist studio/dist studio/index.html index.html notes.html 404.html offline.html archives.html tags.html series.html
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else

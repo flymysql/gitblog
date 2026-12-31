@@ -1,13 +1,13 @@
 // Shared static and fallback rendering. No runtime framework or extra network.
 import {tagStyle} from './tag-palette.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function bentoHero({description, motto, avatar, title='小红鸡', author='Jimmy', aboutHref, archiveHref, statsHtml}) {
+export function bentoHero({description, motto, avatar, title='小红鸡', author='Jimmy', aboutHref, archiveHref, studioHref, statsHtml}) {
   return `<div class="hero-link bento-hero">
     <div class="bento-intro"><div class="bento-intro-content">
       <span class="hero-kicker">THE INTERNET IS MY NOTEBOOK.</span>
       <h1 class="hero-title">你好，<br>我是 <span>${esc(author)}.</span></h1>
       <p class="hero-subtitle">${esc(description)}</p>
-      <div class="hero-links"><a class="bento-primary" href="${esc(archiveHref)}">探索我的博客 →</a><a class="bento-secondary" href="${esc(aboutHref)}">了解更多 ↗</a></div>
+      <div class="hero-links"><a class="bento-primary" href="${esc(archiveHref)}">探索我的博客 →</a><a class="bento-secondary" href="${esc(studioHref)}">进入 3D 工作室 ↗</a><a class="bento-secondary" href="${esc(aboutHref)}">了解更多 ↗</a></div>
     </div></div>
     <div class="bento-profile">
       <a class="profile-person" href="${esc(aboutHref)}"><img class="profile-avatar" src="${esc(avatar)}" width="60" height="60" alt="" decoding="async"><div><strong>${esc(title)}</strong><small>GitPull.cn · Personal blog</small></div></a>

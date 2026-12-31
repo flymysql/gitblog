@@ -4,7 +4,8 @@
 
 import { initSite } from './site.js';
 import { setMeta } from './seo.js';
-import { isCommentsReady, mountNotesComments } from './comments-embed.js';
+import { isCommentsReady } from './comments-embed.js';
+import { mountGuestbook } from './ink-guestbook.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -27,5 +28,5 @@ const $ = sel => document.querySelector(sel);
     return;
   }
 
-  mountNotesComments(host);
+  mountGuestbook(host);
 })();

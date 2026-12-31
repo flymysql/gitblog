@@ -22,7 +22,7 @@ function loadTwikoo() {
   return loader;
 }
 
-export function mountTwikoo(target, term) {
+export function mountTwikoo(target, term, {onSubmit} = {}) {
   const child = document.createElement('div');
   child.id = 'gitblog-twikoo-' + (++mountId);
   const status = document.createElement('p');
@@ -72,7 +72,7 @@ export function mountTwikoo(target, term) {
   observer.observe(child, { subtree: true, childList: true, attributes: true });
   loadTwikoo().then(twikoo => {
     if (!child.isConnected) { cleanup(); return; }
-    return twikoo.init({ envId: CONFIG.twikoo.envId, el: '#' + child.id, path: term, lang: 'zh-CN' });
+    return twikoo.init({ envId: CONFIG.twikoo.envId, el: '#' + child.id, path: term, lang: 'zh-CN', onSubmit });
   }).then(check).catch(() => { cleanup(); fail(); });
   return true;
 }

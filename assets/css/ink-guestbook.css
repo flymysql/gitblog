@@ -1,0 +1,71 @@
+.ink,.ink-shared{
+  --ink-green:#254c40;
+  --ink-line:#a7946e66;
+  width:100%;max-width:660px;margin:0 auto 16px;box-sizing:border-box;
+  color:var(--text-main,#243e38);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif
+}
+.ink [hidden]{display:none!important}
+.ink button,.ink-shared button{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;min-width:40px;gap:6px;padding:0 7px;background:transparent;
+  border:0;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;
+  white-space:nowrap;border-radius:9px;transition:background .16s
+}
+.ink button:disabled{opacity:.35;cursor:default}
+.ink button:focus-visible,.ink-shared button:focus-visible{outline:2px solid #be7f34;outline-offset:2px}
+.ink button:not(:disabled):hover,.ink-shared button:hover{background:#9980551a}
+.ink svg,.ink-shared svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ink-head,.ink-history,.ink-tools,.ink-actions,.ink-colors,.ink-shared figcaption{
+  display:flex;justify-content:space-between;align-items:center
+}
+.ink-head{margin:0 0 4px}
+.ink [data-action=fold]{padding:0 3px;font-weight:600;gap:7px}
+.ink [data-action=fold] svg:last-child{width:14px}
+.ink [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.ink-paper{
+  overflow:hidden;border-radius:10px;border:1px solid var(--ink-line);
+  background:radial-gradient(circle at center,#b5a88b61 .7px,transparent 1px) 0 0/16px 16px,#fffcf2;
+  box-shadow:inset 0 2px 5px #6b4a1a0c;position:relative;user-select:none;-webkit-user-select:none
+}
+.ink canvas,.ink-shared canvas,.ink-art canvas,.ink-preview{
+  display:block;width:100%;height:auto;max-width:100%;aspect-ratio:3/2
+}
+.ink-paper canvas{cursor:crosshair;-webkit-touch-callout:none}
+.ink-guide{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;pointer-events:none;color:#887955;font:15px/2 "Songti SC",STSong,serif;letter-spacing:.08em}
+.ink-guide svg{width:80px;height:26px;stroke-width:1.8}
+.ink-tools{gap:4px;padding:5px 0}
+.ink-colors{flex:1;max-width:234px;margin-right:auto}
+.ink .ink-colors button{flex:1;padding:0;min-width:0}
+.ink-colors button:before{
+  content:"";width:20px;height:20px;background:var(--pigment);border-radius:100%;
+  box-shadow:inset 0 1px 3px #0002,0 1px 1px #0002;border:1px solid #fff4
+}
+.ink-colors [aria-pressed=true]:before{outline:2px solid var(--pigment);outline-offset:3px}
+.ink [data-action=width]{min-width:52px;font-size:13px}
+.ink [data-action=width] i{width:var(--nib);height:var(--nib);background:currentColor;border-radius:100%}
+.ink [data-action=eraser][aria-pressed=true]{background:#af694c30;color:#b64824}
+.ink-actions{padding-top:6px;border-top:1px solid var(--ink-line);gap:6px}
+.ink-actions button{font-size:13px}
+.ink [data-action=attach],.ink [data-action=attach]:not(:disabled):hover{
+  padding:0 18px;background:var(--ink-green);color:white;border-radius:22px;font-weight:600
+}
+.ink [data-action=attach]:not(:disabled):hover{background:#336a57}
+.ink.ink-attached .ink-head{display:none}
+.ink-result{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid var(--ink-line);border-radius:10px}
+.ink-result strong{font-size:15px}
+.ink-result strong+div{font-size:12px;color:var(--text-secondary)}
+.ink-thumb{width:46%;max-width:240px}
+.ink-thumb canvas,.ink-art canvas,.ink-preview,.ink-shared canvas{border:1px solid var(--ink-line,#a7946e66);border-radius:8px;box-sizing:border-box}
+.ink-result button{font-size:13px;text-decoration:underline;text-underline-offset:4px;padding:0 9px 0 0}
+.ink p.ink-status{font-size:13px;line-height:1.6;color:#b34838;margin:6px 0}
+.ink-art,.ink-preview{display:block;max-width:500px;margin:10px 0}
+.ink-art canvas,.ink-preview{width:100%;height:auto}
+.ink-shared figcaption{padding:6px 0}
+@media(max-width:720px){
+  .ink{margin-bottom:12px}
+  .ink .ink-history button{min-width:37px;padding:0 5px}
+  .ink+*~div .tk-submit .tk-textarea__inner{font-size:16px}
+  .notes-page .tk-comments>.tk-submit>.tk-row>.tk-avatar{display:none}
+  main.notes-page .notes-giscus-host{padding:10px 12px}
+  .ink [data-action=attach]{padding:0 13px}
+}

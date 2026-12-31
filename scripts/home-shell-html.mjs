@@ -185,7 +185,7 @@ export function buildHeroShell({
       : `<div class="stat saobby-slot saobby-slot-stat" data-saobby-slot="site" data-saobby-prefix="${label}" hidden></div>`)
     : '';
   const statsHtml = `<div class="stat"><strong>${postCount}</strong>篇文章</div><div class="stat"><strong>${tagCount}</strong>个主题</div>${saobbyStat}`;
-  return bentoHero({description, motto, avatar, author, title:siteTitle, aboutHref, archiveHref:buildRootPath('archives.html',pathPrefix), statsHtml});
+  return bentoHero({description, motto, avatar, author, title:siteTitle, aboutHref, studioHref:buildRootPath('studio/',pathPrefix),archiveHref:buildRootPath('archives.html',pathPrefix), statsHtml});
 
 }
 

@@ -1,0 +1,41 @@
+#studio:has(#library:not([hidden])) :is(.heading,.pins,footer,#interact){display:none}
+#library{position:absolute;inset:0;pointer-events:none}
+#library .library-bar{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(23px,env(safe-area-inset-top))}
+#library :is(.library-caption,.shelf-search){pointer-events:auto;background:#18211de0;border:1px solid #f7e1bd52;border-radius:30px;display:flex;align-items:center;box-shadow:0 3px 14px #150d062b;backdrop-filter:blur(14px);padding:4px}
+#library button:hover{background:#ffffff18}
+#library .shelf-search{padding-inline:14px;gap:7px}
+#library input{height:38px;color:#fff;border:0;background:transparent;width:clamp(122px,12vw,180px);font:inherit;min-width:0}
+#library input::placeholder{color:#fffefaad}
+#library #matches{font-size:12px;color:#f0d6a7;white-space:nowrap;font-variant-numeric:tabular-nums}
+#library .library-caption{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:min(82vw,760px);gap:4px;padding:6px}
+#library .library-caption button{font:22px/1 Georgia,serif;min-width:42px;height:42px;background:#ffffff0f}
+#library #book-title{display:block;background:none;font:500 15px/1.45 -apple-system,"PingFang SC",sans-serif;overflow:hidden;white-space:normal;min-width:0;height:auto;padding:3px 14px}
+#library #book-title:disabled{cursor:default;color:#fff8e9}
+#library #book-title small{display:block;font-size:11px;color:#e4c79b;letter-spacing:.06em}
+#library #book-title:enabled:hover{color:#ffdc96}
+#library .library-caption button:not(:disabled):not(#book-title):hover{background:#fff3}
+#library #step-back{font:inherit;font-size:13px;font-weight:600;gap:4px;padding:0 14px;background:#fff8e9;color:#21382f;flex:none}
+#library .library-caption #step-back:hover{background:#e4f0e1}
+#library .gesture-hint::after{content:"滚轮缩小退后 · Shift 拖动转身"}
+@media(max-width:720px),(pointer:coarse){
+  #library .gesture-hint::after{content:"双指捏合退后 · 平移转身"}
+  #library .library-caption button{min-height:44px;min-width:44px}
+  #library #step-back{padding:0 10px}
+  #library #book-title small{letter-spacing:0}
+}
+@media(max-width:720px){
+  #library .library-bar{left:12px;top:max(18px,env(safe-area-inset-top));right:186px}
+  #library .shelf-search{padding:0 10px}
+  #library input{width:0;flex:1;font-size:16px}
+  #library #matches{display:none}
+  #library #book-title{font-size:13px;max-height:80px;padding:3px;overflow:auto}
+  #library .library-caption{width:calc(100vw - 24px);max-width:none;justify-content:space-between;bottom:max(12px,env(safe-area-inset-bottom));border-radius:24px}
+  #library #book-title{flex:1}
+  #library .shelf-search{min-height:44px}
+}
+@media(max-width:360px){#library #step-back svg{display:none}#library .gesture-hint::after{content:"双指捏合退后"}}
+@media(max-height:500px){
+  #library .library-bar{top:6px}
+  #library .library-caption{bottom:6px;width:max-content;padding:2px;max-width:68vw}
+  #library #book-title small{display:none}
+}

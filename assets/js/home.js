@@ -10,7 +10,8 @@ import { initPageviews, bszSiteStatsHtml, buildSitePvStatHtml, queueArticleListV
 import { preloadPvBeacon } from './cloudflare-pv.js';
 import { commentPathForPost } from './comment-term.js';
 import { setMeta, setJsonLd } from './seo.js';
-import { isCommentsReady, mountNotesComments } from './comments-embed.js';
+import { isCommentsReady } from './comments-embed.js';
+import { mountGuestbook } from './ink-guestbook.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -106,7 +107,7 @@ function renderHero(posts) {
   }
 
   const statsInner = `<div class="stat"><strong>${posts.length}</strong>篇文章</div><div class="stat"><strong>${tagCount.size}</strong>个主题</div>${siteStatHtml}`;
-  hero.innerHTML = bentoHero({description:CONFIG.site.description,motto:CONFIG.site.motto,avatar:CONFIG.site.avatar?.startsWith(CONFIG.site.url+'/') ? new URL(CONFIG.site.avatar).pathname : CONFIG.site.avatar,author:CONFIG.site.author,title:CONFIG.site.title,aboutHref:postPath('about'),archiveHref:rootPath('archives.html'),statsHtml:statsInner});
+  hero.innerHTML = bentoHero({description:CONFIG.site.description,motto:CONFIG.site.motto,avatar:CONFIG.site.avatar?.startsWith(CONFIG.site.url+'/') ? new URL(CONFIG.site.avatar).pathname : CONFIG.site.avatar,author:CONFIG.site.author,title:CONFIG.site.title,aboutHref:postPath('about'),studioHref:rootPath('studio/'),archiveHref:rootPath('archives.html'),statsHtml:statsInner});
 
 }
 
@@ -733,7 +734,7 @@ const MOBILE_COLLAPSE_AFTER_POSTS = 5;
             <div class="home-notes-giscus" id="homeNotesGiscusRoot"></div>
           </li>`;
         const root = $('#homeNotesGiscusRoot');
-        if (root) mountNotesComments(root);
+        if (root) mountGuestbook(root);
       }
     } else {
       ul.classList.remove('post-list--giscus');
