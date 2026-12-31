@@ -5,15 +5,19 @@ export const phoneHome={eye:[4.08,1.63,.54],aim:[-3.13,.84,-1.53],fov:61};
 
 // Frame the shelf beyond the chair from the east aisle. Ease into the normal
 // first-person lens as the visitor walks up to the worktop or the library.
-export function portraitFov(aspect,eye){
+export function portraitFov(aspect,eye,aim){
   const distance=Math.hypot(eye.x-phoneHome.eye[0],eye.z-phoneHome.eye[2]);
   const opening=clamp(360*Math.atan(.585/aspect)/Math.PI,76,112);
-  return phoneHome.fov+(opening-phoneHome.fov)*(1-smootherstep(distance,.1,3.65));
+  const room=phoneHome.fov+(opening-phoneHome.fov)*(1-smootherstep(distance,.1,3.65));
+  if(!aim||aim.z<=eye.z)return room;
+  // Widen the view smoothly as the visitor turns to the long note wall.
+  const facing=(aim.z-eye.z)/Math.hypot(aim.x-eye.x,aim.z-eye.z);
+  return room+(opening-room)*smootherstep(facing,.48,.95);
 }
 
 // Label stems keep the touch targets off the objects and out of each
 // other's way. The dot stays anchored to the actual 3D position.
-const offsets={books:-72,desk:86,notes:82,tools:90,window:-94,about:-98,rack:-62,light:-86};
+const offsets={books:-72,desk:86,notes:82,tools:90,window:-94,about:-98,rack:-62,light:-86,wall:-53};
 const shifts={desk:-34,rack:-46,about:-34,tools:15};
 export function placeLabels(points,w,h){
   const placed=new Map();

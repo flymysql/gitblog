@@ -1,10 +1,13 @@
 import './app.css';
+import {createProjectDesk} from './project-desk.js';
 import {phoneHome as portrait,portraitFov,placeLabels} from './phone-layout.js';
 import {createWalker} from './walker.js';
 import {aisleX,fieldOfView,retreatAim,shelfScale,shelfWalk,zoomControl} from './camera-controls.js';
 import './library.css';
 import * as T from 'three';
 import {makeScene} from './scene.js';
+import {createWall} from './wall.js';
+import {wallZ} from './wall-layout.js';
 import {createLetter} from './letter.js';
 import {createExtras} from './extras.js';
 import {createLibrary} from './library.js';
@@ -18,13 +21,14 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const {clamp,lerp,smootherstep}=T.MathUtils;
 const vec=a=>new T.Vector3(...a);
 const stops={
-  desk:{label:'开源项目',title:'工作台上的项目',pin:[1.09,1.34,-1.38],eye:[.51,1.61,.86],aim:[1.14,1.19,-1.38],fov:47,filter:p=>p.tags.includes('项目介绍')||/dsh|harness/i.test(p.title)},
+  desk:{label:'开源项目',pin:[1.09,1.34,-1.38],eye:[.51,1.61,.86],aim:[1.14,1.19,-1.38],fov:47},
   rack:{label:'机柜',title:'分布式存储',pin:[-2.73,1.32,-1.90],eye:[-2.36,1.51,.01],aim:[-2.69,1.23,-2.04],fov:51,filter:p=>p.tags.includes('分布式存储')||p.tags.includes('AI 基础设施')},
   window:{label:'海门回声',title:'窗外的故事',pin:[2.34,2.31,-3.34],eye:[1.97,1.82,-2.37],aim:[4.67,.37,-12],fov:49,filter:p=>p.tags.some(t=>['随想','邻家酒肆','海门回声'].includes(t))},
   books:{label:'文章书架',pin:[-4.16,1.69,1.83]},
   light:{label:'旧文',pin:[.08,1.6,-1.31],eye:[.5,1.56,.23],aim:[-.01,1.22,-1.33],fov:48,post:'20190101-2'},
   about:{label:'关于我',pin:[-1.67,2.33,-3.27],eye:[-1.08,1.7,-1.11],aim:[-1.28,1.92,-3.26],fov:48,post:'about'},
   tools:{label:'工具箱',pin:[2.26,1.01,-.92],eye:[3.21,1.54,.34],aim:[2.21,.91,-1.02],fov:47},
+  wall:{label:'便签墙',pin:[0,3.14,5.43]},
   notes:{label:'留言板',pin:[-1.22,.827,1.01],eye:[-1.1,1.58,2.28],aim:[-1.28,.77,.9],fov:48}
 };
 const free={eye:[3.32,1.73,5.12],aim:[-1.46,1.36,-.56],fov:48};
@@ -32,9 +36,10 @@ const paper={eye:[.18,1.47,.02],aim:[-.123,.85,-1.033],fov:48};
 const keys=new Set(),places=Object.keys(stops),dots=new Map(),named=k=>Object.hasOwn(stops,k);
 const letter=createLetter({host:q('#letter'),base,onClose:back,onOutside:outside,onRead:key=>navigate('read/'+key),
   onPlace:key=>key==='home'?leave({home:true}):navigate(key)});
-const extras=createExtras({host:q('#extras'),base,onClose:back,onOutside:outside,onFrame:frameGestures});
-let renderer,scene,lighting,lift,letterCenter,library,posts=[],visible=[],prior=null,view='',anim=null;
+const extras=createExtras({host:q('#extras'),base,onWall:()=>leave({wall:true}),onClose:back,onOutside:outside,onFrame:frameGestures});
+let renderer,scene,lighting,lift,letterCenter,library,desk,wall,posts=[],visible=[],prior=null,view='',anim=null;
 let w=0,h=0,raf=0,last=0,active=true,loaded=false,selected='',epoch=0;
+let afterFirstFrame;
 const camera=new T.PerspectiveCamera(46,1,.041,150);
 const current={eye:vec(free.eye),aim:vec(free.aim),fov:45,side:0,dim:0,zoom:0,lift:0,lens:1};
 const ray=new T.Raycaster(),point=new T.Vector3();
@@ -57,7 +62,7 @@ function move(to,ms,done){
 }
 const walker=createWalker(),stick=q('#stick'),action=q('#interact'),roam=q('#roam');
 const alongShelf=shelfWalk(walker),lensControl=zoomControl();
-const labels={rack:'查看机柜',desk:'查看项目',window:'眺望海岸',notes:'翻开留言簿',tools:'打开工具箱',light:'点灯读旧文',letters:'拿起信封',about:'关于我'};
+const labels={wall:'写张便签',rack:'查看机柜',desk:'查看项目',window:'眺望海岸',notes:'翻开留言簿',tools:'打开工具箱',light:'点灯读旧文',letters:'拿起信封',about:'关于我'};
 const axis={x:0,y:0,id:null};
 let nearby='',roaming=false,walkBody,approach=null,exitTo=null;
 const marker=new T.Mesh(new T.RingGeometry(.123,.15,48),new T.MeshBasicMaterial({
@@ -200,7 +205,7 @@ function tick(t){
   proximity();
   walkBody(current.eye,current.aim,!view&&!anim,dt,reduced.matches);
   const ratio=w/h;
-  const wide=ratio<.86?portraitFov(ratio,current.eye):clamp(360*Math.atan(1.033/ratio)/Math.PI,40,86);
+  const wide=ratio<.86?portraitFov(ratio,current.eye,current.aim):clamp(360*Math.atan(1.033/ratio)/Math.PI,40,86);
   const close=isNarrow()?clamp(360*Math.atan(Math.tan(current.fov*Math.PI/360)*1.72)/Math.PI,51,86):current.fov;
   camera.clearViewOffset();camera.aspect=ratio;camera.fov=lerp(roaming?clamp(75/Math.sqrt(ratio),53,74):wide,close,current.zoom);
   camera.fov=fieldOfView(camera.fov,current.lens,Math.max(94,camera.fov));
@@ -210,9 +215,16 @@ function tick(t){
     camera.setViewOffset(w,h,isNarrow()?0:shift,isNarrow()?shift:0,w,h);
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  wall.update(camera);
   library?.animate(t,dt,camera);
   lift(current.lift);lighting(current.dim);renderer.render(scene,camera);
   if(!view&&!roaming&&!library.show()&&!pins.hidden)positionPins();
+  if(afterFirstFrame){
+    start.hidden=true;
+    performance.mark('studio-interactive');
+    requestAnimationFrame(afterFirstFrame);
+    afterFirstFrame=null;
+  }
   if(finished)finished();
   if(anim||keys.size)schedule();
 }
@@ -288,14 +300,20 @@ function positionPins(){
 }
 function pick(x,y){
   ray.setFromCamera({x:x/w*2-1,y:1-y/h*2},camera);
-  const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.visible);
+  const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.visible&&h.object.material?.visible!==false);
   const obj=hit?.object,spot=obj?.userData.spot;
   const floor=obj?.material?.name==='floor'?hit.point:null;
-  const key=spot==='library'?'books':named(spot)||spot==='letters'?spot:'';
-  return {book:library.bookFor(obj),key,floor};
+  const plaster=obj?.material?.name==='plaster'&&Math.abs(hit.point.z-wallZ)<.01;
+  const key=plaster?'wall':spot==='library'?'books':named(spot)||spot==='letters'?spot:'';
+  return {book:library.bookFor(obj),key,floor,hit};
 }
 function readLatest(){if(visible.length)navigate('read/'+visible[0].urlKey)}
+function writeNote(pickResult){
+  freeCamera();stopWalking();input.clear();
+  wall.open(pickResult?.key==='wall'?pickResult.hit:null);
+}
 function enter(key){
+  if(key==='wall'){writeNote();return}
   if(key==='letters'){readLatest();return}
   if(key==='books'){
     if(view)leave({shelf:true});
@@ -309,6 +327,9 @@ function interact(){
     const hit=pick(w/2,h/2);
     const book=library.focused()||hit.book||library.nearest(ray);
     if(book)takeBook(book);
+  }else if(nearby==='wall'){
+    const hit=pick(w/2,h/2);
+    writeNote(hit);
   }else if(nearby)enter(nearby);
 }
 function outside(e){
@@ -317,7 +338,9 @@ function outside(e){
 }
 function tap(e){
   if(view){outside(e);return}
-  const {book,key,floor}=pick(e.clientX,e.clientY);
+  const hit=pick(e.clientX,e.clientY);
+  const {book,key,floor}=hit;
+  if(key==='wall'){writeNote(hit);return}
   if(book){takeBook(book);return}
   if(floor){startWalk(floor);return}
   if(key==='books'&&library.show()){leave({home:true});return}
@@ -377,6 +400,7 @@ function zoom(factor){
   schedule();
 }
 function wheel(e){
+  if(wall.isOpen())return;
   if(e.target.closest('.sl-sheet,.sx-surface,#catalog,input')&&
     !(e.ctrlKey&&e.deltaY>0&&window.visualViewport?.scale===1))return;
   e.preventDefault();
@@ -425,7 +449,7 @@ function events(){
   q('#next').onclick=()=>navigate(places[(places.indexOf(selected)+1)%places.length],true);
   window.addEventListener('wheel',wheel,{passive:false});
   window.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||letter.isOpen()||extras.isOpen())return;
+    if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||wall.isOpen()||letter.isOpen()||extras.isOpen())return;
     if(library.keyboard(e))return;
     if(e.key==='Escape'&&view){if(view!=='returning')back();return}
     if(view)return;
@@ -441,6 +465,7 @@ function events(){
   window.addEventListener('blur',()=>{keys.clear();resetStick();input.clear()});
   document.addEventListener('visibilitychange',()=>{keys.clear();schedule()});
   window.addEventListener('popstate',()=>{
+    wall.close();
     const path=location.hash.slice(1);
     if(path==='books')exitTo={shelf:true};
     const book=history.state?.fromShelf&&path.startsWith('read/')?library.forPost(postFor(path.slice(5))):null;
@@ -464,6 +489,7 @@ function list(key){
 function navigate(path,replace=false,book=null){
   if(!loaded||view===path)return;
   if(path==='books'){enter(path);return}
+  if(path==='wall'){leave({wall:true});return}
   if(path.startsWith('read/')&&!postFor(path.slice(5)))return;
   const state={studio:true,depth:(history.state?.depth||0)+(replace?0:1),fromShelf:!!book};
   if(replace)history.replaceState(state,'','#'+path);
@@ -472,6 +498,7 @@ function navigate(path,replace=false,book=null){
 }
 function back(){
   if(history.state?.studio&&history.state.depth){history.back();return}
+  if(view.startsWith('desk/')){navigate('desk',true);return}
   history.replaceState(null,'',location.pathname+location.search);route('');
 }
 function leave(dest){
@@ -483,6 +510,7 @@ function leave(dest){
   if(history.state?.depth){history.go(-history.state.depth);return}
   route('');
 }
+const wallView={eye:[0,1.68,1.57],aim:[0,1.78,5.47],fov:52};
 function resume(dest){
   prior=null;selected='';
   library.clear();
@@ -492,6 +520,7 @@ function resume(dest){
   }
   const start=()=>{
     if(dest.floor)startWalk(dest.floor);
+    else if(dest.wall)startWalk(vec(wallView.eye),{target:vec(wallView.aim)});
     else if(dest.shelf)toShelf();
     else if(dest.retreat)stepBack(false);
   };
@@ -513,16 +542,36 @@ function route(path,book=null){
     path='';
   }
   input.clear();stopWalking();
+  if(path==='wall'||path.startsWith('wall-v1.')){
+    history.replaceState(null,'',location.pathname+location.search);
+    view='';prior=null;selected='';anim=null;
+    desk.close();catalog.hidden=true;
+    letter.close();extras.close();el.inert=false;el.classList.remove('in-hand');
+    delete el.dataset.view;
+    library.clear();setRoaming(false);lensControl.arm();
+    Object.assign(current,pose(wallView,0,0));
+    if(path!=='wall')wall.fromLink('#'+path);
+    schedule();return;
+  }
   const post=path.startsWith('read/')?postFor(path.slice(5)):null;
-  const key=named(path)?path:'';
+  const repoName=path.match(/^desk\/([\w.-]{1,100})$/)?.[1];
+  const key=repoName?'desk':named(path)?path:'';
+  const inDesk=catalog.hasAttribute('data-projects');
+  if(inDesk&&key!=='desk')desk.close();
   if(!view&&(key||post))prior=snapshot();
   if(letter.isOpen()&&post){
     view=path;el.dataset.view=view;letter.open(post);return;
   }
   const closing=letter.isOpen();
   letter.close();extras.close();el.inert=false;el.classList.remove('in-hand');
-  view=post?path:key;
+  view=post||repoName?path:key;
   if(view)el.dataset.view=view;else delete el.dataset.view;
+  if(key==='desk'){
+    selected='desk';catalog.hidden=false;
+    if(!inDesk){library.clear();move(pose(stops.desk,1),1050)}
+    desk.open(repoName);
+    return;
+  }
   catalog.hidden=true;anim=null;
   if(!view){
     selected='';
@@ -581,24 +630,35 @@ function route(path,book=null){
   }else move(pose(place),post?850:990,arrive);
 }
 async function init(){
-  const [world,index]=await Promise.all([makeScene(canvas),fetch(new URL('data/posts.json',base),{cache:'no-cache'}).then(r=>r.json())]);
+  const progress=q('#start progress'),status=q('#start [role=status]');
+  function report(value){
+    progress.value=value;
+    const message=value===1?'正在准备房间…':'正在下载模型 · '+Math.floor(value*100)+'%';
+    if(status.textContent!==message)status.textContent=message;
+  }
+  const [world,index]=await Promise.all([
+    makeScene(canvas,schedule,report),
+    fetch(new URL('data/posts.json',base),{cache:'no-cache'}).then(r=>r.json())
+  ]);
   ({scene,renderer,lighting,lift,letterCenter,walk:walkBody}=world);
   posts=index.posts.filter(p=>p.urlKey&&p.title&&!p.draft);
   visible=posts.filter(p=>!['about','welcome'].includes(p.urlKey)&&!p.page).sort((a,b)=>b.date.localeCompare(a.date));
   scene.add(marker);
-  mountPaperHands(world.handModel,q('#letter .sl-sheet'));
+  wall=createWall(scene,schedule);
+  desk=createProjectDesk(catalog,{
+    back,select:name=>navigate('desk/'+name),
+    display:(items,item)=>{world.setDeskScreen(items,item);schedule()}
+  });
+  afterFirstFrame=()=>world.refine(hand=>mountPaperHands(hand,q('#letter .sl-sheet')));
   library=createLibrary({scene,posts:visible,schedule,reduced,hands:world.hands,onFind:toShelf,onTake:takeBook});
   setupPins();events();resize();loaded=true;
   const initial=location.hash.slice(1);
   if(initial==='books'){history.replaceState(null,'',location.pathname+location.search);toShelf()}
   else if(initial)route(initial);
-  else if(!reduced.matches&&w/h>1.3){
-    current.eye.set(1.46,1.58,4.43);current.aim.set(-.06,1.315,-1.14);move(pose(front(),0,0),1650);
-  }
-  start.hidden=true;
 }
 function fail(e){
   console.error(e);
+  afterFirstFrame=null;q('#start progress').hidden=true;q('#retry').hidden=false;
   start.hidden=false;q('#start [role=status]').textContent='工作室暂时无法加载。请检查网络和 WebGL 2，或直接浏览博客。';
 }
 canvas.addEventListener('webglcontextlost',fail);

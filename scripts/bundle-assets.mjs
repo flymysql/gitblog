@@ -157,21 +157,21 @@ function inlineCssImports(entryPath, seen = new Set()) {
 // Its shader, meshes and baked lightmap need to come from the same build.
 export async function bundleStudio() {
   if (!existsSync('studio/src/app.js')) return;
+  const digest = path => createHash('sha256').update(readFileSync(join('studio', path))).digest('hex').slice(0, 12);
+  const versions = Object.fromEntries(readdirSync('studio/assets').sort()
+    .filter(name => /\.(webp|bin)$/.test(name)).map(name => [name, digest('assets/' + name)]));
   await esbuild.build({
     entryPoints: { room: 'studio/src/app.js' },
     outdir: 'studio/dist', bundle: true, format: 'esm', minify: true,
     target: 'es2022', legalComments: 'inline',
+    define: { STUDIO_ASSETS: JSON.stringify(versions) },
     // Keep Three's multiline GLSL sources escaped in the generated script.
     supported: { 'template-literal': false },
   });
-  const hash = createHash('sha256');
-  const files = ['dist/room.js', 'dist/room.css', ...readdirSync('studio/assets')
-    .filter(f => /\.(webp|bin)$/.test(f)).sort().map(f => 'assets/' + f)];
-  for (const name of files) hash.update(name).update(readFileSync(join('studio', name)));
-  const version = hash.digest('hex').slice(0, 12);
   const entry = 'studio/index.html';
   const previous = readFileSync(entry, 'utf8');
-  const html = previous.replace(/(dist\/room\.(?:css|js))(?:\?v=[\da-f]+)?/g, '$1?v=' + version);
+  const html = previous.replace(/((?:dist\/room\.(?:css|js)|assets\/[\w.-]+\.(?:bin|webp)))(?:\?v=[\da-f]+)?/g,
+    (_, path) => path + '?v=' + digest(path));
   if (html !== previous) writeFileSync(entry, html);
 }
 

@@ -79,6 +79,7 @@ function articleContents(source, root, article) {
           const key = path.match(/^post\/([\w-]+)(?:\/(?:index\.html)?)?$/)?.[1];
           if (url.pathname === article.pathname && url.hash) el.dataset.anchor = url.hash.slice(1);
           else if (key && !url.hash) el.dataset.key = key;
+          else if (path === 'studio/' && !url.search && url.hash === '#books') el.dataset.place = 'books';
           else if (!url.hash && !url.search && (path === 'studio/' || path === 'notes.html')) {
             el.dataset.place = path === 'studio/' ? 'home' : 'notes';
           }

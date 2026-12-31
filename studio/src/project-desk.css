@@ -1,0 +1,79 @@
+/* Project browser shares the other collections' paper panel and camera offset. */
+#studio #catalog[data-projects] {
+  height:min(690px,calc(100dvh - 48px));
+  padding-block:12px 15px;
+}
+#studio #catalog[data-projects] > :not(#project-panel) {display:none}
+#project-panel {
+  min-height:0;flex:1;display:flex;flex-direction:column;
+  --rule:1px solid #405b482f;
+}
+#project-panel :is(.project-top,.project-title,.project-bottom,.project-meta,.project-facts) {
+  display:flex;align-items:center;gap:12px;
+}
+#project-panel :is(.project-top,.project-title,.project-bottom) {justify-content:space-between}
+#project-panel :is([data-project-back],.project-top a) {padding:0}
+#project-panel .project-top a {font:600 13px ui-monospace,Menlo,monospace;color:#326858}
+#project-panel .project-top :is(a,button):hover {color:#984f24}
+#project-panel .project-title {border-bottom:var(--rule);padding:7px 0 13px}
+#project-panel .project-title h2 {margin:0;overflow-wrap:anywhere;line-height:1.26;letter-spacing:-.025em}
+#project-panel .project-title span,#project-panel small {font-size:12px;color:#546459}
+#project-panel .project-title span {white-space:nowrap}
+#project-panel .project-title span:empty {display:none}
+#project-panel .project-body {
+  flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#b6c0b3 transparent;outline-offset:-3px;overflow-wrap:anywhere;
+}
+#project-panel .project-row {
+  position:relative;display:block;text-align:left;width:100%;padding:14px 24px 14px 1px;
+  border-radius:0;white-space:normal;outline-offset:-3px;
+}
+#project-panel .project-row + .project-row {border-top:var(--rule)}
+#project-panel .project-row::after {
+  content:'';position:absolute;right:7px;top:calc(50% - 4px);width:7px;height:7px;
+  border:solid #75837a;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);
+}
+#project-panel .project-row:hover {color:#984f24;background:#ae8a4110}
+#project-panel strong {font-size:16px;font-weight:630;line-height:1.3}
+#project-panel .project-row .project-meta {margin-top:6px}
+#project-panel :is(.project-meta,.project-facts) {
+  font-size:12px;line-height:1.4;font-weight:450;color:#526456;flex-wrap:wrap;gap:5px 13px;
+}
+#project-panel .project-language::before {
+  content:'';display:inline-block;vertical-align:1px;width:8px;height:8px;border-radius:50%;
+  background:var(--dot);margin-right:6px;
+}
+#project-panel .project-stars {color:#88632f}
+#project-panel time {margin-left:auto;font-variant-numeric:tabular-nums}
+#project-panel .project-body > .project-meta {margin:17px 0 7px}
+#project-panel .project-body p {
+  font-size:15px;line-height:1.75;white-space:pre-line;user-select:text;-webkit-user-select:text;
+  margin:14px 0;
+}
+#project-panel .project-excerpt {border-top:var(--rule);margin-top:16px;padding-top:15px;font-size:13px;color:#4b5d51}
+#project-panel .project-excerpt h3 {letter-spacing:.05em;margin:0;color:#316758;font-size:13px}
+#project-panel .project-excerpt p {margin-top:8px;font-size:14px}
+#project-panel .project-bottom {border-top:var(--rule);padding-top:11px}
+#project-panel :is([data-refresh],[data-repository]) {background:#245749;color:white;min-height:40px;padding:0 16px}
+#project-panel :is([data-refresh],[data-repository]):hover {background:#143d34}
+#project-panel [data-refresh]:disabled {cursor:wait;opacity:.65}
+@media(max-width:720px) and (min-height:501px){
+  #studio[data-view^="desk"] .heading {display:none}
+  #studio #catalog[data-projects] {height:56dvh;padding:5px 17px 10px}
+  #project-panel .project-title {padding:3px 0 9px}
+  #project-panel .project-row {padding-block:10px}
+  #project-panel .project-row .project-meta {margin-top:4px}
+  #project-panel .project-bottom {padding-top:7px}
+  #project-panel strong {font-size:15px}
+  #project-panel .project-body p {font-size:14px}
+}
+@media(max-height:500px) {
+  #studio #catalog[data-projects] {height:94dvh;padding-block:4px 7px}
+  #project-panel .project-title {padding:0 0 6px}
+  #project-panel .project-row {padding-block:9px}
+  #project-panel .project-bottom {padding-top:5px}
+}
+@media(max-width:370px){
+  #project-panel .project-meta {column-gap:8px}
+  #project-panel [data-repository] {padding-inline:11px}
+}

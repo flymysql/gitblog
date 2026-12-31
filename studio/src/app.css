@@ -42,11 +42,24 @@ html,body{margin:0;overflow:hidden;background:#19221f}
 #entries button{border-top:1px solid #8b988446;padding:14px 5px 14px 0;text-align:left;border-radius:0;display:block;width:100%;white-space:normal;font-size:15px;line-height:1.53;font-weight:600}
 #entries time{display:block;font:12px/1.4 ui-monospace,Menlo,monospace;color:#6c7266;margin-bottom:6px}
 #entries button:hover,#catalog .shelf-top button:hover{color:#a55028}
-#start{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#f6f3eb;color:#233e37;z-index:5}
-#start .loading-mark{display:flex;gap:10px;align-items:center;font-size:43px;letter-spacing:-.055em}
-#start img{width:37px;filter:grayscale(.8)}
-#start .fallback{display:flex;flex-wrap:wrap;justify-content:center}
-#start a{text-decoration:underline;text-underline-offset:5px}
+#start{background:#24312d;z-index:5}
+#start img{width:100%;height:100%;object-fit:cover;display:block}
+#start .entry{position:absolute;inset:0;padding:max(22px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-left));background:linear-gradient(#0c181bd6,transparent 34%);text-shadow:0 1px 7px #101718}
+#start strong{font-size:clamp(30px,3vw,43px);line-height:1;letter-spacing:-.055em}
+#start strong span{color:#f9ca8a}
+#start p{font-size:13px;margin:8px 0;max-width:25em}
+#start progress{display:block;width:149px;height:3px;border:0;border-radius:5px;overflow:hidden;appearance:none;background:#ffffff47;accent-color:#f9ca8a}
+#start progress::-webkit-progress-bar{background:transparent}
+#start progress::-webkit-progress-value{background:#f9ca8a}
+#start progress::-moz-progress-bar{background:#f9ca8a}
+#wall-status{position:absolute;left:50%;top:max(80px,calc(env(safe-area-inset-top) + 68px));transform:translateX(-50%);width:max-content;max-width:90%;background:#152c25ed;box-shadow:0 4px 20px #1114;border:1px solid #ffffff45;border-radius:16px;padding:10px 16px;pointer-events:none;z-index:4}
+#start .fallback{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(23px,env(safe-area-inset-top));display:flex;flex-wrap:wrap}
+#studio #start a:hover,#studio #retry{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:660px){
+  #start .entry{padding-inline:18px;background:linear-gradient(#0c181be8,transparent max(240px,32%))}
+  #start .fallback{position:static;margin:10px 0 0 -10px}
+  #studio #start a{padding:0 10px;min-height:44px}
+}
 #studio.in-hand .heading{display:none}
 #studio #roam{margin-left:auto;margin-right:8px}
 #studio #roam[aria-pressed=true]{background:#fdf6e6;color:#21382f}

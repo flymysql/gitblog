@@ -218,6 +218,10 @@ function nearest(eye,aim) {
     const t=(-4.19-eye.x)/dx;
     consider('books',-4.19,clamp(eye.y+t*dy,.56,2.75),clamp(eye.z+t*dz,-.16,4.40),2.28);
   }
+  if (dz>.45*flat) {
+    const t=(5.47-eye.z)/dz;
+    consider('wall',clamp(eye.x+t*dx,-3.76,3.76),clamp(eye.y+t*dy,.44,3.12),5.47,2.1);
+  }
   if (dz<0) {
     const t=(-3.34-eye.z)/dz;
     consider('window',clamp(eye.x+t*dx,-.24,4.67),clamp(eye.y+t*dy,1,3.21),-3.34,2.05);

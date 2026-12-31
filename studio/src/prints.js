@@ -165,6 +165,78 @@ function screen(terminal) {
   return canvas;
 }
 
+// A single reusable canvas for the physical monitor, allocated on first visit.
+// The overlay carries the full description, so the monitor uses large type.
+export function createDeskPrint() {
+  const {canvas,ctx,fill,text,circle,line,fade}=paper(1280,720,1.25);
+  const white='#edf4ff', muted='#abbad1', blue='#78bdff', green='#7ee2a4';
+  const stats=new Intl.NumberFormat('en',{notation:'compact'});
+  function fit(value,width){
+    const chars=Array.from(value);
+    if(ctx.measureText(value).width<=width)return value;
+    while(chars.length&&ctx.measureText(chars.join('')+'…').width>width)chars.pop();
+    return chars.join('')+'…';
+  }
+  function summary(value){
+    ctx.font='500 42px '+sans;
+    let row='', y=341;
+    // Keep English words intact, splitting only words wider than the panel.
+    for(const word of value.replace(/\s+/g,' ').match(/[a-zA-Z0-9_.-]+|./gu)||[]){
+      const parts=ctx.measureText(word).width>1150?Array.from(word):[word];
+      for(const part of parts){
+        if(ctx.measureText(row+part).width>1150){
+          if(y===521){text(fit(row.trimEnd()+'…',1150),58,y,white,42);return}
+          text(row,58,y,white,42);row='';y+=60;
+        }
+        row+=row?part:part.trimStart();
+      }
+    }
+    text(row,58,y,white,42);
+  }
+  function language(name,x,y){
+    if(!name)return;
+    const colors={JavaScript:'#f1e05a',Python:'#5eabeb',HTML:'#ff7f64','C++':'#f58abb',Java:'#d79c64'};
+    circle(x,y-12,12,colors[name]||green);
+    ctx.font='500 34px '+sans;
+    text(fit(name,235),x+26,y,muted,34);
+  }
+  function draw(repos,selected){
+    fill(0,0,1280,720,'#0d141e');
+    fill(0,0,1280,69,'#222e41');
+    ['#ff7166','#f6bd4a','#61d486'].forEach((c,i)=>circle(35+i*32,34,10,c));
+    text('github.com/flymysql',640,45,muted,30,mono,500,'center');
+    fill(0,69,1280,178,'#131e2d');
+    line([[66,133],[66,187],[111,161],[111,122]],green,7);
+    for(const [x,y] of [[66,132],[66,187],[111,122]]){
+      circle(x,y,12,green);circle(x,y,5,'#131e2d');
+    }
+    ctx.font='700 62px '+sans;
+    text(fit('flymysql / '+(selected?.name||'Repositories'),1075),150,177,white,62,sans,700);
+    fill(0,246,1280,2,'#354458');fill(52,242,178,7,'#ff9973');
+    if(selected){
+      summary(selected.description||'github.com/flymysql/'+selected.name);
+      fill(58,574,1164,2,'#354458');
+      language(selected.language,72,655);
+      text('★ '+stats.format(selected.stars),368,655,'#ffda80',40);
+      text(stats.format(selected.forks)+' forks',603,655,white,38);
+      text(selected.updated_at.slice(0,10),1220,655,muted,35,mono,500,'right');
+    }else{
+      text('Recently updated',58,314,muted,32,sans,600);
+      text(repos.length+' public',1220,314,muted,32,mono,500,'right');
+      repos.slice(0,3).forEach((repo,i)=>{
+        const y=408+i*116;
+        ctx.font='600 46px '+sans;
+        text(fit(repo.name,630),58,y,blue,46,sans,600);
+        language(repo.language,734,y);
+        text('★ '+stats.format(repo.stars),1220,y,'#ffda80',38,sans,500,'right');
+        if(i<2)fill(58,y+43,1164,2,'#303d51');
+      });
+    }
+    fill(0,0,1280,720,fade(500,720,1280,0,['#86b8f200','#86b8f206','#b3dfff24']));
+  }
+  return {canvas,draw};
+}
+
 function plate(mail) {
   const w = mail ? 1024 : 1536, h = mail ? 256 : 192;
   const { canvas, ctx, fill, line, text, circle, fade, grain, random } = paper(w,h,1);

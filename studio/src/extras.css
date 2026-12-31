@@ -101,6 +101,8 @@ dialog.studio-extras {
   text-decoration: none;
 }
 .studio-extras .sx-source { margin-left: auto; font-size: 13px; }
+.studio-extras .sx-wall { font-size:13px; margin-left:auto; font-weight:650; padding-inline:4px }
+.studio-extras[data-kind="notes"] .sx-source { margin-left:0 }
 .studio-extras .sx-close { width: 44px; margin-right: -6px; }
 .studio-extras :is(.sx-source,button):hover { text-decoration: underline; text-underline-offset: 4px; }
 .studio-extras .sx-close:hover { background: #82958b38; }

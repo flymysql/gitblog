@@ -7,7 +7,11 @@
   <meta name="description" content="走进 Jimmy 的三维工作室，在书架翻读技术笔记和生活随笔，打开工具箱，或在访客簿上留言。">
   <meta name="theme-color" content="#1e2726">
   <link rel="icon" href="../assets/brand-plane.svg">
-  <link rel="stylesheet" href="dist/room.css?v=6c185bbab734">
+  <link rel="modulepreload" href="dist/room.js?v=a0a5bb8d1b2c">
+  <link rel="preload" href="assets/geometry.bin?v=4d7ed3811c56" as="fetch" crossorigin>
+  <link rel="preload" href="assets/preview.webp?v=951f89193a6d" as="image" crossorigin>
+  <link rel="preload" href="../data/posts.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="dist/room.css?v=bf5f874c4ca3">
 </head>
 <body>
   <main id="studio">
@@ -49,16 +53,42 @@
       <h2></h2>
       <div id="entries"></div>
       <div class="shelf-end"><span>选一篇，展开信纸</span><button id="next">下一站 →</button></div>
+      <section id="project-panel" hidden>
+        <div class="project-top">
+          <button type="button" data-project-back>← 回到房间</button>
+          <a href="https://github.com/flymysql" target="_blank" rel="noopener noreferrer">@flymysql ↗</a>
+        </div>
+        <div class="project-title"><h2></h2><span></span></div>
+        <div class="project-body" tabindex="0"></div>
+        <div class="project-bottom">
+          <small role="status"></small>
+          <button type="button" data-refresh>刷新</button>
+          <a data-repository hidden target="_blank" rel="noopener noreferrer">前往 GitHub 仓库 ↗</a>
+        </div>
+      </section>
     </aside>
     <div id="start">
-      <div class="loading-mark"><img src="../assets/brand-plane.svg" alt=""><strong>Jimmy.</strong></div>
-      <p role="status">正在布置海边工作室…</p>
-      <div class="fallback"><a href="../">博客首页</a><a href="../archives.html">文章</a><a href="../tools/">工具</a><a href="../notes.html">留言板</a></div>
-      <noscript>开启 JavaScript 后可以在房间里走动。</noscript>
+      <picture>
+        <source media="(max-aspect-ratio: 86/100)" srcset="assets/phone.webp?v=19504acd68c9">
+        <img src="assets/room.webp?v=9d5953a7b22e" alt="" fetchpriority="high">
+      </picture>
+      <div class="entry">
+        <strong>Jimmy<span>.</span></strong>
+        <p role="status">正在打开工作室…</p>
+        <progress aria-label="下载房间模型"></progress>
+        <div class="fallback"><a href="../">博客首页</a><a href="../archives.html">文章</a><a href="../tools/">工具</a><a href="../notes.html">留言板</a></div>
+        <button type="button" id="retry" hidden>重新加载</button>
+        <noscript>开启 JavaScript 后可以在房间里走动。</noscript>
+      </div>
     </div>
   </main>
   <div id="letter" hidden></div>
   <div id="extras" hidden></div>
-  <script type="module" src="dist/room.js?v=6c185bbab734"></script>
+  <script>
+    const retry = document.getElementById('retry');
+    retry.onclick = () => location.reload();
+    setTimeout(() => { if (!document.getElementById('start').hidden) retry.hidden = false; }, 12000);
+  </script>
+  <script type="module" src="dist/room.js?v=a0a5bb8d1b2c"></script>
 </body>
 </html>

@@ -7,6 +7,8 @@ const SW_VERSION = '20261231123018';
 const STATIC_CACHE = `static-${SW_VERSION}`;
 const PAGE_CACHE = `pages-${SW_VERSION}`;
 const RUNTIME_CACHE = `runtime-${SW_VERSION}`;
+// Studio URLs carry individual content hashes and survive blog releases.
+const STUDIO_CACHE = 'gitblog-studio-v1';
 
 // 离线时降级到的 fallback 页（首次安装时预缓存）
 const OFFLINE_URL = 'offline.html';
@@ -67,7 +69,8 @@ self.addEventListener('activate', event => {
       self.registration.navigationPreload ? self.registration.navigationPreload.enable().catch(() => {}) : null,
       caches.keys().then(keys =>
         Promise.all(keys
-        .filter(k => ![STATIC_CACHE, PAGE_CACHE, RUNTIME_CACHE].includes(k))
+        .filter(k => /^(?:static|pages|runtime)-\d+$/.test(k) &&
+          ![STATIC_CACHE, PAGE_CACHE, RUNTIME_CACHE].includes(k))
         .map(k => caches.delete(k)))
       ),
     ]).then(() => self.clients.claim())
@@ -111,6 +114,12 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  if (/^\?v=[0-9a-f]{12}$/.test(url.search) &&
+      /\/studio\/(?:dist\/[\w.-]+\.(?:js|css)|assets\/[\w.-]+\.(?:webp|bin))$/.test(pathname)) {
+    if (!request.headers.has('range')) event.respondWith(studioAsset(request, event));
+    return;
+  }
+
   // 静态资源：stale-while-revalidate
   if (/\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|json|xml|txt|webmanifest)$/i.test(pathname)
       || /\/studio\/assets\/(?:geometry|person)\.bin$/.test(pathname)) {
@@ -124,12 +133,29 @@ self.addEventListener('fetch', event => {
           return res;
         }).catch(() => cached);
         // The studio explicitly asks for the latest catalogue, even after a SW update.
-        if (request.cache === 'no-cache' && pathname.endsWith('/data/posts.json')) return network;
+        if (request.cache === 'no-cache' &&
+            (pathname.endsWith('/data/posts.json') || pathname.endsWith('/studio/projects.json'))) return network;
         return cached || network;
       })
     );
   }
 });
+
+async function studioAsset(request, event) {
+  const hit = await caches.match(request, { cacheName: STUDIO_CACHE }).catch(() => null);
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.status === 200 && !response.redirected && !response.headers.get('content-type')?.includes('text/html')) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(STUDIO_CACHE).then(async cache => {
+      await cache.put(request, copy);
+      // Keep the previous version for tabs still running the older room.
+      const versions = await cache.keys(request, { ignoreSearch: true });
+      await Promise.all(versions.slice(0, -2).map(key => cache.delete(key)));
+    }).catch(() => {}));
+  }
+  return response;
+}
 
 async function handleHtml(request, event) {
   const url = new URL(request.url);

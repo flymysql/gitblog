@@ -12,6 +12,16 @@ const anchors=[
   ['tools','工具箱',2.26,1.01,-.92],['notes','留言板',-1.22,.827,1.01]
 ];
 
+test('a portrait turn to the corkboard widens the view and preserves the desk lens on return',()=>{
+  const eye={x:0,z:1.57};
+  for(const aspect of [320/568,390/844,430/932]){
+    const opening=portraitFov(aspect,eye,{x:0,z:5.47});
+    const span=2*Math.tan(opening*Math.PI/360)*aspect*(5.47-eye.z);
+    assert.ok(span>4.2&&opening<=112);
+    assert.equal(portraitFov(aspect,eye,{x:0,z:-1}),portraitFov(aspect,eye));
+  }
+});
+
 test('portrait overview keeps the library, desk and eight separate touch labels visible',()=>{
   for(const [w,h] of [[320,568],[360,740],[375,667],[375,812],[390,844],[414,896],[430,932]]){
     const eye=new Vector3(...phoneHome.eye);

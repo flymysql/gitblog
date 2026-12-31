@@ -19,6 +19,7 @@ on:
       - 'notes.html'
       - 'assets/js/editorial-home.js'
       - 'studio/**'
+      - 'scripts/update-studio-projects.mjs'
       - 'scripts/bundle-assets.mjs'
       - 'scripts/home-shell-html.mjs'
       - 'assets/js/tags.js'
@@ -81,6 +82,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Refresh public GitHub projects for offline readers
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/update-studio-projects.mjs
+
       - name: Generate sitemap / rss / prerender posts
         env:
           BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
@@ -97,6 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add studio/projects.json
           git add sitemap.xml rss.xml robots.txt manifest.webmanifest data/posts.json data/search.json data/stats-public.json assets/og post post.html tools sw.js assets/dist studio/dist studio/index.html index.html notes.html 404.html offline.html archives.html tags.html series.html
           if git diff --cached --quiet; then
             echo "No changes to commit"

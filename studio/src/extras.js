@@ -65,7 +65,7 @@ const flyleaf = `
     </div>
   </aside>`;
 
-export function createExtras({ host, base, onClose, onOutside, onFrame }) {
+export function createExtras({ host, base, onClose, onOutside, onFrame, onWall }) {
   const tools = new URL('tools/', base);
   const notes = new URL('notes.html', base);
   const dialog = document.createElement('dialog');
@@ -77,6 +77,7 @@ export function createExtras({ host, base, onClose, onOutside, onFrame }) {
         <header class="sx-bar">
           <button class="sx-back" type="button" hidden>← 工具列表</button>
           <h2 class="sx-title"></h2>
+          <button class="sx-wall" type="button" hidden>去便签墙 →</button>
           <a class="sx-source" target="_blank" rel="noopener noreferrer">打开原页 ↗</a>
           <button class="sx-close" type="button" aria-label="关闭并返回工作室" autofocus>
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3L15 15M15 3L3 15"/></svg>
@@ -97,6 +98,8 @@ export function createExtras({ host, base, onClose, onOutside, onFrame }) {
   const barTitle = get('.sx-title');
   const back = get('.sx-back');
   const exit = get('.sx-close');
+  const wall = get('.sx-wall');
+  wall.onclick = onWall;
   const nativeLink = get('.sx-source');
   const view = get('.sx-view');
   const notice = get('.sx-notice');
@@ -218,6 +221,7 @@ export function createExtras({ host, base, onClose, onOutside, onFrame }) {
     if (isOpen()) close();
     opener = document.activeElement;
     kind = dialog.dataset.kind = next;
+    wall.hidden = next !== 'notes';
     const title = next === 'notes' ? '留言板' : '工具箱';
     barTitle.textContent = title;
     dialog.setAttribute('aria-label', title);

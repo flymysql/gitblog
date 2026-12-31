@@ -1,34 +1,70 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {printTexture} from './prints.js';
+import {createDeskPrint,printTexture} from './prints.js';
 import {keyAtlas} from './keycaps.js';
 import {createPerson} from './person.js';
+import {decodeGeometry} from './geometry-codec.js';
+import {regions} from './preview-layout.js';
 
-const version=new URL(import.meta.url).search;
-const asset=name=>'assets/'+name+version;
+const versions=STUDIO_ASSETS;
+const asset=name=>'assets/'+name+'?v='+versions[name];
 const srgb=T.SRGBColorSpace;
-const loader=new T.TextureLoader();
-async function texture(file,color=false,tile=false) {
-  const tex=await loader.loadAsync(asset(file));
-  tex.flipY=false;
-  if(color)tex.colorSpace=srgb;
-  if(tile)tex.wrapS=tex.wrapT=T.RepeatWrapping;
-  tex.anisotropy=4;
-  return tex;
-}
-async function loadGeometry(file='geometry.bin') {
+const loader=new T.ImageLoader();
+
+async function loadGeometry(file,onProgress) {
   const response=await fetch(asset(file));
   if(!response.ok)throw new Error('GLB not found');
-  let data=await response.arrayBuffer();
+  const size=Number(response.headers.get('content-length'));
+  let bytes=0;
+  const report=onProgress&&size>0&&response.body&&typeof TransformStream!=='undefined';
+  const body=report?new Response(response.body.pipeThrough(new TransformStream({
+    transform(chunk,controller){
+      bytes+=chunk.byteLength;
+      onProgress(Math.min(1,bytes/size));
+      controller.enqueue(chunk);
+    }
+  }))):response;
+  let data=await body.arrayBuffer();
+  onProgress?.(1);
   if(new Uint8Array(data)[0]===31){
     const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
     data=await new Response(stream).arrayBuffer();
   }
-  return (await new GLTFLoader().parseAsync(data,'')).scene;
+  return (await new GLTFLoader().parseAsync(decodeGeometry(data),'')).scene;
 }
-async function surface(name){
-  const [map,roughnessMap,normalMap]=await Promise.all([texture(name+'-color.webp',true,true),texture(name+'-rough.webp',false,true),texture(name+'-normal.webp',false,true)]);
-  return {map,normalMap,roughnessMap,roughness:.96,normalScale:new T.Vector2(1.15,1.15)};
+
+// Keep texture slots and shader variants stable when the full maps arrive.
+async function materials(jobs){
+  const atlas=await loader.loadAsync(asset('preview.webp')).catch(()=>null);
+  async function texture(name,color=false,tile=false){
+    const url=asset(name+'.webp');
+    let image;
+    if(atlas){
+      const [x,y,w,h]=regions[name]||[0,0,1,1];
+      image=document.createElement('canvas');
+      image.width=w;image.height=h;
+      const ctx=image.getContext('2d');
+      if(regions[name])ctx.drawImage(atlas,x,y,w,h,0,0,w,h);
+      else{ctx.fillStyle='#8080ff';ctx.fillRect(0,0,1,1)}
+    }else image=await loader.loadAsync(url);
+    const tex=new T.Texture(image);
+    tex.flipY=false;
+    if(color)tex.colorSpace=srgb;
+    if(tile)tex.wrapS=tex.wrapT=T.RepeatWrapping;
+    tex.anisotropy=4;tex.needsUpdate=true;
+    if(atlas)jobs.set(name,async()=>{
+      const full=await loader.loadAsync(url);
+      tex.dispose();tex.image=full;tex.needsUpdate=true;
+    });
+    return tex;
+  }
+  async function surface(name){
+    const [map,roughnessMap,normalMap]=await Promise.all([
+      texture(name+'-color',true,true),texture(name+'-rough',false,true),texture(name+'-normal',false,true)
+    ]);
+    return {map,normalMap,roughnessMap,roughness:.96,normalScale:new T.Vector2(1.15,1.15)};
+  }
+  return Promise.all([texture('bounce',true),texture('coast',true),surface('floor'),surface('oak')]);
 }
 function withBakedLight(shader){
   // Cycles already includes the diffuse part of sky and sunlight. Retain glossy reflections.
@@ -45,11 +81,12 @@ const scenery={
   photo2:'../assets/uploads/2026/09/dsh-desktop-cover.thumb.webp',
   shelfPhoto:'../assets/uploads/2026/06/covers/海门回声-一个寂静的生日夜晚.thumb.webp'
 };
-export async function makeScene(canvas){
+export async function makeScene(canvas,schedule,onProgress){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const scene=new T.Scene();
-  const [model,gi,coast,floor,oak,body]=await Promise.all([
-    loadGeometry(),texture('bounce.webp',true),texture('coast.webp',true),surface('floor'),surface('oak'),loadGeometry('person.bin')
+  const jobs=new Map();
+  const [model,[gi,coast,floor,oak]]=await Promise.all([
+    loadGeometry('geometry.bin',onProgress),materials(jobs)
   ]);
   gi.channel=1;
   const env=document.createElement('canvas');
@@ -89,7 +126,7 @@ export async function makeScene(canvas){
   for(const part of [...model.children]){
     if(part.userData.spot==='letters')letter.attach(part);
   }
-  const mats=new Map(),prints=[],jobs=[];
+  const mats=new Map(),prints=[];
   for(const group of [model,letter])group.traverse(obj=>{
     if(!obj.isMesh)return;
     let p=obj;while(p&&!p.userData.spot)p=p.parent;
@@ -102,17 +139,18 @@ export async function makeScene(canvas){
     const picture=name==='keyAtlas'?keyAtlas():printTexture(name);
     if(picture||scenery[name]){
       const map=picture?new T.CanvasTexture(picture):new T.Texture();
-      // The renderer sleeps between interactions, so finish the pictures
-      // before drawing the first frame even with reduced motion enabled.
-      if(!picture)jobs.push(loader.loadAsync(scenery[name]).then(tex=>{
-        map.image=tex.image;map.needsUpdate=true;
-      }).catch(()=>{m.map=null;m.needsUpdate=true}));
+      if(!picture)jobs.set(name,async()=>{
+        map.image=await loader.loadAsync(scenery[name]);map.needsUpdate=true;
+        m.visible=true;
+      });
       map.flipY=false;map.colorSpace=srgb;map.anisotropy=4;
       if(name==='keyAtlas'||name==='spineAtlas'){
         m=new T.MeshStandardMaterial({map,roughness:.61});
         if(name==='keyAtlas')Object.assign(m,{alphaTest:.25,polygonOffset:true,polygonOffsetFactor:-1});
       }else{
         m=new T.MeshBasicMaterial({map,color:name==='monitor'||name==='terminal'?'#fff':'#dcd6c9'});
+        // Keep the backing paper visible until each photograph arrives.
+        m.visible=!!picture;
         prints.push(m);
       }
       obj.castShadow=false;
@@ -129,7 +167,20 @@ export async function makeScene(canvas){
     m.name=name;
     obj.material=m;mats.set(key,m);
   });
-  await Promise.all(jobs);
+  const monitor=mats.get('monitor')?.map, desktop=monitor?.image;
+  let projects;
+  function setDeskScreen(repos,selected){
+    if(!monitor)return;
+    if(repos){
+      projects??=createDeskPrint();
+      projects.draw(repos,selected);
+      monitor.image=projects.canvas;
+    }else{
+      if(monitor.image===desktop)return;
+      monitor.image=desktop;
+    }
+    monitor.needsUpdate=true;
+  }
   function lift(t){
     letter.rotation.set(.54*t,-.11*t,-.08*t);
     letter.position.copy(pivot);
@@ -145,5 +196,23 @@ export async function makeScene(canvas){
     for(const m of mats.values())if(m.lightMap)m.lightMapIntensity=4.5-3.95*t;
     for(const m of prints)if(!['monitor','terminal'].includes(m.name))m.color.setScalar(.68-.49*t);
   }
-  return {renderer,scene,lighting,lift,letterCenter:letter.position,...createPerson(scene,body)};
+  let person;
+  const hands={hide:()=>person?.hands.hide(),hold:(...args)=>person?.hands.hold(...args)};
+  const walk=(...args)=>person?.walk(...args);
+  function refine(onHand){
+    const personReady=loadGeometry('person.bin').then(body=>{
+      person=createPerson(scene,body);
+      schedule();
+      onHand(person.handModel);
+    }).catch(error=>console.warn('Person unavailable',error));
+    // Give hands and photos a head start without blocking other upgrades
+    // indefinitely on an unreliable connection.
+    const startFullMaps=Promise.race([personReady,new Promise(resolve=>setTimeout(resolve,1600))]);
+    for(const [name,load] of jobs){
+      const ready=regions[name]?startFullMaps:Promise.resolve();
+      ready.then(load).then(schedule).catch(error=>console.warn('Detail unavailable',name,error));
+    }
+    jobs.clear();
+  }
+  return {renderer,scene,lighting,lift,setDeskScreen,letterCenter:letter.position,walk,hands,refine};
 }
