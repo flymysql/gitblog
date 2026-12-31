@@ -14,6 +14,7 @@ import {createLibrary} from './library.js';
 import {mountPaperHands} from './paper-hands.js';
 import {roomGestures,pinchToLeave} from './shelf-gestures.js';
 import {setupMusic} from './music.js';
+import {createAnimals} from './animals.js';
 
 const q=sel=>document.querySelector(sel);
 const el=q('#studio'),canvas=q('canvas'),pins=q('.pins'),catalog=q('#catalog'),start=q('#start');
@@ -39,7 +40,7 @@ const letter=createLetter({host:q('#letter'),base,onClose:back,onOutside:outside
 const extras=createExtras({host:q('#extras'),base,onWall:()=>leave({wall:true}),onClose:back,onOutside:outside,onFrame:frameGestures});
 let renderer,scene,lighting,lift,letterCenter,library,desk,wall,posts=[],visible=[],prior=null,view='',anim=null;
 let w=0,h=0,raf=0,last=0,active=true,loaded=false,selected='',epoch=0;
-let afterFirstFrame;
+let afterFirstFrame,animals;
 const camera=new T.PerspectiveCamera(46,1,.041,150);
 const current=pose(desktopHome,0,0);
 const ray=new T.Raycaster(),point=new T.Vector3();
@@ -196,6 +197,8 @@ function tick(t){
   if(!active||document.hidden||!w||!h)return;
   const dt=clamp((t-last)*.001,0,.06);last=t;
   let finished;
+  const petting=animals?.petting();
+  el.classList.toggle('petting',!!petting);
   if(anim){
     const {from,to,time,ms,done}=anim;
     const u=ms?clamp((t-time)/ms,0,1):1,a=smootherstep(u,0,1);
@@ -203,9 +206,9 @@ function tick(t){
     current.eye.y+=Math.sin(a*Math.PI)*(Math.min(from.eye.z,to.eye.z)<-1.9?.57:.185);
     for(const k of ['side','zoom','fov','dim','lift','lens'])current[k]=lerp(from[k],to[k],a);
     if(u===1){anim=null;finished=done}
-  }else if(!view)locomotion(dt);
-  proximity();
-  walkBody(current.eye,current.aim,!view&&!anim,dt,reduced.matches);
+  }else if(!view&&!petting)locomotion(dt);
+  if(!petting)proximity();
+  walkBody(current.eye,current.aim,!view&&!anim&&!petting,dt,reduced.matches);
   const ratio=w/h;
   const wide=ratio<.86?portraitFov(ratio,current.eye,current.aim):landscapeFov(ratio);
   const close=isNarrow()?clamp(360*Math.atan(Math.tan(current.fov*Math.PI/360)*1.72)/Math.PI,51,86):current.fov;
@@ -219,8 +222,9 @@ function tick(t){
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
   wall.update(scene,camera);
   library?.animate(t,dt,camera);
+  animals?.animate(dt,camera,!view&&!anim&&!wall.isOpen());
   lift(current.lift);lighting(current.dim);renderer.render(scene,camera);
-  if(!view&&!roaming&&!library.show()&&!pins.hidden)positionPins();
+  if(!petting&&!view&&!roaming&&!library.show()&&!pins.hidden)positionPins();
   if(afterFirstFrame){
     start.hidden=true;
     performance.mark('studio-interactive');
@@ -242,6 +246,7 @@ function resize(){
     // Rotate the overview and any saved return to it, even during the opening
     // animation. Leave a live reader and pending walks or retreats untouched.
     const home=pose(front(),0,0);
+    animals?.place(w/h<.86);
     if(prior)prior=home;
     if(!view&&!anim?.done){Object.assign(current,home);anim=null}
   }
@@ -308,7 +313,7 @@ function pick(x,y){
   const floor=obj?.material?.name==='floor'?hit.point:null;
   const plaster=obj?.material?.name==='plaster'&&Math.abs(hit.point.z-wallZ)<.01;
   const key=plaster?'wall':spot==='library'?'books':named(spot)||spot==='letters'?spot:'';
-  return {book:library.bookFor(obj),key,floor,hit};
+  return {book:library.bookFor(obj),key,floor,hit,animal:animals?.pick(hit,x,y,camera,w,h)};
 }
 function readLatest(){if(visible.length)navigate('read/'+visible[0].urlKey)}
 function writeNote(pickResult){
@@ -325,13 +330,21 @@ function enter(key){
   }
   if(named(key))navigate(key);
 }
+function touchAnimal(name,x,y){
+  if(name==='cat'&&!animals.petting()){
+    freeCamera();stopWalking();library.hud(false);library.highlight(null);
+  }
+  canvas.title='';
+  animals.touch(name,camera,x,y);
+}
 function interact(){
+  if(animals?.petting()){animals.endPet();return}
+  const hit=pick(w/2,h/2);
+  if(hit.animal){touchAnimal(hit.animal,w/2,h/2);return}
   if(library.show()){
-    const hit=pick(w/2,h/2);
     const book=library.focused()||hit.book||library.nearest(ray);
     if(book)takeBook(book);
   }else if(nearby==='wall'){
-    const hit=pick(w/2,h/2);
     writeNote(hit);
   }else if(nearby)enter(nearby);
 }
@@ -343,6 +356,8 @@ function tap(e){
   if(view){outside(e);return}
   const hit=pick(e.clientX,e.clientY);
   const {book,key,floor}=hit;
+  if(animals?.petting()&&hit.animal!=='cat'){animals.endPet();return}
+  if(hit.animal){touchAnimal(hit.animal,e.clientX,e.clientY);return}
   if(key==='wall'){writeNote(hit);return}
   if(book){takeBook(book);return}
   if(floor){startWalk(floor);return}
@@ -351,6 +366,7 @@ function tap(e){
   leave({home:true});
 }
 function begin(contact,event){
+  if(animals?.petting())return {petting:true,x:contact?.x||0,scale:0};
   const v=current.aim.clone().sub(current.eye).normalize();
   // Track along the entire wall while browsing, including the empty
   // margins. Shift or the walk stick keeps free look available in the aisle.
@@ -361,6 +377,10 @@ function begin(contact,event){
     scale:gain*2*Math.tan(camera.fov*Math.PI/360)/h};
 }
 function drag(start,dx,dy){
+  if(start.petting||animals?.petting()){
+    if(start.petting)animals?.stroke(((start.x+dx)/w-.28)/.43);
+    return;
+  }
   if(view)return;
   freeCamera();
   lensControl.arm();
@@ -392,6 +412,7 @@ function frameGestures(doc){
   },{passive:false});
 }
 function zoom(factor){
+  if(animals?.petting()){animals.endPet();return}
   if(view){
     overlayZoom=Math.min(1,overlayZoom*factor);
     if(overlayZoom<.82)leaveCloseUp();
@@ -419,9 +440,11 @@ function wheel(e){
 }
 function hoverAt(e){
   if(view||anim)return;
-  const {book,key,floor}=pick(e.clientX,e.clientY);
+  const {book,key,floor,animal}=pick(e.clientX,e.clientY);
   library.highlight(book);
-  canvas.style.cursor=book||key||floor?'pointer':'grab';
+  canvas.style.cursor=book||key||floor||animal?'pointer':'grab';
+  const title=animal==='cat'?(animals.petting()?'拖动轻抚':'摸摸小白猫'):animal==='bird'?'听听鸟叫':'';
+  if(canvas.title!==title)canvas.title=title;
 }
 function togglePins(){
   pins.hidden=!pins.hidden;
@@ -458,6 +481,11 @@ function events(){
   window.addEventListener('keydown',e=>{
     input.stop();
     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||wall.isOpen()||letter.isOpen()||extras.isOpen())return;
+    if(animals?.petting()){
+      if(e.key==='Escape'||e.code==='KeyE'){animals.endPet();return}
+      if(/^Arrow|^Key[WASD]$/.test(e.code))animals.endPet();
+      else return;
+    }
     if(library.keyboard(e))return;
     if(e.key==='Escape'&&view){if(view!=='returning')back();return}
     if(view)return;
@@ -542,6 +570,7 @@ function resume(dest){
   }else start();
 }
 function route(path,book=null){
+  animals?.endPet();
   const ticket=++epoch;
   const dest=exitTo;
   exitTo=null;overlayZoom=1;
@@ -662,7 +691,11 @@ async function init(){
     back,select:name=>navigate('desk/'+name),
     display:(items,item)=>{world.setDeskScreen(items,item);schedule()}
   });
-  afterFirstFrame=()=>world.refine(hand=>mountPaperHands(hand,q('#letter .sl-sheet')));
+  afterFirstFrame=()=>{
+    world.refine(hand=>mountPaperHands(hand,q('#letter .sl-sheet')));
+    animals=createAnimals(scene,schedule,reduced,w/h<.86);
+    schedule();
+  };
   library=createLibrary({scene,posts:visible,schedule,reduced,hands:world.hands,onFind:toShelf,onTake:takeBook});
   setupPins();events();resize();loaded=true;
   const initial=location.hash.slice(1);

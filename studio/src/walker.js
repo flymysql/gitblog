@@ -34,13 +34,20 @@ function fits(x,z,padding=0) {
 
 const lengthXZ = (a,b) => Math.hypot(b.x-a.x,b.z-a.z);
 const between = (a,b,t) => ({x:a.x+(b.x-a.x)*t, z:a.z+(b.z-a.z)*t});
-function clearLine(a,b) {
+function clearLine(a,b,padding=.004) {
   const n=Math.ceil(lengthXZ(a,b)/.045);
   for (let i=1;i<n;i++) {
-    if (!fits(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,.004)) return false;
+    if (!fits(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,padding)) return false;
   }
   return true;
 }
+
+// A short dash needs the same clearance as a person. A line of sight
+// can pass closer to the furniture than a walking path.
+export function clearFloorRun(from,to) {
+  return fits(to.x,to.z,.015) && clearLine(from,to);
+}
+export const visibleFloor=(from,to)=>clearLine(from,to,-.35);
 
 // Sample the room once. The margin covers diagonal moves at convex corners;
 // the cell spacing keeps the aisle between the planter and the desk open.

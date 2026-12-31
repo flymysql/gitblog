@@ -17,7 +17,7 @@ export function portraitFov(aspect,eye,aim){
 
 // Label stems keep the touch targets off the objects and out of each
 // other's way. The dot stays anchored to the actual 3D position.
-const offsets={books:-72,desk:86,notes:82,tools:90,window:-94,about:-98,rack:-62,light:-86,wall:-53};
+const offsets={books:-72,desk:86,notes:-38,tools:90,window:-94,about:-98,rack:-62,light:-86,wall:-53};
 const shifts={desk:-34,rack:-46,about:-34,tools:15};
 export function placeLabels(points,w,h){
   const placed=new Map();
