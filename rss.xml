@@ -5,7 +5,7 @@
     <link>https://gitpull.cn/</link>
     <description>C++ 工程师，开源项目维护者。记录 AI 基础设施、分布式存储、开发实践与生活随笔。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 07:34:04 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 07:43:43 GMT</lastBuildDate>
     <atom:link href="https://gitpull.cn/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>UltraCache：高性能 KV Cache 架构实践</title>
