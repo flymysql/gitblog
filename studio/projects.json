@@ -5,7 +5,7 @@
     "description": "SSH remote workspaces for DeepSeek Harness: parallel projects across hosts, remote file browsing and editing, recursive search, terminals, Git diffs, and workspace-bound Agent tools to edit, build and test remotely. Optional IDE layout.",
     "language": "JavaScript",
     "stars": 510,
-    "forks": 95,
+    "forks": 94,
     "fork": false,
     "archived": false,
     "license": "MIT"
