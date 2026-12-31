@@ -33,6 +33,9 @@
   #library #book-title{flex:1}
   #library .shelf-search{min-height:44px}
 }
+@media(min-width:361px) and (max-width:720px){
+  #studio:has(#music:not([hidden])) #library .library-bar{right:220px}
+}
 @media(max-width:360px){#library #step-back svg{display:none}#library .gesture-hint::after{content:"双指捏合退后"}}
 @media(max-height:500px){
   #library .library-bar{top:6px}

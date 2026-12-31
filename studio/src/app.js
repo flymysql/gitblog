@@ -429,7 +429,6 @@ function togglePins(){
   q('#toggle').setAttribute('aria-pressed',String(!pins.hidden));schedule();
 }
 function events(){
-  setupMusic(q('#music'),STUDIO_MUSIC);
   const turn=(start,dx,dy)=>drag({...start,slide:false},dx,dy);
   input=roomGestures(canvas,{begin,drag,turn,zoom,tap,hover:hoverAt,pins,activate:enter,schedule,reduced});
   // Also brake when a finger lands on a control outside the scene canvas.
@@ -639,6 +638,7 @@ function route(path,book=null){
   }else move(pose(place),post?850:990,arrive);
 }
 async function init(){
+  setupMusic(q('#music'),STUDIO_MUSIC);
   const progress=q('#start progress'),status=q('#start [role=status]');
   function report(value){
     progress.value=value;
