@@ -1,10 +1,21 @@
 [
   {
+    "name": "Habitat",
+    "updated_at": "2027-01-01T04:25:38Z",
+    "description": "",
+    "language": "JavaScript",
+    "stars": 0,
+    "forks": 0,
+    "fork": false,
+    "archived": false,
+    "license": ""
+  },
+  {
     "name": "dsh-remote",
-    "updated_at": "2026-12-30T15:18:42Z",
+    "updated_at": "2026-12-31T13:26:28Z",
     "description": "SSH remote workspaces for DeepSeek Harness: parallel projects across hosts, remote file browsing and editing, recursive search, terminals, Git diffs, and workspace-bound Agent tools to edit, build and test remotely. Optional IDE layout.",
     "language": "JavaScript",
-    "stars": 510,
+    "stars": 511,
     "forks": 94,
     "fork": false,
     "archived": false,
