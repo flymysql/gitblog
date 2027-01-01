@@ -69,7 +69,7 @@ export const CONFIG = {
   seo: {
     indexNow: {
       enabled: true,
-      key: "4cd0a29d6359468ca640b007fb224b3d",
+      key: "4f29fce49e00092468702e0e4e47b491",
       pushOnBuild: true
     },
     baiduPush: {

@@ -90,7 +90,7 @@ jobs:
 
       - name: Generate sitemap / rss / prerender posts
         env:
-          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+          SKIP_SEO_PUSH: '1'
         run: npm run build
 
       - name: Verify studio and static article discovery

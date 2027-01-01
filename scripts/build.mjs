@@ -26,6 +26,7 @@ import {
   buildWebsiteJsonLd,
   ensureIndexNowKeyFile,
   pushIndexNow,
+  formatIndexNowFailure,
   pushBaiduUrls,
   submissionUrls,
 } from './seo-build.mjs';
@@ -427,6 +428,8 @@ const urls = [
   { loc: baseUrl + '/tags.html', lastmod: latestPostDate, changefreq: 'weekly', priority: '0.8' },
   { loc: baseUrl + '/archives.html', lastmod: latestPostDate, changefreq: 'weekly', priority: '0.7' },
   { loc: baseUrl + '/series.html', lastmod: latestPostDate, changefreq: 'weekly', priority: '0.7' },
+  ...(existsSync('notes.html') ? [{ loc: baseUrl + '/notes.html', changefreq: 'monthly', priority: '0.5' }] : []),
+  ...(existsSync('studio/index.html') ? [{ loc: baseUrl + '/studio/', changefreq: 'monthly', priority: '0.6' }] : []),
   // Tool pages have no reliable modification date. Do not claim every build changed them.
   { loc: baseUrl + '/tools/', changefreq: 'monthly', priority: '0.7' },
   ...TOOL_SITEMAP_PAGES.map(p => ({
@@ -871,12 +874,15 @@ function injectHomeSeo() {
     siteLogo: SITE_LOGO,
     siteAvatar: SITE_AVATAR,
   });
+  const orgLogoUrl = existsSync('assets/icon-512.png')
+    ? new URL('assets/icon-512.png', homeUrl).href
+    : (SITE_LOGO ? new URL(SITE_LOGO, homeUrl).href : SITE_AVATAR || undefined);
   const orgLd = stripUndefinedBuild({
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_TITLE,
     url: homeUrl,
-    logo: SITE_LOGO ? new URL(SITE_LOGO, homeUrl).href : SITE_AVATAR || undefined,
+    logo: orgLogoUrl,
   });
   const jsonLd = `<script type="application/ld+json">${JSON.stringify(websiteLd)}</script>\n  <script type="application/ld+json">${JSON.stringify(orgLd)}</script>`;
 
@@ -1012,7 +1018,6 @@ await bundleAssets();
 console.log(`tool/*.html 已就绪（${TOOL_HTML_FILES.length} 个工具页，含评论区）`);
 
 async function pushSeoOnBuild() {
-  if (process.env.SKIP_SEO_PUSH === '1') return;
   const seo = parseSeoFromConfig(cfgRaw);
   if (!SITE_URL) return;
   let host;
@@ -1022,6 +1027,7 @@ async function pushSeoOnBuild() {
     ensureIndexNowKeyFile(seo, SITE_URL);
   }
 
+  if (process.env.SKIP_SEO_PUSH === '1') return;
   if (!seo.indexNowEnabled && !seo.baiduPushEnabled) return;
   if (seo.indexNowEnabled && !seo.indexNowPushOnBuild) {
     console.log('IndexNow pushOnBuild=false，跳过自动推送（可运行 npm run seo:push）');
@@ -1038,7 +1044,7 @@ async function pushSeoOnBuild() {
       const keyLocation = `${SITE_URL.replace(/\/$/, '')}/${key}.txt`;
       const result = await pushIndexNow({ host, key, keyLocation, urlList: urlList.slice(0, 100) });
       if (result.ok) console.log(`IndexNow 自动推送：${Math.min(urlList.length, 100)} 个 URL`);
-      else console.warn('IndexNow 自动推送未成功，可稍后运行 npm run seo:push');
+      else console.warn(`IndexNow 自动推送未成功（${formatIndexNowFailure(result)}），可稍后运行 npm run seo:push`);
     }
   }
 

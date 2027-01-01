@@ -1,0 +1,46 @@
+name: seo-push
+
+on:
+  page_build:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Push mode: changed (diff vs HEAD~1) or all (entire sitemap)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - changed
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    concurrency:
+      group: seo-push
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Push updated URLs after Pages deploy
+        env:
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" != "changed" ]; then
+            node scripts/push-search-engines.mjs --verify-live --allow-missing-baidu
+          else
+            node scripts/push-search-engines.mjs --changed --verify-live --allow-missing-baidu
+          fi

@@ -54,7 +54,7 @@ function checkMetadata($, href) {
   assert.doesNotMatch($('head meta[name="googlebot"]').attr('content') || '', /noindex|none/i, href);
 }
 
-for (const file of ['', 'archives.html', 'series.html', 'tags.html']) {
+for (const file of ['', 'archives.html', 'series.html', 'tags.html', 'notes.html', 'studio/']) {
   const url = new URL(file, home);
   assert.ok(sitemap.has(url.href), `Missing sitemap entry: ${url}`);
   checkMetadata(readPage(url), url.href);
@@ -122,6 +122,12 @@ for (const href of expected) {
   checkMetadata($, href);
   const body = $('#article > .article-body');
   assert.ok(body.text().trim() || body.find('img, video, audio, iframe').length, `Empty article: ${href}`);
+  const ldScripts = $('head script[type="application/ld+json"]').toArray().map(el => JSON.parse($(el).text()));
+  const blogPosting = ldScripts.find(item => item['@type'] === 'BlogPosting');
+  assert.ok(blogPosting, `Missing BlogPosting JSON-LD: ${href}`);
+  if (blogPosting.publisher?.logo?.url) {
+    assert.match(blogPosting.publisher.logo.url, /^https?:\/\//, `Relative publisher logo URL: ${href}`);
+  }
   assert.equal($('#site-nav > nav').length, 1, `Missing or duplicate navigation: ${href}`);
   assert.equal($('#article > .post-neighbors').length, posts.length > 1 ? 1 : 0, `Missing or duplicate neighbors: ${href}`);
   assert.ok($('#article > .post-related').length <= 1, `Duplicate related list: ${href}`);

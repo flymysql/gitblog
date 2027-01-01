@@ -193,6 +193,17 @@ function buildMetaHead({
   (tags || []).forEach(t => {
     lines.push(`<meta property="article:tag" content="${escapeHtml(t)}">`);
   });
+  const logoCandidate = existsSync('assets/icon-512.png')
+    ? 'assets/icon-512.png'
+    : (site.logo || site.avatar || '');
+  let publisherLogoUrl;
+  if (logoCandidate) {
+    try {
+      publisherLogoUrl = homeUrl ? new URL(logoCandidate, homeUrl).href : logoCandidate;
+    } catch {
+      publisherLogoUrl = logoCandidate;
+    }
+  }
   const jsonLd = stripUndefined({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -206,7 +217,7 @@ function buildMetaHead({
     publisher: {
       '@type': 'Organization',
       name: site.title,
-      logo: site.logo || site.avatar ? { '@type': 'ImageObject', url: site.logo || site.avatar } : undefined,
+      logo: publisherLogoUrl ? { '@type': 'ImageObject', url: publisherLogoUrl } : undefined,
     },
     mainEntityOfPage: canonical,
     keywords: (tags || []).join(','),

@@ -34,7 +34,7 @@
       "carousel": true,
       "path": "posts/vpn-skill-one-command-self-hosted-vpn.md",
       "urlKey": "20260929",
-      "buildPv": 3,
+      "buildPv": 4,
       "buildCm": 0
     },
     {
@@ -53,6 +53,7 @@
       "path": "posts/deepseek-harness-beginner-to-crx-fix.md",
       "urlKey": "20260925",
       "thumbnail": "../assets/uploads/2026/09/dsh-desktop-cover.thumb.webp",
+      "buildPv": 1,
       "buildCm": 0
     },
     {
@@ -70,7 +71,7 @@
       "carousel": true,
       "path": "posts/dsh-remote-multi-machine-remote-workspace.md",
       "urlKey": "20260814",
-      "buildPv": 26,
+      "buildPv": 27,
       "buildCm": 0
     },
     {
@@ -109,7 +110,7 @@
       "path": "posts/qq-farm-assistant-经典农场辅助.md",
       "urlKey": "20260617",
       "thumbnail": "../assets/uploads/2026/06/covers/qq-farm-assistant-经典农场辅助.thumb.webp",
-      "buildPv": 602,
+      "buildPv": 605,
       "buildCm": 0
     },
     {
@@ -240,8 +241,8 @@
       ],
       "path": "posts/about.md",
       "urlKey": "about",
-      "buildPv": 478,
-      "buildCm": 0
+      "buildPv": 481,
+      "buildCm": 1
     },
     {
       "slug": "smallpond-source-walkthrough",
